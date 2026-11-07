@@ -25,6 +25,7 @@ in
   imports = [
     inputs.dms.homeModules.dank-material-shell
     inputs.dms.homeModules.niri
+    inputs.dux-files.homeModules.dux-files
     inputs.niri.homeModules.niri
     inputs.zen-browser.homeModules.twilight
     inputs.sops-nix.homeManagerModules.sops
@@ -151,6 +152,13 @@ in
       ];
     };
   };
+
+  # dux files
+  programs.dux-files = {
+    enable = true;
+    systemd.enable = true;
+  };
+  xdg.mimeApps.defaultApplications."inode/directory" = "dev.duxlabs.files.desktop";
 
   # zed
   programs.zed-editor = {
