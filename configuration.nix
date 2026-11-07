@@ -129,6 +129,10 @@ in
   services.pipewire.enable = true;
   services.pipewire.pulse.enable = true;
 
+  # storage / file manager backends (dux-files)
+  services.udisks2.enable = true;
+  services.gvfs.enable = true;
+
   # performance
   security.polkit.enable = true;
   hardware.bluetooth.enable = false;
