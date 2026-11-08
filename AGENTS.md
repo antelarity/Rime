@@ -72,7 +72,8 @@ Second priority: **human maintainability of the architecture**. A human must be 
 
 - `flake.nix` — inputs: Nixpkgs, Home Manager, Niri, DMS, Zen, sops-nix, dux-files. Also holds `user` (`name` + `home`), the single source of truth for the account identity, passed to modules via `specialArgs` / `home-manager.extraSpecialArgs`.
 - `configuration.nix` — system level: NVIDIA, autologin, TTY7, portals, sops secrets, VPN.
-- `home.nix` — user level: Niri/DMS settings, Zen theme wiring, Kitty, Zsh, Zed, packages.
+- `home.nix` — home-manager entry: imports the flake's home modules plus `modules/home/*.nix`; holds identity and sops.
+- `modules/home/` — user level, one file per concern: `niri.nix`, `dms.nix` (wiring, session seed and activation; DMS data stays in `config/dms`), `shell.nix`, `xdg.nix`, `dux-apps.nix`, `sober.nix`, `zed.nix`, `zen.nix`, `packages.nix`.
 - `config/zen/userChrome.css` — `@import`s the DMS-generated `~/.config/dms/zen.css`.
 
 - `secrets.yaml` / `.sops.yaml` — sops-encrypted secrets (age key at `~/.config/sops/age/keys.txt`).
@@ -106,6 +107,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.25`** (wallpaper folder pinned to the repo's `assets/wallpapers` via `wallpaperCyclingFolderPath`; Sober on its X11 backend via a declarative flatpak override because the Wayland client has no text input under niri+NVIDIA; launched through `gamemoderun` via a desktop entry that shadows flatpak's; GameMode set to performance governor, screensaver inhibit, softrealtime and renice -5. `xwayland-satellite` installed for niri; keyboard layout `us,ru` with `grp:alt_shift_toggle`; DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
+System is operational. Last known good state: tag **`v0.6.26`** (home config split into one file per concern under `modules/home/`, DMS data still in `config/dms`; wallpaper folder pinned to the repo's `assets/wallpapers` via `wallpaperCyclingFolderPath`; Sober on its X11 backend via a declarative flatpak override because the Wayland client has no text input under niri+NVIDIA; launched through `gamemoderun` via a desktop entry that shadows flatpak's; GameMode set to performance governor, screensaver inhibit, softrealtime and renice -5. `xwayland-satellite` installed for niri; keyboard layout `us,ru` with `grp:alt_shift_toggle`; DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
