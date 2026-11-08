@@ -76,7 +76,8 @@ Second priority: **human maintainability of the architecture**. A human must be 
 - `config/zen/userChrome.css` — `@import`s the DMS-generated `~/.config/dms/zen.css`.
 - `config/niri/config.kdl` — Niri compositor config.
 - `secrets.yaml` / `.sops.yaml` — sops-encrypted secrets (age key at `~/.config/sops/age/keys.txt`).
-- `config/dms/settings.json` / `config/dms/session.json` — plain, diffable JSON. `settings.json` is config: read via `builtins.fromJSON`, linked read-only from the store. `session.json` is only a seed for the writable runtime state file (`home.activation.dmsSessionSeed`), so wallpaper/history changes survive without a rebuild.
+- `config/dms/settings.json` — config: read via `builtins.fromJSON`, linked read-only from the store.
+- `config/dms/session.seed.json` — pure state seed (wallpapers, weather, lock positions, launcher history). `home.activation.dmsSessionSeed` copies it once when `~/.local/state/dms/session.json` is missing or still a store symlink; after that DMS owns the file.
 
 ## 5. Strict Rules & Known Gotchas
 
@@ -87,7 +88,7 @@ Second priority: **human maintainability of the architecture**. A human must be 
 5. **Secrets**: never hardcode or print secret values. Reference `config.sops.secrets."polza_api_key".path`.
 6. **No `config/zed/settings.json`**: `home.nix` is the only Zed config. Any settings file under `config/zed/` is dead weight — do not reintroduce one.
 7. **Paths & identity**: username and home directory exist only as `user.name` / `user.home` in `flake.nix`. Never re-hardcode `nixidev` or `/home/...`; use `user.name` / `user.home` (or `config.home.homeDirectory` inside `home.nix`). The only permitted path literals are hardware facts: `/dev/disk/by-uuid/*` in `hardware-configuration.yaml` and `WLR_DRM_DEVICES`.
-8. **DMS state split**: `settings.json` is read-only (edit `config/dms/settings.json`, never the GUI); its saves fail by design. `session.json` is deliberately writable — it is runtime state (wallpaper, lock-screen positions, launcher history) seeded once, so hot swaps work without a new generation. `niriLayoutGapsOverride = -2` and `niriLayoutBorderSize = -1` keep DMS from managing layout values it no longer owns.
+8. **DMS state split**: `settings.json` is read-only (edit `config/dms/settings.json`, never the GUI); its saves fail by design. `session.json` is runtime state and must stay writable: never set `programs.dank-material-shell.session` (that would link it read-only and kill hot swapping), only the one-shot seed in `home.activation.dmsSessionSeed`. `niriLayoutGapsOverride = -2` and `niriLayoutBorderSize = -1` keep DMS from managing layout values it no longer owns.
 9. **Settings GUI is disabled**: `builtInPluginSettings.dms_settings_search.enabled = false`, the control-center `settings` widget is `enabled: false`, and `home.activation.dmsDropSettingsBind` strips the `Mod+Comma` block from the runtime-generated `dms/binds.kdl`. Do not re-enable any of them; config changes go through the repo JSON.
 
 ## 6. Halt & Escalation (hard rule)
@@ -102,6 +103,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.13`** (DMS state split: `settings.json` locked, `session.json` writable runtime state; settings GUI access removed; 2px borders at gap 10; compact tray; clipboard button hidden; dux calendar + search).
+System is operational. Last known good state: tag **`v0.6.14`** (DMS state split made explicit: `settings.json` locked config, `session.seed.json` pure one-shot state seed; settings GUI access removed; 2px borders at gap 10; compact tray; clipboard button hidden; dux calendar + search).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
