@@ -205,7 +205,7 @@
   "syncComponentAnimationSpeeds": false,
   "springBounce": 2,
   "motionEffect": 3,
-  "enableRippleEffects": true,
+  "enableRippleEffects": false,
   "reduceMotion": false,
   "cursorSettings": {
     "theme": "oreo_black_cursors",

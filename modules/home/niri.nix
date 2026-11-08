@@ -89,7 +89,7 @@
     ];
     overview = {
       zoom = 0.5;
-      backdrop-color = "#F1F0F4"; # MD3 neutral surface-container
+      backdrop-color = "#808080"; # neutral gray, not the near-white surface
     };
     prefer-no-csd = true;
     hotkey-overlay.skip-at-startup = true;
