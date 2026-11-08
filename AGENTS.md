@@ -53,6 +53,8 @@ Second priority: **human maintainability of the architecture**. A human must be 
 | Theme engine | Matugen (`InioX/Matugen`) |
 | Browser | Zen Browser (`0xc000022070/zen-browser-flake`) |
 | Files | dux-files (`duxlabs-dev/dux-files`) |
+| Calendar | dux-calendar (`duxlabs-dev/dux-calendar`) |
+| Search | dux-search (`duxlabs-dev/dux-search`) |
 | Secrets | sops-nix (`Mic92/sops-nix`) |
 | Terminal | Kitty |
 | Editor | Zed (`programs.zed-editor`) + Polza AI |
@@ -64,6 +66,7 @@ Second priority: **human maintainability of the architecture**. A human must be 
 - **NVIDIA quirks**: `boot.kernelParams = [ "nvidia_drm.modeset=1" "consoleblank=0" ]`; `WLR_DRM_DEVICES = "/dev/dri/card1"`. `consoleblank=0` is also what stops TTY blanking.
 - **DMS launch**: systemd user service only (`systemd.enable = true`). Never add `spawn-at-startup = [ { command = [ "dms" "run" ]; } ]` to Niri settings → double launch, session crash.
 - **Lock screen**: native via `programs.dank-material-shell.settings.lockAtStartup = true`. No custom systemd lock services.
+- **Niri layout ownership**: gaps, border, focus-ring and window corner radius live in `programs.niri.settings`. The DMS `layout` include is deliberately absent — DMS still writes `~/.config/niri/dms/layout.kdl`, but nothing includes it. Never re-add `"layout"` to `filesToInclude`.
 
 ## 4. Key Files
 
@@ -73,6 +76,7 @@ Second priority: **human maintainability of the architecture**. A human must be 
 - `config/zen/userChrome.css` — `@import`s the DMS-generated `~/.config/dms/zen.css`.
 - `config/niri/config.kdl` — Niri compositor config.
 - `secrets.yaml` / `.sops.yaml` — sops-encrypted secrets (age key at `~/.config/sops/age/keys.txt`).
+- `config/dms/settings.json` / `config/dms/session.json` — plain, diffable JSON: the single source of truth for all DMS settings and session state, read via `builtins.fromJSON` and linked read-only from the store.
 
 ## 5. Strict Rules & Known Gotchas
 
@@ -82,7 +86,8 @@ Second priority: **human maintainability of the architecture**. A human must be 
 4. **Zed AI**: configured in `home.nix` via `programs.zed-editor`, provider id `"polza"` (OpenAI-compatible, `https://polza.ai/api/v1`). Do not add `api_key` to settings.json — Zed ignores it there. The key is injected at runtime by the wrapped package from the sops secret (`POLZA_API_KEY`); `mutableUserSettings = false`, so settings.json is read-only and managed declaratively.
 5. **Secrets**: never hardcode or print secret values. Reference `config.sops.secrets."polza_api_key".path`.
 6. **No `config/zed/settings.json`**: `home.nix` is the only Zed config. Any settings file under `config/zed/` is dead weight — do not reintroduce one.
-7. **Paths & identity**: username and home directory exist only as `user.name` / `user.home` in `flake.nix`. Never re-hardcode `nixidev` or `/home/...`; use `user.name` / `user.home` (or `config.home.homeDirectory` inside `home.nix`). The only permitted path literals are hardware facts: `/dev/disk/by-uuid/*` in `hardware-configuration.nix` and `WLR_DRM_DEVICES`.
+7. **Paths & identity**: username and home directory exist only as `user.name` / `user.home` in `flake.nix`. Never re-hardcode `nixidev` or `/home/...`; use `user.name` / `user.home` (or `config.home.homeDirectory` inside `home.nix`). The only permitted path literals are hardware facts: `/dev/disk/by-uuid/*` in `hardware-configuration.yaml` and `WLR_DRM_DEVICES`.
+8. **DMS state is read-only**: edit `config/dms/*.json` in the repo, never the settings GUI (its saves fail by design). `niriLayoutGapsOverride = -2` and `niriLayoutBorderSize = -1` keep DMS from managing layout values it no longer owns.
 
 ## 6. Halt & Escalation (hard rule)
 
@@ -96,6 +101,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.11`** (user/home single source of truth in `flake.nix`; maintainability clause added to §1).
+System is operational. Last known good state: tag **`v0.6.12`** (DMS settings/session folded back into `config/dms/*.json` and store-linked; niri gaps/border/focus-ring owned by `programs.niri.settings`; dux calendar + search added).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.

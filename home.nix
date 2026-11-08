@@ -25,7 +25,9 @@ in
   imports = [
     inputs.dms.homeModules.dank-material-shell
     inputs.dms.homeModules.niri
+    inputs.dux-calendar.homeModules.dank-calendar
     inputs.dux-files.homeModules.dux-files
+    inputs.dux-search.homeModules.dsearch
     inputs.niri.homeModules.niri
     inputs.zen-browser.homeModules.twilight
     inputs.sops-nix.homeManagerModules.sops
@@ -103,7 +105,7 @@ in
   # niri
   programs.niri.settings = {
     layout = {
-      gaps = 8;
+      gaps = 12;
       center-focused-column = "on-overflow";
       always-center-single-column = true;
       default-column-width.proportion = 1.0;
@@ -112,8 +114,22 @@ in
         { proportion = 0.5; }
         { proportion = 0.33333; }
       ];
-      border.enable = false;
+      border = {
+        enable = true;
+        width = 3;
+      };
+      "focus-ring".width = 3;
     };
+    # DMS used to emit these into dms/layout.kdl; that include is gone, so the
+    # rounded border-only tile look is owned here.
+    window-rules = [
+      {
+        geometry-corner-radius = 16.0;
+        clip-to-geometry = true;
+        draw-border-with-background = false;
+        tiled-state = true;
+      }
+    ];
     overview = {
       zoom = 0.5;
       backdrop-color = "#1e1e2e";
@@ -131,27 +147,41 @@ in
   # no spawn-at-startup: systemd owns DMS.
 
   # dms
+  # settings/session come from plain JSON in the repo (one diffable source of
+  # truth). Both are linked from the nix store: the GUI can read them, but there
+  # is deliberately no writable copy for it to persist changes into.
   programs.dank-material-shell = {
     enable = true;
     systemd.enable = true;
-    settings.lockAtStartup = true;
+    settings = builtins.fromJSON (builtins.readFile ./config/dms/settings.json);
+    session = builtins.fromJSON (builtins.readFile ./config/dms/session.json);
     niri.includes = {
       enable = true;
       override = true;
       originalFileName = "hm";
+      # No "layout": gaps, border and focus-ring are owned by
+      # programs.niri.settings. DMS still writes dms/layout.kdl, but nothing
+      # includes it.
       filesToInclude = [
         "alttab"
         "binds-next"
         "binds"
         "colors"
         "cursor"
-        "layout"
         "outputs"
         "windowrules"
         "wpblur"
       ];
     };
   };
+
+  # dux apps suite (files, calendar, search)
+  programs.dank-calendar = {
+    enable = true;
+    systemd.enable = true;
+  };
+
+  programs.dsearch.enable = true;
 
   # dux files
   programs.dux-files = {
