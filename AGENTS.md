@@ -89,7 +89,7 @@ Second priority: **human maintainability of the architecture**. A human must be 
 6. **No `config/zed/settings.json`**: `home.nix` is the only Zed config. Any settings file under `config/zed/` is dead weight â€” do not reintroduce one.
 7. **Paths & identity**: username and home directory exist only as `user.name` / `user.home` in `flake.nix`. Never re-hardcode `nixidev` or `/home/...`; use `user.name` / `user.home` (or `config.home.homeDirectory` inside `home.nix`). The only permitted path literals are hardware facts: `/dev/disk/by-uuid/*` in `hardware-configuration.yaml` and `WLR_DRM_DEVICES`.
 8. **DMS state split**: `settings.json` is read-only (edit `config/dms/settings.json`, never the GUI); its saves fail by design. `session.json` is runtime state and must stay writable: never set `programs.dank-material-shell.session` (that would link it read-only and kill hot swapping), only the one-shot seed in `home.activation.dmsSessionSeed`. `niriLayoutGapsOverride = -2` and `niriLayoutBorderSize = -1` keep DMS from managing layout values it no longer owns.
-9. **Settings GUI is disabled**: `builtInPluginSettings.dms_settings_search.enabled = false`, the control-center `settings` widget is `enabled: false`, and `home.activation.dmsDropSettingsBind` strips the `Mod+Comma` block from the runtime-generated `dms/binds.kdl`. Do not re-enable any of them; config changes go through the repo JSON.
+9. **Settings GUI is disabled**: `builtInPluginSettings.dms_settings_search.enabled = false` and `builtInPluginSettings.dms_settings.enabled = false` (the latter is the `ipc:settings` core app that the launcher surfaces as a "Settings" entry), the control-center `settings` widget is `enabled: false`, and `home.activation.dmsDropSettingsBind` strips the `Mod+Comma` block from the runtime-generated `dms/binds.kdl`. Do not re-enable any of them; config changes go through the repo JSON.
 
 ## 6. Halt & Escalation (hard rule)
 
@@ -103,6 +103,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2â
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.14`** (DMS state split made explicit: `settings.json` locked config, `session.seed.json` pure one-shot state seed; settings GUI access removed; 2px borders at gap 10; compact tray; clipboard button hidden; dux calendar + search).
+System is operational. Last known good state: tag **`v0.6.15`** (system tray pinned to overflow via the per-widget `overflowMode: "always"` key, `trayMaxVisibleItems` dropped as dead config; launcher "Settings" entry removed by disabling the `dms_settings` core app).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
