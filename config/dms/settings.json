@@ -198,6 +198,23 @@
     }
   ],
   "textRenderQuality": 3,
+  "animationDuration": 750,
+  "popoutAnimationDuration": 500,
+  "modalAnimationDuration": 500,
+  "notificationAnimationDuration": 600,
+  "syncComponentAnimationSpeeds": false,
+  "springBounce": 2,
+  "motionEffect": 3,
+  "enableRippleEffects": true,
+  "reduceMotion": false,
+  "cursorSettings": {
+    "theme": "oreo_black_cursors",
+    "size": 24,
+    "niri": {
+      "hideWhenTyping": false,
+      "hideAfterInactiveMs": 0
+    }
+  },
   "connectedFrameBarStyleBackups": {},
   "frameEnabled": false,
   "barConfigs": [
