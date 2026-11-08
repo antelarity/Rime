@@ -103,6 +103,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2â
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.17`** (dead config removed: unreferenced `config/hypr`, `config/quickshell`, the unused `config/niri/config.kdl` stub, empty `config/bottom`/`config/zed` dirs, and the unreferenced `assets/`).
+System is operational. Last known good state: tag **`v0.6.18`** (added declarative Flatpak + Sober via oneshot, since this nixpkgs pin has no `services.flatpak.packages`; system DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
