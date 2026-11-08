@@ -74,7 +74,7 @@ Absolute priority: **purity and reproducibility**. Everything goes through Flake
 3. **Zen theming**: no zen-wabi templates, no `theme_switcher` binary. DMS/Matugen writes `~/.config/dms/zen.css`; the profile's `userChrome.css` only `@import`s it. Profile dir is hardcoded (`Zen uses ~/.zen`, not `~/.config/zen`) because nixpkgs forces `MOZ_LEGACY_PROFILES=1`.
 4. **Zed AI**: configured in `home.nix` via `programs.zed-editor`, provider id `"polza"` (OpenAI-compatible, `https://polza.ai/api/v1`). Do not add `api_key` to settings.json — Zed ignores it there. The key is injected at runtime by the wrapped package from the sops secret (`POLZA_API_KEY`); `mutableUserSettings = false`, so settings.json is read-only and managed declaratively.
 5. **Secrets**: never hardcode or print secret values. Reference `config.sops.secrets."polza_api_key".path`.
-6. **`config/zed/settings.json`** is a leftover, not the active Zed config — `home.nix` is authoritative.
+6. **No `config/zed/settings.json`**: `home.nix` is the only Zed config. Any settings file under `config/zed/` is dead weight — do not reintroduce one.
 
 ## 6. Halt & Escalation (hard rule)
 
@@ -88,6 +88,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.8`** (udisks2 + gvfs for dux-files drives/network locations).
+System is operational. Last known good state: tag **`v0.6.10`** (removed stale `config/zed/settings.json`).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
