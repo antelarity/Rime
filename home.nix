@@ -71,6 +71,14 @@ in
   xdg.configFile."bat/config".source = ./config/bat/config;
   xdg.configFile."micro/settings.json".source = ./config/micro/settings.json;
 
+  # Sober's Wayland client never delivers text input under niri; its X11
+  # backend works, so force it. flatpak reads overrides straight from this
+  # path, and user overrides apply to the system-wide install too.
+  xdg.dataFile."flatpak/overrides/org.vinegarhq.Sober".text = ''
+    [Context]
+    sockets=!wayland;x11;
+  '';
+
   # gtk
   gtk.enable = true;
 
@@ -137,6 +145,10 @@ in
     prefer-no-csd = true;
     hotkey-overlay.skip-at-startup = true;
     input = {
+      keyboard.xkb = {
+        layout = "us,ru";
+        options = "grp:alt_shift_toggle";
+      };
       focus-follows-mouse = {
         enable = true;
         max-scroll-amount = "0%";
