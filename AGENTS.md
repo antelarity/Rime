@@ -90,7 +90,7 @@ Second priority: **human maintainability of the architecture**. A human must be 
 7. **Paths & identity**: username and home directory exist only as `user.name` / `user.home` in `flake.nix`. Never re-hardcode `nixidev` or `/home/...`; use `user.name` / `user.home` (or `config.home.homeDirectory` inside `home.nix`). The only permitted path literals are hardware facts: `/dev/disk/by-uuid/*` in `hardware-configuration.yaml` and `WLR_DRM_DEVICES`.
 8. **DMS state split**: `settings.json` is read-only (edit `config/dms/settings.json`, never the GUI); its saves fail by design. `session.json` is runtime state and must stay writable: never set `programs.dank-material-shell.session` (that would link it read-only and kill hot swapping), only the one-shot seed in `home.activation.dmsSessionSeed`. `niriLayoutGapsOverride = -2` and `niriLayoutBorderSize = -1` keep DMS from managing layout values it no longer owns.
 9. **Settings GUI is disabled**: `builtInPluginSettings.dms_settings_search.enabled = false` and `builtInPluginSettings.dms_settings.enabled = false` (the latter is the `ipc:settings` core app that the launcher surfaces as a "Settings" entry), the control-center `settings` widget is `enabled: false`, and `home.activation.dmsDropSettingsBind` strips the `Mod+Comma` block from the runtime-generated `dms/binds.kdl`. Do not re-enable any of them; config changes go through the repo JSON.
-10. **Sober input**: Sober's Wayland client never delivers text input under niri. `home.nix` pins a user flatpak override (`sockets=!wayland;x11;`) at `~/.local/share/flatpak/overrides/org.vinegarhq.Sober`; removing it makes Sober untypable again.
+10. **Sober input**: Sober's Wayland client never delivers text input under niri. `home.nix` pins a user flatpak override (`sockets=!wayland;x11;`) at `~/.local/share/flatpak/overrides/org.vinegarhq.Sober`; removing it makes Sober untypable again. It also needs `xwayland-satellite` in `environment.systemPackages` — niri 26.04 has no built-in Xwayland, and without it Sober exits with no display at all.
 
 ## 6. Halt & Escalation (hard rule)
 
@@ -104,6 +104,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.21`** (Sober forced to its X11 backend via a declarative flatpak override — Wayland text input is broken under niri; keyboard layout `us,ru` with `grp:alt_shift_toggle`; DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
+System is operational. Last known good state: tag **`v0.6.22`** (Sober forced to its X11 backend via a declarative flatpak override, with `xwayland-satellite` installed since niri 26.04 has no built-in Xwayland; keyboard layout `us,ru` with `grp:alt_shift_toggle`; DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
