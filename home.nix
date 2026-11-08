@@ -71,13 +71,11 @@ in
   xdg.configFile."bat/config".source = ./config/bat/config;
   xdg.configFile."micro/settings.json".source = ./config/micro/settings.json;
 
-  # Sober runs its Wayland backend (no sockets override). Under niri + NVIDIA
-  # text boxes stop accepting input (niri#2682, sober#1671); this upstream env
-  # var is the documented opt-in fix. If typing breaks again, drop it and put
-  # `sockets=!wayland;x11;` under [Context] to fall back to X11.
+  # Sober's Wayland client is unusable here (niri#2682, sober#1671): text
+  # boxes take no input. Force its X11 backend, which works.
   xdg.dataFile."flatpak/overrides/org.vinegarhq.Sober".text = ''
-    [Environment]
-    SOBER_FORCE_NEW_TEXT_RENDERER=1
+    [Context]
+    sockets=!wayland;x11;
   '';
 
   # Shadow flatpak's exported entry (same desktop id) so every launcher path
