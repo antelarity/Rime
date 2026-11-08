@@ -149,9 +149,9 @@ in
   # dms
   # settings is config: plain JSON in the repo, linked read-only from the store,
   # so the GUI can read it but never persist an edit. session is runtime state
-  # (wallpaper, lock-screen positions, launcher history) and stays a real
-  # writable file seeded from ./config/dms/session.json, so it can be hot-swapped
-  # without a rebuild.
+  # (wallpaper, lock-screen positions, launcher history) and is deliberately NOT
+  # declared here: a `session` option would link it read-only again and kill hot
+  # swapping. ./config/dms/session.seed.json is only the first-boot seed.
   programs.dank-material-shell = {
     enable = true;
     systemd.enable = true;
@@ -177,13 +177,13 @@ in
   };
 
   # Replace the store symlink left by the previous generation with a real file;
-  # once it exists, DMS owns it.
+  # once it exists, DMS owns it and we never touch it again.
   home.activation.dmsSessionSeed = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     dmsSession="$HOME/.local/state/dms/session.json"
     if [ ! -e "$dmsSession" ] || [ -L "$dmsSession" ]; then
       run mkdir -p "$HOME/.local/state/dms"
       run rm -f "$dmsSession"
-      run ${pkgs.coreutils}/bin/install -m644 ${./config/dms/session.json} "$dmsSession"
+      run ${pkgs.coreutils}/bin/install -m644 ${./config/dms/session.seed.json} "$dmsSession"
     fi
   '';
 
