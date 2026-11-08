@@ -61,9 +61,9 @@ in
     LC_TIME = "ru_RU.UTF-8";
   };
   services.xserver.xkb = {
-    layout = "us";
+    layout = "us,ru";
     variant = "";
-    options = "";
+    options = "grp:alt_shift_toggle";
   };
 
   # network
