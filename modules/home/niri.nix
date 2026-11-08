@@ -89,7 +89,7 @@
     ];
     overview = {
       zoom = 0.5;
-      backdrop-color = "#808080"; # neutral gray, not the near-white surface
+      backdrop-color = "#1e1e2e"; # pre-split dark blue-gray backdrop
     };
     prefer-no-csd = true;
     hotkey-overlay.skip-at-startup = true;
