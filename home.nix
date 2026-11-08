@@ -1,4 +1,4 @@
-{ pkgs, config, inputs, user, ... }:
+{ pkgs, lib, config, inputs, user, ... }:
 
 let
   # ~/.zen only: nixpkgs forces MOZ_LEGACY_PROFILES=1; update if the profile resets.
@@ -105,7 +105,7 @@ in
   # niri
   programs.niri.settings = {
     layout = {
-      gaps = 12;
+      gaps = 10;
       center-focused-column = "on-overflow";
       always-center-single-column = true;
       default-column-width.proportion = 1.0;
@@ -116,9 +116,9 @@ in
       ];
       border = {
         enable = true;
-        width = 3;
+        width = 2;
       };
-      "focus-ring".width = 3;
+      "focus-ring".width = 2;
     };
     # DMS used to emit these into dms/layout.kdl; that include is gone, so the
     # rounded border-only tile look is owned here.
@@ -147,14 +147,15 @@ in
   # no spawn-at-startup: systemd owns DMS.
 
   # dms
-  # settings/session come from plain JSON in the repo (one diffable source of
-  # truth). Both are linked from the nix store: the GUI can read them, but there
-  # is deliberately no writable copy for it to persist changes into.
+  # settings is config: plain JSON in the repo, linked read-only from the store,
+  # so the GUI can read it but never persist an edit. session is runtime state
+  # (wallpaper, lock-screen positions, launcher history) and stays a real
+  # writable file seeded from ./config/dms/session.json, so it can be hot-swapped
+  # without a rebuild.
   programs.dank-material-shell = {
     enable = true;
     systemd.enable = true;
     settings = builtins.fromJSON (builtins.readFile ./config/dms/settings.json);
-    session = builtins.fromJSON (builtins.readFile ./config/dms/session.json);
     niri.includes = {
       enable = true;
       override = true;
@@ -174,6 +175,27 @@ in
       ];
     };
   };
+
+  # Replace the store symlink left by the previous generation with a real file;
+  # once it exists, DMS owns it.
+  home.activation.dmsSessionSeed = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    dmsSession="$HOME/.local/state/dms/session.json"
+    if [ ! -e "$dmsSession" ] || [ -L "$dmsSession" ]; then
+      run mkdir -p "$HOME/.local/state/dms"
+      run rm -f "$dmsSession"
+      run ${pkgs.coreutils}/bin/install -m644 ${./config/dms/session.json} "$dmsSession"
+    fi
+  '';
+
+  # Settings access: the launcher plugin and the control-center widget are off in
+  # config/dms/settings.json. DMS ships its Mod+Comma bind in the runtime
+  # generated binds.kdl, which nothing declarative owns, so drop that block here.
+  home.activation.dmsDropSettingsBind = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    dmsBinds="$HOME/.config/niri/dms/binds.kdl"
+    if [ -f "$dmsBinds" ] && grep -q 'Mod+Comma hotkey-overlay-title="Settings"' "$dmsBinds"; then
+      run ${pkgs.gnused}/bin/sed -i '/Mod+Comma hotkey-overlay-title="Settings" {/,/^    }$/d' "$dmsBinds"
+    fi
+  '';
 
   # dux apps suite (files, calendar, search)
   programs.dank-calendar = {
