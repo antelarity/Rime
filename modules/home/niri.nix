@@ -18,6 +18,65 @@
       };
       "focus-ring".width = 2;
     };
+    # No quality knob exists: turn on every animation and bias the springs
+    # toward long, soft settles (lower stiffness, ~0.9 damping) for the
+    # smoothest possible motion.
+    animations = {
+      window-open.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 700;
+        epsilon = 0.0001;
+      };
+      window-close.kind.spring = {
+        damping-ratio = 1.0;
+        stiffness = 800;
+        epsilon = 0.0001;
+      };
+      window-movement.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 800;
+        epsilon = 0.0001;
+      };
+      window-resize.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 800;
+        epsilon = 0.0001;
+      };
+      horizontal-view-movement.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 700;
+        epsilon = 0.0001;
+      };
+      workspace-switch.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 750;
+        epsilon = 0.0001;
+      };
+      overview-open-close.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 700;
+        epsilon = 0.0001;
+      };
+      config-notification-open-close.kind.spring = {
+        damping-ratio = 0.8;
+        stiffness = 800;
+        epsilon = 0.0001;
+      };
+      exit-confirmation-open-close.kind.spring = {
+        damping-ratio = 0.8;
+        stiffness = 800;
+        epsilon = 0.0001;
+      };
+      recent-windows-close.kind.spring = {
+        damping-ratio = 0.9;
+        stiffness = 800;
+        epsilon = 0.0001;
+      };
+      screenshot-ui-open.kind.easing = {
+        duration-ms = 300;
+        curve = "ease-out-expo";
+      };
+    };
     # DMS used to emit these into dms/layout.kdl; that include is gone, so the
     # rounded border-only tile look is owned here.
     window-rules = [
@@ -30,7 +89,7 @@
     ];
     overview = {
       zoom = 0.5;
-      backdrop-color = "#1e1e2e";
+      backdrop-color = "#F1F0F4"; # MD3 neutral surface-container
     };
     prefer-no-csd = true;
     hotkey-overlay.skip-at-startup = true;
