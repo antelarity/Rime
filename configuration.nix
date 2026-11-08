@@ -69,10 +69,6 @@ in
   # network
   networking.hostName = "nix";
   networking.networkmanager.enable = true;
-  # Quad9 primary/secondary with Cloudflare reserve; NM must not rewrite
-  # resolvconf or it drops these to the DHCP-provided servers.
-  networking.nameservers = [ "9.9.9.9" "149.112.112.112" "1.1.1.1" "1.0.0.1" ];
-  networking.networkmanager.dns = "none";
 
   # users
   users.users.${user.name} = {
