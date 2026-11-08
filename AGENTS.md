@@ -39,9 +39,9 @@ Whole repo ≈1.2k lines. All Nix is 13 files / ≈660 lines — small enough to
 | `hardware-configuration.nix` | 33 | generated — never edit |
 | `home.nix` | 34 | HM entry: imports external `inputs.*` HM modules + the 9 local ones, identity, stateVersion, sops key |
 | `modules/home/packages.nix` | 19 | user CLI packages |
-| `modules/home/xdg.nix` | 10 | symlinks `config/{kitty,fastfetch,btop,bat,micro}` |
+| `modules/home/xdg.nix` | 25 | Oreo pointer cursor (`home.pointerCursor`, theme read from the DMS config), gtk, symlinks `config/{kitty,fastfetch,btop,bat,micro}` |
 | `modules/home/shell.nix` | 29 | zsh + aliases (`cat`→bat, `grep`→rg, `cd`→z), starship, zoxide, fzf |
-| `modules/home/niri.nix` | 49 | `programs.niri.settings`: layout, window-rules, overview, input |
+| `modules/home/niri.nix` | 108 | `programs.niri.settings`: layout, window-rules, animation springs, overview, input |
 | `modules/home/dms.nix` | 40 | `programs.dank-material-shell`: JSON settings, `niri.includes`, `nm-online` pre-start |
 | `modules/home/dux-apps.nix` | 16 | dank-calendar, dsearch, dux-files, `inode/directory` |
 | `modules/home/sober.nix` | 21 | Sober: flatpak X11 override + `gamemoderun` desktop entry |
@@ -57,7 +57,7 @@ Whole repo ≈1.2k lines. All Nix is 13 files / ≈660 lines — small enough to
 
 **Special cases:** `config/dms/settings.json` is 438 lines — grep top-level keys, never dump it.
 
-**Wiring:** `user` (flake) → `specialArgs` → `configuration.nix` + `home.nix`; `config/dms/settings.json` → `dms.nix:12`; `config/*` → `xdg.nix` / `zen.nix:15`.
+**Wiring:** `user` (flake) → `specialArgs` → `configuration.nix` + `home.nix`; `config/dms/settings.json` → `dms.nix:12` and `xdg.nix` (cursor theme); `config/*` → `xdg.nix` / `zen.nix:15`.
 
 **Index:** `user` literal → `flake.nix:52`; `autologin_on_7` TTY7 patch → `configuration.nix:4`; `flatpak-sober` oneshot → `configuration.nix:89`; `POLZA_API_KEY` wrapper → `zed.nix:10`; Zen profile → `zen.nix:5`; `niriLayoutGapsOverride`/`niriLayoutBorderSize` → `settings.json:436`; `currentThemeCategory`/`Name` → `settings.json:319`; MCP servers → `zed.nix:58`. Keyboard layout has **two** sources — `services.xserver.xkb` (`configuration.nix:63`) and `input.keyboard.xkb` (`niri.nix:38`); edit both.
 
@@ -76,4 +76,4 @@ Whole repo ≈1.2k lines. All Nix is 13 files / ≈660 lines — small enough to
 
 ## 7. Current state
 
-Operational, last good tag **`v0.6.33`**: §5 now carries the full file map, symbol index and read-first list, so a new thread can orient without grepping — keep it accurate when files move. Network DNS left to NetworkManager/DHCP (no `networking.nameservers` override). DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName` in `config/dms/settings.json`); light/dark + auto-theme schedule stay DMS-owned. Also live: `dms_settings` + control-center `settings` widget (view-only; DMS-owned state, not repo files), keyboard `us,ru` (`grp:alt_shift_toggle`).
+Operational, last good tag **`v0.6.34`**: animations maxed — niri springs in `niri.nix`, DMS motion at 750 ms + Playful/Fluid + ripples in `settings.json`; Oreo cursors (`oreo_black_cursors`, size 24) with DMS `cursorSettings` as the single source (writes niri `cursor.kdl`) mirrored to GTK/X11 in `xdg.nix`. §5 now carries the full file map, symbol index and read-first list, so a new thread can orient without grepping — keep it accurate when files move. Network DNS left to NetworkManager/DHCP (no `networking.nameservers` override). DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName` in `config/dms/settings.json`); light/dark + auto-theme schedule stay DMS-owned. Also live: `dms_settings` + control-center `settings` widget (view-only; DMS-owned state, not repo files), keyboard `us,ru` (`grp:alt_shift_toggle`).
