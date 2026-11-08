@@ -112,8 +112,8 @@ in
     micro
     autologin_on_7
     bore-cli
-    # niri 26.04 has no built-in Xwayland; it spawns this on demand for X11
-    # clients (Sober is forced onto its X11 backend, see home.nix).
+    # niri 26.04 has no built-in Xwayland; it spawns this on demand for any
+    # X11 client (and for Sober if it is switched back to its X11 backend).
     xwayland-satellite
   ];
   programs.nix-ld.enable = true;
@@ -165,7 +165,21 @@ in
   # performance
   security.polkit.enable = true;
   hardware.bluetooth.enable = false;
-  programs.gamemode.enable = true;
+  # Sober is launched via gamemoderun (desktop entry in home.nix). The [gpu]
+  # section is deliberately unset: it needs an overclocking-enabled build and
+  # only ever takes effect from /etc/gamemode.ini, which NixOS writes.
+  programs.gamemode = {
+    enable = true;
+    enableRenice = true;
+    settings = {
+      general = {
+        renice = 5;
+        desiredgov = "performance";
+        softrealtime = "auto";
+        inhibit_screensaver = 1;
+      };
+    };
+  };
   services.scx = {
     enable = true;
     scheduler = "scx_lavd";
