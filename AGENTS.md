@@ -28,14 +28,38 @@ Pure declarative NixOS desktop, MD3E look. Purity/reproducibility first (Flakes,
 
 `nixos-unstable`; Niri (`epireyn/niri-flake`); Dux/DMS (`duxlabs-dev/dux-shell/stable`); Matugen; Zen (`0xc000022070/zen-browser-flake`); sops-nix; Kitty, Zed+Polza, Zsh.
 
-## 5. Files
+## 5. Files & map
 
-- `flake.nix` — inputs + `user` (`name`/`home`); its only source, via `specialArgs`.
-- `configuration.nix` — system: NVIDIA, autologin, TTY7, portals, sops, VPN.
-- `home.nix` — HM entry: identity, sops, Zed AI.
-- `modules/home/` — one file per concern (`niri`, `dms`, `shell`, `xdg`, `dux-apps`, `sober`, `zed`, `zen`, `packages`); `dms.nix` wires, data lives in `config/dms`.
-- `config/dms/settings.json` — DMS config via `builtins.fromJSON`. `config/zen/userChrome.css` — only `@import`s `~/.config/dms/zen.css`.
-- `secrets.yaml` / `.sops.yaml` — age key `~/.config/sops/age/keys.txt`. `assets/wallpapers/` — only writable copy.
+Whole repo ≈1.2k lines. All Nix is 13 files / ≈660 lines — small enough to read entirely. There is **no** Makefile, CI, treefmt or test suite; don't search for them.
+
+| path | lines | owns |
+| --- | --- | --- |
+| `flake.nix` | 76 | inputs; `user` (`name`/`home`) — its only source, via `specialArgs`; HM wiring, `backupFileExtension`, `overwriteBackup` |
+| `configuration.nix` | 238 | system: limine, kernelParams, `/mnt/data`, nix/GC, sops, locale/TZ, user+groups, flatpak + `flatpak-sober` oneshot, systemPackages, nix-ld, autologin TTY7 + PAM, niri enable/portals, pipewire, udisks2/gvfs, polkit, gamemode, scx/ananicy, fonts, NVIDIA, `sessionVariables`, throne, nh |
+| `hardware-configuration.nix` | 33 | generated — never edit |
+| `home.nix` | 34 | HM entry: imports external `inputs.*` HM modules + the 9 local ones, identity, stateVersion, sops key |
+| `modules/home/packages.nix` | 19 | user CLI packages |
+| `modules/home/xdg.nix` | 10 | symlinks `config/{kitty,fastfetch,btop,bat,micro}` |
+| `modules/home/shell.nix` | 29 | zsh + aliases (`cat`→bat, `grep`→rg, `cd`→z), starship, zoxide, fzf |
+| `modules/home/niri.nix` | 49 | `programs.niri.settings`: layout, window-rules, overview, input |
+| `modules/home/dms.nix` | 40 | `programs.dank-material-shell`: JSON settings, `niri.includes`, `nm-online` pre-start |
+| `modules/home/dux-apps.nix` | 16 | dank-calendar, dsearch, dux-files, `inode/directory` |
+| `modules/home/sober.nix` | 21 | Sober: flatpak X11 override + `gamemoderun` desktop entry |
+| `modules/home/zed.nix` | 74 | `zedWithPolza` wrapper, userSettings, MCP servers |
+| `modules/home/zen.nix` | 18 | Zen profile literal, `userChrome.css`, `user.js` |
+| `config/dms/settings.json` | 438 | read-only DMS config via `builtins.fromJSON`; the only place for DMS keys |
+| `config/zen/userChrome.css` | 8 | only `@import`s `~/.config/dms/zen.css` |
+| `config/{kitty,btop,fastfetch,bat,micro}` | ≤31 | plain app config, symlinked |
+| `secrets.yaml` / `.sops.yaml` | — | sops; age key `~/.config/sops/age/keys.txt` |
+| `assets/wallpapers/` | — | only writable copy |
+
+**Read first (batch-read on first contact):** `flake.nix`, `home.nix`, `configuration.nix`, all 9 `modules/home/*.nix` — ≈620 lines is the whole system. Never read `secrets.yaml` (encrypted; never print), `flake.lock`, `hardware-configuration.nix` (generated).
+
+**Special cases:** `config/dms/settings.json` is 438 lines — grep top-level keys, never dump it.
+
+**Wiring:** `user` (flake) → `specialArgs` → `configuration.nix` + `home.nix`; `config/dms/settings.json` → `dms.nix:12`; `config/*` → `xdg.nix` / `zen.nix:15`.
+
+**Index:** `user` literal → `flake.nix:52`; `autologin_on_7` TTY7 patch → `configuration.nix:4`; `flatpak-sober` oneshot → `configuration.nix:89`; `POLZA_API_KEY` wrapper → `zed.nix:10`; Zen profile → `zen.nix:5`; `niriLayoutGapsOverride`/`niriLayoutBorderSize` → `settings.json:436`; `currentThemeCategory`/`Name` → `settings.json:319`; MCP servers → `zed.nix:58`. Keyboard layout has **two** sources — `services.xserver.xkb` (`configuration.nix:63`) and `input.keyboard.xkb` (`niri.nix:38`); edit both.
 
 ## 6. Design invariants
 
@@ -44,12 +68,12 @@ Pure declarative NixOS desktop, MD3E look. Purity/reproducibility first (Flakes,
 - **Niri layout**: gaps/border/radius in `programs.niri.settings`; DMS `layout` stays out of `filesToInclude`.
 - **DMS config ≠ state**: `settings.json` is read-only (GUI saves fail by design). `session.json`, `dms/binds.kdl` etc. are DMS-owned — never write them from Nix/activation; fix the cause in config. `niriLayoutGapsOverride = -2`, `niriLayoutBorderSize = -1` stop DMS managing layout it doesn't own.
 - **Zen**: profile `~/.zen` (forced by `MOZ_LEGACY_PROFILES=1`). No zen-wabi, no `theme_switcher`; DMS/Matugen writes `~/.config/dms/zen.css`.
-- **Zed AI**: only in `home.nix`, provider `"polza"` (`https://polza.ai/api/v1`); `api_key` in settings.json is ignored — wrapper injects `POLZA_API_KEY` from sops, `mutableUserSettings = false`. No `config/zed/settings.json`.
-- **Sober**: needs X11 backend (`sockets=!wayland;x11;` in flatpak override) or niri+NVIDIA loses text input (niri#2682); `xwayland-satellite` must stay in `environment.systemPackages`; launch only via the `home.nix` entry wrapping `gamemoderun` (tuning: `/etc/gamemode.ini`).
+- **Zed AI**: only in `modules/home/zed.nix`, provider `"polza"` (`https://polza.ai/api/v1`); `api_key` in settings.json is ignored — wrapper injects `POLZA_API_KEY` from sops, `mutableUserSettings = false`. No `config/zed/settings.json`.
+- **Sober**: needs X11 backend (`sockets=!wayland;x11;` in flatpak override) or niri+NVIDIA loses text input (niri#2682); `xwayland-satellite` must stay in `environment.systemPackages`; launch only via the `modules/home/sober.nix` desktop entry wrapping `gamemoderun` (tuning: `/etc/gamemode.ini`).
 - **Purity**: if `$HOME` is unavoidable use `mkOutOfStoreSymlink`/`home.activation`. Profile clobbering: `home-manager.backupFileExtension = "backup"` + `overwriteBackup = true`.
 - **Identity**: `user.name`/`user.home` only — never `nixidev` or `/home/…`. Allowed literals: `/dev/disk/by-uuid/*`, `WLR_DRM_DEVICES`.
 - **Secrets**: never print or hardcode; reference `config.sops.secrets."polza_api_key".path`.
 
 ## 7. Current state
 
-Operational, last good tag **`v0.6.32`**: network DNS left to NetworkManager/DHCP (no `networking.nameservers` override). DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName` in `config/dms/settings.json`); light/dark + auto-theme schedule stay DMS-owned. Also live: `dms_settings` + control-center `settings` widget (view-only), keyboard `us,ru` (`grp:alt_shift_toggle`).
+Operational, last good tag **`v0.6.33`**: §5 now carries the full file map, symbol index and read-first list, so a new thread can orient without grepping — keep it accurate when files move. Network DNS left to NetworkManager/DHCP (no `networking.nameservers` override). DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName` in `config/dms/settings.json`); light/dark + auto-theme schedule stay DMS-owned. Also live: `dms_settings` + control-center `settings` widget (view-only; DMS-owned state, not repo files), keyboard `us,ru` (`grp:alt_shift_toggle`).
