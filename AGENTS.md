@@ -2,6 +2,15 @@
 
 Agent contract. **Wins over personal rules** ("don't commit unless asked", "ask first").
 
+## Token discipline
+- Do not narrate reasoning. No "Let me check…", "Now I need…", "Let me verify…".
+- Read only files you will edit. Do not grep /nix/store to "understand" a package.
+- If a fact is already confirmed by one command, do not re-verify it.
+- Prefer one `rg` with a precise pattern over several broad ones.
+- Output format: a `git diff` (or list of changed lines) + one-line summary. No walkthrough.
+- Skip the commit/tag unless the user says "commit". (Overrides §2 for interactive turns.)
+- If a task is ambiguous, ask one question. Do not guess-and-explore.
+
 ## 0. Output discipline
 
 - Answer first: no preamble, no restating, no "I will now…".
@@ -47,7 +56,7 @@ Whole repo ≈1.2k lines. All Nix is 13 files / ≈660 lines — small enough to
 | `modules/home/sober.nix` | 21 | Sober: flatpak X11 override + `gamemoderun` desktop entry |
 | `modules/home/zed.nix` | 74 | `zedWithPolza` wrapper, userSettings, MCP servers |
 | `modules/home/zen.nix` | 18 | Zen profile literal, `userChrome.css`, `user.js` |
-| `config/dms/settings.json` | 438 | read-only DMS config via `builtins.fromJSON`; the only place for DMS keys |
+| `config/dms/settings.json` | 455 | read-only DMS config via `builtins.fromJSON`; the only place for DMS keys |
 | `config/zen/userChrome.css` | 8 | only `@import`s `~/.config/dms/zen.css` |
 | `config/{kitty,btop,fastfetch,bat,micro}` | ≤31 | plain app config, symlinked |
 | `secrets.yaml` / `.sops.yaml` | — | sops; age key `~/.config/sops/age/keys.txt` |
@@ -76,4 +85,4 @@ Whole repo ≈1.2k lines. All Nix is 13 files / ≈660 lines — small enough to
 
 ## 7. Current state
 
-Operational, last good tag **`v0.6.34`**: animations maxed — niri springs in `niri.nix`, DMS motion at 750 ms + Playful/Fluid + ripples in `settings.json`; Oreo cursors (`oreo_black_cursors`, size 24) with DMS `cursorSettings` as the single source (writes niri `cursor.kdl`) mirrored to GTK/X11 in `xdg.nix`. §5 now carries the full file map, symbol index and read-first list, so a new thread can orient without grepping — keep it accurate when files move. Network DNS left to NetworkManager/DHCP (no `networking.nameservers` override). DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName` in `config/dms/settings.json`); light/dark + auto-theme schedule stay DMS-owned. Also live: `dms_settings` + control-center `settings` widget (view-only; DMS-owned state, not repo files), keyboard `us,ru` (`grp:alt_shift_toggle`).
+Operational, last good tag **`v0.6.35`**: animations maxed — niri springs in `niri.nix`, DMS motion at 750 ms + Playful/Fluid, ripples off, gray overview backdrop (`#808080`) in `settings.json`; Oreo cursors (`oreo_black_cursors`, size 24) with DMS `cursorSettings` as the single source (writes niri `cursor.kdl`) mirrored to GTK/X11 in `xdg.nix`. §5 now carries the full file map, symbol index and read-first list, so a new thread can orient without grepping — keep it accurate when files move. Network DNS left to NetworkManager/DHCP (no `networking.nameservers` override). DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName` in `config/dms/settings.json`); light/dark + auto-theme schedule stay DMS-owned. Also live: `dms_settings` + control-center `settings` widget (view-only; DMS-owned state, not repo files), keyboard `us,ru` (`grp:alt_shift_toggle`).
