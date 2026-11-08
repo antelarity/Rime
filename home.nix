@@ -71,13 +71,27 @@ in
   xdg.configFile."bat/config".source = ./config/bat/config;
   xdg.configFile."micro/settings.json".source = ./config/micro/settings.json;
 
-  # Sober's Wayland client never delivers text input under niri; its X11
-  # backend works, so force it. flatpak reads overrides straight from this
-  # path, and user overrides apply to the system-wide install too.
+  # Sober runs its Wayland backend (no sockets override). Under niri + NVIDIA
+  # text boxes stop accepting input (niri#2682, sober#1671); this upstream env
+  # var is the documented opt-in fix. If typing breaks again, drop it and put
+  # `sockets=!wayland;x11;` under [Context] to fall back to X11.
   xdg.dataFile."flatpak/overrides/org.vinegarhq.Sober".text = ''
-    [Context]
-    sockets=!wayland;x11;
+    [Environment]
+    SOBER_FORCE_NEW_TEXT_RENDERER=1
   '';
+
+  # Shadow flatpak's exported entry (same desktop id) so every launcher path
+  # goes through GameMode. gamemoderun registers from this host process; the
+  # sandbox strips LD_PRELOAD, so the game itself never sees the library.
+  xdg.desktopEntries."org.vinegarhq.Sober" = {
+    name = "Sober";
+    comment = "Play Roblox on Linux";
+    exec = "${pkgs.gamemode}/bin/gamemoderun ${pkgs.flatpak}/bin/flatpak run org.vinegarhq.Sober %u";
+    icon = "org.vinegarhq.Sober";
+    terminal = false;
+    categories = [ "Game" ];
+    mimeType = [ "x-scheme-handler/roblox" "x-scheme-handler/roblox-player" ];
+  };
 
   # gtk
   gtk.enable = true;
