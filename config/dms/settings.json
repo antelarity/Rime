@@ -318,7 +318,7 @@
   "widgetColorMode": "default",
   "controlCenterWidgets": [
     { "id": "user", "enabled": true, "w": 5, "h": 1 },
-    { "id": "settings", "enabled": false, "w": 1, "h": 1, "small": true },
+    { "id": "settings", "enabled": true, "w": 1, "h": 1, "small": true },
     { "id": "lock", "enabled": true, "w": 1, "h": 1, "small": true },
     { "id": "power", "enabled": true, "w": 1, "h": 1, "small": true },
     { "id": "brightnessSlider", "enabled": true, "w": 4, "h": 1, "small": true },
@@ -423,12 +423,8 @@
     "dms_clipboard_search": {
       "trigger": "cb"
     },
-    "dms_settings": {
-      "enabled": false
-    },
     "dms_settings_search": {
-      "trigger": "?",
-      "enabled": false
+      "trigger": "?"
     }
   },
   "launcherStyle": "spotlight",
