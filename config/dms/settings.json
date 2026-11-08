@@ -232,8 +232,8 @@
       "rightWidgets": [
         {
           "id": "systemTray",
+          "overflowMode": "always",
           "trayAutoOverflow": true,
-          "trayMaxVisibleItems": 3,
           "trayIconSpacing": 0
         },
         "cpuUsage",
@@ -422,6 +422,9 @@
     },
     "dms_clipboard_search": {
       "trigger": "cb"
+    },
+    "dms_settings": {
+      "enabled": false
     },
     "dms_settings_search": {
       "trigger": "?",
