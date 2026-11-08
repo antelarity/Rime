@@ -69,6 +69,10 @@ in
   # network
   networking.hostName = "nix";
   networking.networkmanager.enable = true;
+  # Quad9 primary/secondary with Cloudflare reserve; NM must not rewrite
+  # resolvconf or it drops these to the DHCP-provided servers.
+  networking.nameservers = [ "9.9.9.9" "149.112.112.112" "1.1.1.1" "1.0.0.1" ];
+  networking.networkmanager.dns = "none";
 
   # users
   users.users.${user.name} = {
@@ -79,6 +83,28 @@ in
   };
   programs.zsh.enable = true;
   services.seatd.enable = true;
+
+  # flatpak: Sober (Roblox) ships only as a Flatpak. This nixpkgs pin's
+  # module has no `packages` option, so install from the flatpakref in a
+  # oneshot — idempotent (flatpak exits 0 when already installed) and it
+  # pulls the runtimes. Sober keeps its own writable state in ~/.var/app.
+  services.flatpak.enable = true;
+  xdg.portal.enable = true;
+  systemd.services.flatpak-sober = {
+    description = "Install Sober (Roblox) via Flatpak";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "flatpak-system-helper.service" ];
+    unitConfig.ConditionPathExists = "!/var/lib/flatpak/app/org.vinegarhq.Sober";
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      ${pkgs.flatpak}/bin/flatpak install --system --noninteractive --assumeyes \
+        https://dl.flathub.org/repo/appstream/org.vinegarhq.Sober.flatpakref
+    '';
+  };
 
   # packages
   environment.systemPackages = with pkgs; [
