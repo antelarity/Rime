@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, user, ... }:
 
 let
   autologin_on_7 = pkgs.autologin.overrideAttrs (_: {
@@ -42,7 +42,7 @@ in
   # secrets
   sops = {
     defaultSopsFile = ./secrets.yaml;
-    age.keyFile = "/home/nixidev/.config/sops/age/keys.txt";
+    age.keyFile = "${user.home}/.config/sops/age/keys.txt";
     secrets."polza_api_key" = { };
   };
 
@@ -71,9 +71,9 @@ in
   networking.networkmanager.enable = true;
 
   # users
-  users.users.nixidev = {
+  users.users.${user.name} = {
     isNormalUser = true;
-    description = "nixidev";
+    description = user.name;
     extraGroups = [ "networkmanager" "wheel" "seat" ];
     shell = pkgs.zsh;
   };
@@ -96,7 +96,7 @@ in
     description = "Autologin";
     after = [ "systemd-user-sessions.service" "plymouth-quit-wait.service" ];
     serviceConfig = {
-      ExecStart = "${autologin_on_7}/bin/autologin nixidev ${config.programs.niri.package}/bin/niri-session";
+      ExecStart = "${autologin_on_7}/bin/autologin ${user.name} ${config.programs.niri.package}/bin/niri-session";
       Type = "simple";
       IgnoreSIGPIPE = "no";
       SendSIGHUP = "yes";
@@ -192,7 +192,7 @@ in
     enable = true;
     clean.enable = true;
     clean.extraArgs = "--keep-since 4d --keep 3";
-    flake = "/home/nixidev/nix-config";
+    flake = "${user.home}/nix-config";
   };
 
   system.stateVersion = "26.05";

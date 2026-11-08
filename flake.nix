@@ -34,23 +34,33 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }@inputs: {
-    nixosConfigurations.nix = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./configuration.nix
-        inputs.sops-nix.nixosModules.sops
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.nixidev = import ./home.nix;
-          home-manager.extraSpecialArgs = { inherit inputs; };
-          home-manager.backupFileExtension = "backup";
-          home-manager.overwriteBackup = true;
-        }
-      ];
+  outputs = { self, nixpkgs, home-manager, ... }@inputs:
+    let
+      # Single source of truth for the user identity. Everything else derives
+      # from this (configuration.nix via specialArgs, home.nix via
+      # config.home.*), so changing user or home path is a one-line edit here.
+      user = {
+        name = "nixidev";
+        home = "/home/nixidev";
+      };
+    in
+    {
+      nixosConfigurations.nix = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs user; };
+        modules = [
+          ./configuration.nix
+          inputs.sops-nix.nixosModules.sops
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.users.${user.name} = import ./home.nix;
+            home-manager.extraSpecialArgs = { inherit inputs user; };
+            home-manager.backupFileExtension = "backup";
+            home-manager.overwriteBackup = true;
+          }
+        ];
+      };
     };
-  };
 }
