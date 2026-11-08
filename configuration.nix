@@ -90,20 +90,31 @@ in
   # pulls the runtimes. Sober keeps its own writable state in ~/.var/app.
   services.flatpak.enable = true;
   xdg.portal.enable = true;
+  # The pull is ~1.5 GB of runtime, so it must never sit on the activation
+  # path: a oneshot in multi-user.target makes switch-to-configuration block
+  # on it. A timer starts it after boot and retries until the app exists.
   systemd.services.flatpak-sober = {
     description = "Install Sober (Roblox) via Flatpak";
-    wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
     after = [ "network-online.target" "flatpak-system-helper.service" ];
     unitConfig.ConditionPathExists = "!/var/lib/flatpak/app/org.vinegarhq.Sober";
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      TimeoutStartSec = "30min";
     };
     script = ''
       ${pkgs.flatpak}/bin/flatpak install --system --noninteractive --assumeyes \
         https://dl.flathub.org/repo/appstream/org.vinegarhq.Sober.flatpakref
     '';
+  };
+
+  systemd.timers.flatpak-sober = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitInactiveSec = "15min";
+    };
   };
 
   # packages
