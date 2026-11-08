@@ -1,4 +1,4 @@
-{ pkgs, config, inputs, ... }:
+{ pkgs, config, inputs, user, ... }:
 
 let
   # ~/.zen only: nixpkgs forces MOZ_LEGACY_PROFILES=1; update if the profile resets.
@@ -31,14 +31,14 @@ in
     inputs.sops-nix.homeManagerModules.sops
   ];
 
-  home.username = "nixidev";
-  home.homeDirectory = "/home/nixidev";
+  home.username = user.name;
+  home.homeDirectory = user.home;
   home.stateVersion = "26.05";
 
   # secrets
   sops = {
     defaultSopsFile = ./secrets.yaml;
-    age.keyFile = "/home/nixidev/.config/sops/age/keys.txt";
+    age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
     secrets."polza_api_key" = { };
 
   };
@@ -201,7 +201,7 @@ in
         fetch.command = "${pkgs.mcp-server-fetch}/bin/mcp-server-fetch";
         filesystem = {
           command = "${pkgs.mcp-server-filesystem}/bin/mcp-server-filesystem";
-          args = [ "/home/nixidev" ];
+          args = [ config.home.homeDirectory ];
         };
         git.command = "${pkgs.mcp-server-git}/bin/mcp-server-git";
         web-search = {

@@ -36,6 +36,13 @@ Fully declarative, pure NixOS config for a **MD3E (Material Design 3 Expressive)
 
 Absolute priority: **purity and reproducibility**. Everything goes through Flakes, Home Manager, or systemd. No imperative scripts, no `--impure`, no manual state edits.
 
+Second priority: **human maintainability of the architecture**. A human must be able to read, audit and change this config without reverse-engineering it. Concretely:
+- One source of truth per fact — never duplicate a literal (user name, home path, profile name, secret path).
+- Small, focused files with names that state what they configure; no god-file growth.
+- Plain data and direct option assignment over clever indirection; no abstraction layers, code generation, or helper DSLs a human cannot trace by reading.
+- Comments explain *why* (constraints, quirks, upstream bugs), never *what*.
+- If a change makes the config harder to follow, it is wrong even if it evaluates.
+
 ## 2. Core Stack
 
 | Role | Choice |
@@ -60,7 +67,7 @@ Absolute priority: **purity and reproducibility**. Everything goes through Flake
 
 ## 4. Key Files
 
-- `flake.nix` — inputs: Nixpkgs, Home Manager, Niri, DMS, Zen, sops-nix, dux-files.
+- `flake.nix` — inputs: Nixpkgs, Home Manager, Niri, DMS, Zen, sops-nix, dux-files. Also holds `user` (`name` + `home`), the single source of truth for the account identity, passed to modules via `specialArgs` / `home-manager.extraSpecialArgs`.
 - `configuration.nix` — system level: NVIDIA, autologin, TTY7, portals, sops secrets, VPN.
 - `home.nix` — user level: Niri/DMS settings, Zen theme wiring, Kitty, Zsh, Zed, packages.
 - `config/zen/userChrome.css` — `@import`s the DMS-generated `~/.config/dms/zen.css`.
@@ -75,6 +82,7 @@ Absolute priority: **purity and reproducibility**. Everything goes through Flake
 4. **Zed AI**: configured in `home.nix` via `programs.zed-editor`, provider id `"polza"` (OpenAI-compatible, `https://polza.ai/api/v1`). Do not add `api_key` to settings.json — Zed ignores it there. The key is injected at runtime by the wrapped package from the sops secret (`POLZA_API_KEY`); `mutableUserSettings = false`, so settings.json is read-only and managed declaratively.
 5. **Secrets**: never hardcode or print secret values. Reference `config.sops.secrets."polza_api_key".path`.
 6. **No `config/zed/settings.json`**: `home.nix` is the only Zed config. Any settings file under `config/zed/` is dead weight — do not reintroduce one.
+7. **Paths & identity**: username and home directory exist only as `user.name` / `user.home` in `flake.nix`. Never re-hardcode `nixidev` or `/home/...`; use `user.name` / `user.home` (or `config.home.homeDirectory` inside `home.nix`). The only permitted path literals are hardware facts: `/dev/disk/by-uuid/*` in `hardware-configuration.nix` and `WLR_DRM_DEVICES`.
 
 ## 6. Halt & Escalation (hard rule)
 
@@ -88,6 +96,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.10`** (removed stale `config/zed/settings.json`).
+System is operational. Last known good state: tag **`v0.6.11`** (user/home single source of truth in `flake.nix`; maintainability clause added to §1).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
