@@ -1,3 +1,0 @@
-binds {
-	Mod+Return { spawn "kitty"; }
-}
