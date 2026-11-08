@@ -74,7 +74,7 @@ Second priority: **human maintainability of the architecture**. A human must be 
 - `configuration.nix` — system level: NVIDIA, autologin, TTY7, portals, sops secrets, VPN.
 - `home.nix` — user level: Niri/DMS settings, Zen theme wiring, Kitty, Zsh, Zed, packages.
 - `config/zen/userChrome.css` — `@import`s the DMS-generated `~/.config/dms/zen.css`.
-- `config/niri/config.kdl` — Niri compositor config.
+
 - `secrets.yaml` / `.sops.yaml` — sops-encrypted secrets (age key at `~/.config/sops/age/keys.txt`).
 - `config/dms/settings.json` — config: read via `builtins.fromJSON`, linked read-only from the store.
 - `config/dms/session.seed.json` — pure state seed (wallpapers, weather, lock positions, launcher history). `home.activation.dmsSessionSeed` copies it once when `~/.local/state/dms/session.json` is missing or still a store symlink; after that DMS owns the file.
@@ -103,6 +103,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2�
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.16`** (DMS user service runs `nm-online -q -t 30` as `ExecStartPre`, so the core's one-shot NetworkManager snapshot sees the established connection; fixes the wifi icon showing disconnected after reboot).
+System is operational. Last known good state: tag **`v0.6.17`** (dead config removed: unreferenced `config/hypr`, `config/quickshell`, the unused `config/niri/config.kdl` stub, empty `config/bottom`/`config/zed` dirs, and the unreferenced `assets/`).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
