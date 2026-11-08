@@ -208,7 +208,7 @@
   "enableRippleEffects": false,
   "reduceMotion": false,
   "cursorSettings": {
-    "theme": "oreo_black_cursors",
+    "theme": "oreo_white_cursors",
     "size": 24,
     "niri": {
       "hideWhenTyping": false,
