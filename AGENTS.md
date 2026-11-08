@@ -103,6 +103,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2â
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.19`** (Sober install moved off the activation path onto a boot timer â€” a `multi-user.target` oneshot made `switch-to-configuration` block on the ~1.5 GB runtime pull; DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
+System is operational. Last known good state: tag **`v0.6.20`** (Sober install back on the plain `multi-user.target` oneshot: the pull happens during activation, so the first switch after a clean `/var/lib/flatpak` can sit on "activating configuration" for a long time; DNS pinned to Quad9 + Cloudflare with NetworkManager `dns = "none"`).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
