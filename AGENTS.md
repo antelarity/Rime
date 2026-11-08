@@ -103,6 +103,6 @@ When halting: (1) one short paragraph on the problem, (2) why it's risky, (3) 2â
 
 ## 7. Current State
 
-System is operational. Last known good state: tag **`v0.6.15`** (system tray pinned to overflow via the per-widget `overflowMode: "always"` key, `trayMaxVisibleItems` dropped as dead config; launcher "Settings" entry removed by disabling the `dms_settings` core app).
+System is operational. Last known good state: tag **`v0.6.16`** (DMS user service runs `nm-online -q -t 30` as `ExecStartPre`, so the core's one-shot NetworkManager snapshot sees the established connection; fixes the wifi icon showing disconnected after reboot).
 
 Test every change with `nh os switch`; roll back if it breaks the pure declarative flow.
