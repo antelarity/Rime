@@ -112,6 +112,9 @@ in
     micro
     autologin_on_7
     bore-cli
+    # niri 26.04 has no built-in Xwayland; it spawns this on demand for X11
+    # clients (Sober is forced onto its X11 backend, see home.nix).
+    xwayland-satellite
   ];
   programs.nix-ld.enable = true;
 
