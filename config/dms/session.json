@@ -1,0 +1,32 @@
+{
+  "materialWallpapers": {
+    "": {
+      "shared": {
+        "preset": "petal",
+        "seed": "#d0bcff"
+      }
+    }
+  },
+  "weatherLocation": "Санкт-Петербург, Северо-Западный федеральный округ",
+  "weatherCoordinates": "59.9606739,30.1586551",
+  "lockScreenAutoPositions": {
+    "HDMI-A-1": {
+      "width": 1280,
+      "height": 1024,
+      "positions": {}
+    }
+  },
+  "wallpaperTransition": "iris bloom",
+  "launcherLastQuery": "set",
+  "launcherQueryHistory": [
+    "set",
+    "ze",
+    "genera",
+    "aw",
+    "wa",
+    "adwa",
+    "nix",
+    "se"
+  ],
+  "configVersion": 7
+}
