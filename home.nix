@@ -13,6 +13,7 @@
     # One file per concern; the DMS data itself stays in config/dms.
     ./modules/home/packages.nix
     ./modules/home/xdg.nix
+    ./modules/home/cursor.nix
     ./modules/home/shell.nix
     ./modules/home/niri.nix
     ./modules/home/dms.nix
