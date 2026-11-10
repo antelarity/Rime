@@ -10,9 +10,6 @@
     wireplumber
     eza
     ripgrep
-    fastfetch
-    bat
-    btop
     nixos-icons
     # the Matugen cursor hook reads the color template with jq
     jq
