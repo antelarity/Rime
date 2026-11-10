@@ -12,6 +12,14 @@ let
   themesFile = ../../config/matugen/themes.json;
   themes = builtins.attrNames (builtins.fromJSON (builtins.readFile themesFile));
 
+  # Matugen template input: the generated primary becomes color13 for the
+  # matcher, plus the light/dark mode. Declared here so the template has no
+  # separate file that could drift from its only consumer below.
+  cursorTemplate = (pkgs.formats.json { }).generate "matugen-cursors.json" {
+    colors.color13 = "{{colors.primary.default.hex}}";
+    mode = "{{mode}}";
+  };
+
   cursorPackage = pkgs.callPackage ../../pkgs/material-bibata-cursor.nix { };
 
   # Upstream hook and matcher, pinned to the revision whose docs/MATUGEN.md this
@@ -121,7 +129,7 @@ in
     # wallpaper change without DMS owning the cursor itself.
     "matugen/config.toml".text = ''
       [templates.cursor]
-      input_path = "${../../config/matugen/cursors.json}"
+      input_path = "${cursorTemplate}";
       output_path = "${config.xdg.configHome}/colors.json"
       post_hook = "${cursorHook}/bin/cursor-matugen"
     '';

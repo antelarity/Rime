@@ -37,30 +37,29 @@ Pure declarative NixOS desktop, MD3E look. Purity/reproducibility first (Flakes,
 
 ## Files
 
-≈730 lines of Nix — small enough to read in full. Batch-read on first contact: `flake.nix`, `home.nix`, `configuration.nix`, `modules/home/*.nix`.
+≈1040 lines of Nix — small enough to read in full. Batch-read on first contact: `flake.nix`, `home.nix`, `configuration.nix`, `modules/home/*.nix`.
 
 | path | owns |
 | --- | --- |
 | `flake.nix` | inputs; `user` (`name`/`home`, only source, via `specialArgs`); HM wiring, `backupFileExtension`, `overwriteBackup` |
 | `configuration.nix` | system: limine, kernelParams, `/mnt/data`, nix/GC, sops, locale/TZ, user+groups, flatpak + `flatpak-sober` oneshot, systemPackages, nix-ld, autologin TTY7 + PAM, niri enable/portals, pipewire, udisks2/gvfs, polkit, gamemode, scx/ananicy, fonts, NVIDIA, `sessionVariables`, throne, nh |
 | `hardware-configuration.nix` | generated — never edit |
-| `home.nix` | HM entry: external `inputs.*` HM modules + the 10 local ones, identity, stateVersion, sops key |
+| `home.nix` | HM entry: external `inputs.*` HM modules + the 11 local ones, identity, stateVersion, sops key |
 | `modules/home/packages.nix` | user CLI packages (`jq`/`python3` are the cursor hook's runtime deps) |
-| `modules/home/xdg.nix` | gtk, symlinks `config/{kitty,fastfetch,btop,bat,micro}` — never pins a cursor |
+| `modules/home/apps.nix` | declarative `programs.{kitty,btop,fastfetch,bat,micro}` — kitty/micro are system packages, so `package = null` |
+| `modules/home/xdg.nix` | gtk only — never pins a cursor |
 | `modules/home/shell.nix` | zsh + aliases (`cat`→bat, `grep`→rg, `cd`→z), starship, zoxide, fzf |
 | `modules/home/niri.nix` | `programs.niri.settings`: layout, window-rules, animation springs, overview, input, `includes` |
 | `modules/home/dms.nix` | `programs.dank-material-shell`: JSON settings, `niri.includes` (no `cursor`), `nm-online` pre-start |
-| `modules/home/cursor.nix` | Material Bibata themes → `~/.icons` + `~/.local/share/icons`, `XCURSOR_SIZE`, activation seed for `cursor-theme.kdl`, Matugen `config.toml` + `cursor-matugen` hook |
+| `modules/home/cursor.nix` | Material Bibata themes → `~/.icons` + `~/.local/share/icons`, `XCURSOR_SIZE`, activation seed for `cursor-theme.kdl`, inline Matugen template + `config.toml` + `cursor-matugen` hook |
 | `modules/home/dux-apps.nix` | dank-calendar, dsearch, dux-files, `inode/directory` |
 | `modules/home/sober.nix` | Sober: flatpak X11 override + `gamemoderun` desktop entry |
 | `modules/home/zed.nix` | `zedWithPolza` wrapper, userSettings, MCP servers |
-| `modules/home/zen.nix` | Zen profile literal, `userChrome.css`, `user.js` |
+| `modules/home/zen.nix` | Zen profile literal, generated `userChrome.css` (imports `$XDG_CONFIG_HOME/dms/zen.css`), `user.js` |
 | `config/dms/settings.json` | read-only DMS config via `builtins.fromJSON`; the only place for DMS keys |
-| `config/matugen/cursors.json` | Matugen template: generated primary → `color13`, plus `mode` |
 | `config/matugen/themes.json` | vendored upstream palette list; drives both the matcher and the installed theme set |
 | `pkgs/material-bibata-cursor.nix` | prebuilt v1.5.0 release tarballs → `share/icons` (Xcursor only) |
-| `config/zen/userChrome.css` | only `@import`s `~/.config/dms/zen.css` |
-| `config/{kitty,btop,fastfetch,bat,micro}` | plain app config, symlinked |
+
 | `secrets.yaml` / `.sops.yaml` | sops; age key `~/.config/sops/age/keys.txt` |
 | `assets/wallpapers/` | only writable copy |
 
@@ -83,4 +82,4 @@ Never read `secrets.yaml` (never print it), `flake.lock`, or `hardware-configura
 
 ## Current state
 
-Operational, last good tag **`v0.6.37`**: animations maxed (niri springs, DMS motion 750 ms + Playful/Fluid, `springBounce = 0`, ripples on, overview backdrop `#1e1e2e`). Cursors are wallpaper-owned: 57 prebuilt Material Bibata themes matched to Matugen's primary. DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName`); light/dark + auto-theme schedule stay DMS-owned. DNS left to NetworkManager/DHCP (no `networking.nameservers`). Live but DMS-owned, not repo files: `dms_settings`, control-center `settings` widget. Keyboard `us,ru` (`grp:alt_shift_toggle`).
+Operational, last good tag **`v0.6.39`**: all user config is declarative — app configs live in `modules/home/apps.nix` (`programs.{kitty,btop,fastfetch,bat,micro}`), `config/` holds only `dms/settings.json` and `matugen/themes.json`, and Zen's `userChrome.css` is generated inline (imports `$XDG_CONFIG_HOME/dms/zen.css`). Animations maxed (niri springs, DMS motion 750 ms + Playful/Fluid, `springBounce = 0`, ripples on, overview backdrop `#1e1e2e`). Cursors are wallpaper-owned: 57 prebuilt Material Bibata themes matched to Matugen's primary. DMS theme pinned to the wallpaper-derived dynamic palette (`currentThemeCategory`/`currentThemeName`); light/dark + auto-theme schedule stay DMS-owned. DNS left to NetworkManager/DHCP (no `networking.nameservers`). Live but DMS-owned, not repo files: `dms_settings`, control-center `settings` widget. Keyboard `us,ru` (`grp:alt_shift_toggle`).
