@@ -203,12 +203,12 @@
   "modalAnimationDuration": 500,
   "notificationAnimationDuration": 600,
   "syncComponentAnimationSpeeds": false,
-  "springBounce": 2,
+  "springBounce": 0,
   "motionEffect": 3,
-  "enableRippleEffects": false,
+  "enableRippleEffects": true,
   "reduceMotion": false,
   "cursorSettings": {
-    "theme": "oreo_white_cursors",
+    "theme": "System Default",
     "size": 24,
     "niri": {
       "hideWhenTyping": false,
