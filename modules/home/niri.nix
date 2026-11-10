@@ -2,6 +2,9 @@
 {
   # niri
   programs.niri.settings = {
+    # Written by the Matugen hook in modules/home/cursor.nix; seeded by that
+    # module's activation step because niri rejects a missing include.
+    includes = [ "cursor-theme.kdl" ];
     layout = {
       gaps = 10;
       center-focused-column = "on-overflow";
@@ -18,12 +21,11 @@
       };
       "focus-ring".width = 2;
     };
-    # No quality knob exists: turn on every animation and bias the springs
-    # toward long, soft settles (lower stiffness, ~0.9 damping) for the
-    # smoothest possible motion.
+    # No quality knob exists: turn on every animation and keep the springs
+    # critically damped (damping-ratio 1.0) so nothing overshoots its bounds.
     animations = {
       window-open.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 700;
         epsilon = 0.0001;
       };
@@ -33,42 +35,42 @@
         epsilon = 0.0001;
       };
       window-movement.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 800;
         epsilon = 0.0001;
       };
       window-resize.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 800;
         epsilon = 0.0001;
       };
       horizontal-view-movement.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 700;
         epsilon = 0.0001;
       };
       workspace-switch.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 750;
         epsilon = 0.0001;
       };
       overview-open-close.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 700;
         epsilon = 0.0001;
       };
       config-notification-open-close.kind.spring = {
-        damping-ratio = 0.8;
+        damping-ratio = 1.0;
         stiffness = 800;
         epsilon = 0.0001;
       };
       exit-confirmation-open-close.kind.spring = {
-        damping-ratio = 0.8;
+        damping-ratio = 1.0;
         stiffness = 800;
         epsilon = 0.0001;
       };
       recent-windows-close.kind.spring = {
-        damping-ratio = 0.9;
+        damping-ratio = 1.0;
         stiffness = 800;
         epsilon = 0.0001;
       };

@@ -17,12 +17,14 @@
       # No "layout": gaps, border and focus-ring are owned by
       # programs.niri.settings. DMS still writes dms/layout.kdl, but nothing
       # includes it.
+      #
+      # No "cursor" either: dms/cursor.kdl would pin the theme DMS resolved at
+      # startup over the one Matugen matches to the wallpaper.
       filesToInclude = [
         "alttab"
         "binds-next"
         "binds"
         "colors"
-        "cursor"
         "outputs"
         "windowrules"
         "wpblur"
