@@ -52,6 +52,7 @@ in
       agent.default_model = {
         provider = "polza";
         model = "deepseek/deepseek-v4.1-flash";
+        effort = "low";
       };
 
       # mcp
