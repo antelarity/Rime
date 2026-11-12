@@ -11,7 +11,6 @@
     inputs.sops-nix.homeManagerModules.sops
 
     # One file per concern; the DMS data itself stays in config/dms.
-    ./modules/home/packages.nix
     ./modules/home/apps.nix
     ./modules/home/xdg.nix
     ./modules/home/cursor.nix
