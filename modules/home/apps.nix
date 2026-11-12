@@ -48,9 +48,30 @@ let
   '';
 in
 {
-  # Plain CLI/TUI app config, declared here instead of symlinked from config/.
-  # kitty and micro come from configuration.nix's systemPackages, so these
-  # modules only generate config (package = null) and install no second copy.
+  # CLI packages and declarative app config in one place. Plain CLI/TUI app
+  # config is declared here instead of symlinked from config/. kitty and micro
+  # come from configuration.nix's systemPackages, so those modules only generate
+  # config (package = null) and install no second copy.
+  home.packages = with pkgs; [
+    git
+    nix-output-monitor
+    nvd
+    wl-clipboard
+    cliphist
+    pamixer
+    wireplumber
+    eza
+    ripgrep
+    nixos-icons
+    # the Matugen cursor hook reads the color template with jq
+    jq
+    python3
+    nixd
+    # fastfetch's config is wallpaper-owned: Matugen renders the template below
+    # into ~/.config/fastfetch/config.jsonc on every palette change, so that
+    # path must not be a home-manager file. Only the package is declared.
+    fastfetch
+  ];
 
   programs.kitty = {
     enable = true;
@@ -80,11 +101,6 @@ in
       rounded_corners = true;
     };
   };
-
-  # fastfetch's config is wallpaper-owned: Matugen renders the template below
-  # into ~/.config/fastfetch/config.jsonc on every palette change, so that path
-  # must not be a home-manager file. Only the package is declared here.
-  home.packages = [ pkgs.fastfetch ];
 
   xdg.configFile."matugen/templates/fastfetch.jsonc".source = fastfetchConfig;
 
