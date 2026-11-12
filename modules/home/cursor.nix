@@ -129,7 +129,7 @@ in
     # wallpaper change without DMS owning the cursor itself.
     "matugen/config.toml".text = ''
       [templates.cursor]
-      input_path = "${cursorTemplate}";
+      input_path = "${cursorTemplate}"
       output_path = "${config.xdg.configHome}/colors.json"
       post_hook = "${cursorHook}/bin/cursor-matugen"
 
