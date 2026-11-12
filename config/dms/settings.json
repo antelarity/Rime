@@ -5,7 +5,7 @@
   ],
   "configVersion": 42,
   "lockScreenPowerOffMonitorsOnLock": false,
-  "lockScreenWallpaperFillMode": "Fit",
+  "lockScreenWallpaperFillMode": "Fill",
   "lockScreenWidgetInstances": [
     {
       "id": "lock_clock",
