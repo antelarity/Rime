@@ -1,4 +1,12 @@
-{ ... }:
+{ pkgs, ... }:
+let
+  # Vendored pure: fastfetch's `kitty` logo type needs an image file, and the
+  # webp is converted by imagemagick inside the kitty terminal protocol.
+  fastfetchLogo = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/borko17/fastfetch-config/main/fastfetch/logo/nixos_logo_1.webp";
+    hash = "sha256-xZ9XcH7rtLaTOQABKtg0ltTXJLn+Y/P5wZZ0t34EIh0=";
+  };
+in
 {
   # Plain CLI/TUI app config, declared here instead of symlinked from config/.
   # kitty and micro come from configuration.nix's systemPackages, so these
@@ -38,28 +46,38 @@
     settings = {
       "$schema" = "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json";
       logo = {
-        type = "auto";
-        source = "nixos";
-        padding.right = 2;
+        # `kitty` (not kitty-direct) so the webp is transcoded instead of
+        # rejected: kitty-direct is PNG-only.
+        type = "kitty";
+        source = "${fastfetchLogo}";
+        width = 30;
+        padding = {
+          top = 1;
+          right = 3;
+        };
       };
-      display.separator = " ➔ ";
+      # MD3E catppuccin-ish truecolor; no separator glyphs.
+      display = {
+        separator = "";
+        color = {
+          keys = "38;2;203;166;247";
+          title = "38;2;203;166;247";
+          output = "38;2;205;214;244";
+          separator = "38;2;108;112;134";
+        };
+      };
       modules = [
         "title"
-        "separator"
         "os"
-        "host"
         "kernel"
         "uptime"
         "packages"
         "shell"
-        "display"
         "wm"
         "terminal"
         "cpu"
         "gpu"
         "memory"
-        "break"
-        "colors"
       ];
     };
   };
