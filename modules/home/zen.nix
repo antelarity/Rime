@@ -25,7 +25,22 @@ let
       // longer exists in this build and importing it aborts the whole script.
       const LOG = "[matugen-boosts]";
       const COLORS = "${config.xdg.configHome}/colors.json";
+      const LOGFILE = "${config.xdg.cacheHome}/matugen-boosts.log";
       const POLL_MS = 5000;
+
+      // Loading is silent by design (browser console is not user-visible), so a
+      // tiny rolling log is the only way to tell "script never ran" from
+      // "script ran and failed".
+      const buf = [];
+      function log(msg) {
+        buf.push(new Date().toISOString() + " " + msg);
+        if (buf.length > 200) buf.shift();
+        try {
+          IOUtils.writeUTF8(LOGFILE, buf.join("\n") + "\n");
+        } catch (e) {}
+      }
+
+      log("script loaded");
 
       let manager = null;
       let accent = null;
@@ -110,6 +125,7 @@ let
         // restart; updateBoost alone only touches memory.
         manager.saveBoostToStore(boost);
         applied.set(domain, accent);
+        log("tinted " + domain + " with " + accent);
       }
 
       function hostOf(tab) {
@@ -144,6 +160,7 @@ let
             try {
               tintDomain(host);
             } catch (e) {
+              log("tint " + host + " failed: " + e.message);
               console.error(LOG, "tint " + host + ": " + e.message);
             }
           }
@@ -165,12 +182,14 @@ let
         try {
           json = await readJSON(COLORS);
         } catch (e) {
+          log("read colors failed: " + e.message);
           return;
         }
         const next = json && json.colors && json.colors.color13;
         if (!next || next === accent) return;
         accent = next;
         light = json.mode === "light";
+        log("accent " + accent + " (" + (light ? "light" : "dark") + ")");
         sweep();
       }
 
@@ -181,9 +200,11 @@ let
           );
           manager = mod.gZenBoostsManager;
         } catch (e) {
+          log("ZenBoostsManager unavailable: " + e.message);
           console.error(LOG, "ZenBoostsManager unavailable: " + e.message);
           return;
         }
+        log("manager ready, domains=" + manager.registeredDomains.size);
 
         // The manager fills its map asynchronously in the constructor. Writing
         // before that read finishes would persist an empty map and drop every
@@ -192,6 +213,7 @@ let
         const markLoaded = () => {
           if (loaded) return;
           loaded = true;
+          log("store loaded");
           sweep();
         };
         Services.obs.addObserver({ observe: markLoaded }, "zen-boosts-update");
@@ -203,10 +225,20 @@ let
 
         await refresh();
         sweep();
-        setInterval(refresh, POLL_MS);
+        // Tabs are lazy after a restart and TabOpen fires before the page has a
+        // currentURI, so an event-only sweep misses every restored tab. Polling
+        // re-sweeps once pages have actually loaded; tintDomain is idempotent
+        // (guarded by `applied`), so this only writes when something changed.
+        setInterval(() => {
+          refresh();
+          sweep();
+        }, POLL_MS);
       }
 
-      init().catch((e) => console.error(LOG, "init: " + e.message));
+      init().catch((e) => {
+        log("init failed: " + e.message);
+        console.error(LOG, "init: " + e.message);
+      });
     })();
   '';
 
