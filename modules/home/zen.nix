@@ -1,8 +1,216 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 let
   # ~/.zen only: nixpkgs forces MOZ_LEGACY_PROFILES=1; update if the profile resets.
   zenProfile = ".zen/jh5e32x2.Default Profile";
+
+  # fx-autoconfig is only a loader here: config.js (installed as mozilla.cfg next
+  # to the binary) bootstraps chrome/utils, which loads every chrome/JS/*.uc.js.
+  fxAutoconfig = pkgs.fetchFromGitHub {
+    owner = "MrOtherGuy";
+    repo = "fx-autoconfig";
+    rev = "dfdab5684faffc112b76ccb1d8cab7f75da0102c";
+    hash = "sha256-bpOt/fD8zZiKbb2sRQHl7eobuGklY9c2QI/jmYi9WE4=";
+  };
+
+  # Zen tints pages itself: a Boost carries HSL knobs (dotAngleDeg/saturation/
+  # brightness) that its own colour-boost engine applies per domain. This script
+  # only keeps those knobs in sync with Matugen's primary — no CSS, no actors.
+  matugenBoosts = pkgs.writeText "matugen-boosts.uc.js" ''
+    // Matugen -> Zen Boosts. Loaded by fx-autoconfig from chrome/JS.
+    (() => {
+      "use strict";
+
+      const { Services } = ChromeUtils.importESModule(
+        "resource://gre/modules/Services.sys.mjs",
+      );
+
+      const LOG = "[matugen-boosts]";
+      const COLORS = "${config.xdg.configHome}/colors.json";
+      const POLL_MS = 5000;
+
+      let manager = null;
+      let accent = null;
+      let light = false;
+      let loaded = false;
+
+      // domain -> accent it was last tinted with
+      const applied = new Map();
+
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function hexToHsl(hex) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+        if (!m) return null;
+        const n = parseInt(m[1], 16);
+        const r = ((n >> 16) & 255) / 255;
+        const g = ((n >> 8) & 255) / 255;
+        const b = (n & 255) / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        const d = max - min;
+        if (d === 0) return [0, 0, l];
+        const s = d / (1 - Math.abs(2 * l - 1));
+        let h;
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        return [(h * 60 + 360) % 360, s, l];
+      }
+
+      // Zen's ZenBoostsChild reads these as HSL: angle = hue, and saturation /
+      // brightness are inverted because they describe the tint's distance from
+      // the page, not the colour itself.
+      function knobs() {
+        const hsl = hexToHsl(accent);
+        if (!hsl) return null;
+        const h = hsl[0];
+        const s = hsl[1];
+        const l = hsl[2];
+        return {
+          boostName: "matugen",
+          autoTheme: false,
+          enableColorBoost: true,
+          smartInvert: false,
+          contrast: 0.75,
+          dotAngleDeg: h,
+          dotPos: { x: 0.76, y: 0.66 },
+          dotDistance: 0.91,
+          secondaryDotAngleDegDelta: light ? 0 : 55,
+          secondaryDotPos: { x: 0.5, y: 0.81 },
+          saturation: 1 - s,
+          brightness: clamp01((l - 0.1) / 0.9),
+          changeWasMade: true,
+        };
+      }
+
+      function activeBoost(domain) {
+        let boost = manager.loadActiveBoostFromStore(domain);
+        if (boost) return boost;
+        const all = manager.loadBoostsFromStore(domain);
+        if (all && all.length) {
+          manager.makeBoostActiveForDomain(domain, all[0].id);
+        } else {
+          const created = manager.createNewBoost(domain);
+          if (!created) return null;
+          manager.makeBoostActiveForDomain(domain, created.id);
+        }
+        return manager.loadActiveBoostFromStore(domain);
+      }
+
+      function tintDomain(domain) {
+        const boost = activeBoost(domain);
+        if (!boost) return;
+        const data = boost.boostEntry.boostData;
+        // Anything left over from an older CSS-based bridge.
+        data.customCSS = "";
+        Object.assign(data, knobs());
+        // saveBoostToStore = updateBoost + writeToDisk, so the tint survives a
+        // restart; updateBoost alone only touches memory.
+        manager.saveBoostToStore(boost);
+        applied.set(domain, accent);
+      }
+
+      function hostOf(tab) {
+        try {
+          const uri = tab.linkedBrowser && tab.linkedBrowser.currentURI;
+          if (!uri || !uri.host) return null;
+          if (!uri.schemeIs("http") && !uri.schemeIs("https")) return null;
+          return uri.host;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function watch(win) {
+        if (!win.gBrowser || win.__matugenBoosts) return;
+        win.__matugenBoosts = true;
+        for (const type of ["TabSelect", "TabOpen"]) {
+          win.addEventListener(type, () => sweep(), true);
+        }
+      }
+
+      function sweep() {
+        if (!manager || !accent || !loaded) return;
+        const wins = Services.wm.getEnumerator("navigator:browser");
+        while (wins.hasMoreElements()) {
+          const win = wins.getNext();
+          if (!win.gBrowser) continue;
+          watch(win);
+          for (const tab of win.gBrowser.tabs) {
+            const host = hostOf(tab);
+            if (!host || applied.get(host) === accent) continue;
+            try {
+              tintDomain(host);
+            } catch (e) {
+              console.error(LOG, "tint " + host + ": " + e.message);
+            }
+          }
+        }
+      }
+
+      async function readJSON(path) {
+        if (typeof IOUtils !== "undefined" && IOUtils.readJSON) {
+          return IOUtils.readJSON(path);
+        }
+        const mod = await ChromeUtils.importESModule(
+          "resource://gre/modules/IOUtils.sys.mjs",
+        );
+        return mod.IOUtils.readJSON(path);
+      }
+
+      async function refresh() {
+        let json;
+        try {
+          json = await readJSON(COLORS);
+        } catch (e) {
+          return;
+        }
+        const next = json && json.colors && json.colors.color13;
+        if (!next || next === accent) return;
+        accent = next;
+        light = json.mode === "light";
+        sweep();
+      }
+
+      async function init() {
+        try {
+          const mod = await ChromeUtils.importESModule(
+            "resource:///modules/zen/boosts/ZenBoostsManager.sys.mjs",
+          );
+          manager = mod.gZenBoostsManager;
+        } catch (e) {
+          console.error(LOG, "ZenBoostsManager unavailable: " + e.message);
+          return;
+        }
+
+        // The manager fills its map asynchronously in the constructor. Writing
+        // before that read finishes would persist an empty map and drop every
+        // existing boost, so wait for the first update notification (or for the
+        // map to be populated) before touching anything.
+        const markLoaded = () => {
+          if (loaded) return;
+          loaded = true;
+          sweep();
+        };
+        Services.obs.addObserver({ observe: markLoaded }, "zen-boosts-update");
+        if (manager.registeredDomains && manager.registeredDomains.size) {
+          markLoaded();
+        } else {
+          setTimeout(markLoaded, 3000);
+        }
+
+        await refresh();
+        sweep();
+        setInterval(refresh, POLL_MS);
+      }
+
+      init().catch((e) => console.error(LOG, "init: " + e.message));
+    })();
+  '';
 
   # Zen theming entrypoint. The colours live in
   # ${config.xdg.configHome}/dms/zen.css, which DMS regenerates with Matugen on
@@ -13,13 +221,9 @@ let
     @import url("file://${config.xdg.configHome}/dms/zen.css");
   '';
 
-  userJs = pkgs.writeText "zen-user.js" ''
-    user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
-  '';
-
-  # userChrome.css never reaches web content, so the new-tab page keeps the
-  # default blue background. Import the same DMS sheet here for its :root
-  # custom properties and paint the page with the one DMS actually generates.
+  # userChrome.css never reaches web content, so this sheet imports the same DMS
+  # colours for pages: the new-tab background and a selection highlight that
+  # matches the wallpaper instead of the stock blue.
   userContent = pkgs.writeText "zen-userContent.css" ''
     @import url("file://${config.xdg.configHome}/dms/zen.css");
 
@@ -29,16 +233,65 @@ let
         background-color: var(--zen-main-browser-background, #1e1e2e) !important;
       }
     }
+
+    ::selection,
+    ::-moz-selection {
+      background-color: var(--zen-primary-color, #cba6f7) !important;
+      /* Darker wallpapers give a dark primary, lighter ones a light primary;
+         contrast-color() picks readable text for either. The fallback keeps
+         the selection legible if the function is unavailable. */
+      color: var(--zen-main-browser-background, #1e1e2e) !important;
+      color: contrast-color(var(--zen-primary-color, #cba6f7)) !important;
+      text-shadow: none !important;
+    }
   '';
+
+  userJs = pkgs.writeText "zen-user.js" ''
+    user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+  '';
+
+  # Autoconfig only reads mozilla.cfg from the install directory, and the
+  # zen-browser wrapper keeps the real binary in lib/. Copy the package so the
+  # cfg and its pref file can sit next to that binary, then retarget the
+  # wrapper and restore the lib/ path for XPCOM.
+  patchedZen = pkgs.stdenv.mkDerivation {
+    name = "zen-browser-autoconfig";
+    src = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.twilight;
+    nativeBuildInputs = [ pkgs.copyDesktopItems ];
+
+    buildCommand = ''
+      mkdir -p $out
+      cp -rL $src/* $out/
+      chmod -R u+w $out
+
+      LIB_DIR=$(echo $out/lib/zen-bin-*)
+      cp ${fxAutoconfig}/program/config.js $LIB_DIR/mozilla.cfg
+      mkdir -p $LIB_DIR/defaults/pref
+      cat > $LIB_DIR/defaults/pref/config-prefs.js <<'EOF'
+      pref("general.config.obscure_value", 0);
+      pref("general.config.filename", "mozilla.cfg");
+      pref("general.config.sandbox_enabled", false);
+      EOF
+
+      sed -i "s|$src|$out|g" $out/bin/zen-twilight
+      ZEN_BIN_DIR=$(basename $out/lib/zen-bin-*)
+      rm -f $out/bin/.zen-twilight-wrapped
+      ln -s ../lib/$ZEN_BIN_DIR/zen $out/bin/.zen-twilight-wrapped
+    '';
+  } // {
+    # The HM module may ask for overrides; keep the patched package.
+    override = lib.setFunctionArgs (_: patchedZen) { cfg = true; };
+  };
 in
 {
   programs.zen-browser = {
     enable = true;
     setAsDefaultBrowser = true;
+    package = patchedZen;
     profiles.default.isDefault = true;
   };
 
-  # Profiles are mutable and multiply over time, so both files are linked in at
+  # Profiles are mutable and multiply over time, so everything is linked in at
   # activation time instead of being owned by home.file.
   home.activation.zenProfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     for profile in "$HOME/${zenProfile}" "$HOME"/.zen/*/; do
@@ -50,10 +303,21 @@ in
         [ -f "$profile/prefs.js" ] || [ -f "$profile/times.json" ] || continue
       fi
 
-      run mkdir -p "$profile/chrome"
+      run mkdir -p "$profile/chrome/JS"
       run ln -sfn "${userChrome}" "$profile/chrome/userChrome.css"
       run ln -sfn "${userContent}" "$profile/chrome/userContent.css"
+      run ln -sfn "${matugenBoosts}" "$profile/chrome/JS/matugen-boosts.uc.js"
       run ln -sfn "${userJs}" "$profile/user.js"
+
+      # Leftovers from the zen-wabi/fx-autoconfig experiment: they would be
+      # loaded next to matugen-boosts.uc.js and fight it over the same boosts.
+      run rm -rf "$profile/chrome/JS/Matugen"
+      run rm -f "$profile/chrome/JS/matugen-bridge.uc.js"
+
+      # fx-autoconfig's bootstrap: config.js registers chrome/utils/chrome.manifest,
+      # which is what makes chrome/JS/*.uc.js load.
+      run rm -rf "$profile/chrome/utils"
+      run ln -sfn "${fxAutoconfig}/profile/chrome/utils" "$profile/chrome/utils"
     done
   '';
 
