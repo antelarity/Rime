@@ -83,14 +83,17 @@ let
       mv -f "$tmp" "$target"
 
       # Recolour the fastfetch logo with the same primary, so it follows the
-      # wallpaper like the rest of the theme.
+      # wallpaper like the rest of the theme. `-channel RGB` keeps the alpha
+      # channel out of the gray/level operations, so transparency survives
+      # instead of collapsing into a solid square.
       colors="''${XDG_CONFIG_HOME:-$HOME/.config}/colors.json"
       images="''${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/images"
       if [ -f "$colors" ]; then
         PRIMARY=$(jq -r '.colors.primary.default.hex' "$colors")
+        PRIMARY=''${PRIMARY:-"#cba6f7"}
         mkdir -p "$images"
-        magick "$images/nixos-logo.webp" -colorspace gray +level-colors black,"$PRIMARY" \
-          "$images/nixos-colored.png"
+        magick "$images/nixos-logo.webp" -channel RGB -colorspace gray \
+          +level-colors black,"$PRIMARY" +channel "$images/nixos-colored.png"
       fi
 
       if command -v niri >/dev/null 2>&1; then
