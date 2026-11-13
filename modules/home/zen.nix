@@ -32,14 +32,17 @@ let
     hash = "sha256-bpOt/fD8zZiKbb2sRQHl7eobuGklY9c2QI/jmYi9WE4=";
   };
 
-  # Layout the browser and matugen-bridge.uc.js expect. userChrome.css keeps the
-  # template's {{…}} first-paint values; the bridge overwrites the properties
-  # from matugen-vars.json at runtime.
+  # Layout the browser and matugen-bridge.uc.js expect. wabi's own userChrome.css
+  # is deliberately not used: it strips Zen's rounded corners. Only a stub that
+  # pulls in the bridge's variable sheet is linked.
+  userChromeStub = pkgs.writeText "zen-userChrome.css" ''
+    @import url("matugen-userstyles.css");
+  '';
+
   zenChrome = pkgs.runCommand "zen-wabi-chrome" { } ''
     mkdir -p $out/JS/Matugen
     cp -r ${zenWabi}/fx-autoconfig/profile/chrome/utils $out/utils
-    cp ${zenWabi}/userChrome.css.template $out/userChrome.css
-    cp ${zenWabi}/userContent.css.template $out/userContent.css
+    cp ${userChromeStub} $out/userChrome.css
     cp ${zenWabi}/userContent.css.template $out/matugen-userstyles.css
     cp ${zenWabi}/userContent.github.template $out/matugen-userstyles-github.css
     cp ${zenWabi}/user.js.template $out/user.js
@@ -106,12 +109,15 @@ in
 
       run ln -sfn "${zenChrome}/user.js" "$profile/user.js"
       run ln -sfn "${zenChrome}/userChrome.css" "$chrome_dir/userChrome.css"
-      run ln -sfn "${zenChrome}/userContent.css" "$chrome_dir/userContent.css"
       run ln -sfn "${zenChrome}/matugen-userstyles.css" "$chrome_dir/matugen-userstyles.css"
       run ln -sfn "${zenChrome}/matugen-userstyles-github.css" "$chrome_dir/matugen-userstyles-github.css"
       run ln -sfn "${zenChrome}/JS/matugen-bridge.uc.js" "$chrome_dir/JS/matugen-bridge.uc.js"
       run ln -sfn "${zenChrome}/JS/Matugen/MatugenParent.sys.mjs" "$chrome_dir/JS/Matugen/MatugenParent.sys.mjs"
       run ln -sfn "${zenChrome}/JS/Matugen/MatugenChild.sys.mjs" "$chrome_dir/JS/Matugen/MatugenChild.sys.mjs"
+
+      # Drop the previously linked wabi sheet so Zen's own content and previews
+      # (selection highlight included) are untouched.
+      run rm -f "$chrome_dir/userContent.css"
 
       # autoRegister needs the manifest at chrome/utils/chrome.manifest.
       run rm -rf "$chrome_dir/utils"
