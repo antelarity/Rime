@@ -32,15 +32,17 @@ let
     hash = "sha256-bpOt/fD8zZiKbb2sRQHl7eobuGklY9c2QI/jmYi9WE4=";
   };
 
-  # Layout the browser and matugen-bridge.uc.js expect. The templates are
-  # shipped verbatim ({{…}} placeholders included; the bridge sets the real
-  # values at runtime), with two surgical deviations from upstream:
+  # Layout the browser and matugen-bridge.uc.js expect. wabi ships matugen
+  # placeholders ({{accent}} …) that only the upstream matugen run fills in; left
+  # literal they make every var(--matugen-*) invalid, which is why selection
+  # painted transparent. Seed them with Catppuccin Mocha first-paint values —
+  # the bridge overwrites them at runtime — then apply two surgical deviations:
   #   * wabi hardcodes `border-radius: 0 !important` on ~15 chrome selectors to
   #     force MD3E squares. Dropping just those declarations lets Zen's own
   #     rounding apply without touching any other rule.
-  #   * wabi colours ::selection from --matugen-* vars, which resolve to nothing
-  #     while the placeholders are unrendered; that made selection invisible.
-  #     Appending a system-colour rule restores it.
+  #   * the menu panels are exempt from that: Zen rounds --panel-border-radius
+  #     while wabi's inner menu content stays square, so panels paint past their
+  #     own edge. Those are restored at the end of the sheet.
   zenChrome = pkgs.runCommand "zen-wabi-chrome" { } ''
     mkdir -p $out/JS/Matugen
     cp -r ${zenWabi}/fx-autoconfig/profile/chrome/utils $out/utils
@@ -53,35 +55,41 @@ let
     cp ${dotyZen}/profile/chrome/JS/Matugen/MatugenParent.sys.mjs $out/JS/Matugen/MatugenParent.sys.mjs
     cp ${dotyZen}/profile/chrome/JS/Matugen/MatugenChild.sys.mjs $out/JS/Matugen/MatugenChild.sys.mjs
 
-    # Store copies are read-only; the two patched sheets must be writable.
-    chmod u+w $out/userChrome.css $out/userContent.css
-    sed -i -E 's/(--panel-)?border-radius:[[:space:]]*0(px)?[[:space:]]*!important;//g' $out/userChrome.css
+    # Store copies are read-only; the patched sheets must be writable.
+    chmod u+w $out/userChrome.css $out/userContent.css \
+      $out/matugen-userstyles.css $out/matugen-userstyles-github.css
+
+    for sheet in $out/userChrome.css $out/userContent.css \
+      $out/matugen-userstyles.css $out/matugen-userstyles-github.css; do
+      sed -i \
+        -e 's/{{bg_dark}}/#181825/g' \
+        -e 's/{{bg_light}}/#313244/g' \
+        -e 's/{{bg}}/#1e1e2e/g' \
+        -e 's/{{fg_light}}/#f5e0dc/g' \
+        -e 's/{{fg}}/#cdd6f4/g' \
+        -e 's/{{accent}}/#cba6f7/g' \
+        -e 's/{{secondary}}/#89b4fa/g' \
+        -e 's/{{tertiary}}/#f5c2e7/g' \
+        -e 's/(--panel-)?border-radius:[[:space:]]*0(px)?[[:space:]]*!important;//g' \
+        "$sheet"
+    done
 
     cat >> $out/userChrome.css <<'EOF'
 
-    /* Selection in the browser UI stays readable regardless of palette. */
-    ::selection,
-    ::-moz-selection {
-      background-color: Highlight !important;
-      color: HighlightText !important;
-      text-shadow: none !important;
+    /* Menus stay square so their content cannot paint past the panel edge. */
+    menupopup,
+    panel,
+    menu,
+    menuitem,
+    menucaption {
+      border-radius: 0 !important;
     }
 
-    :root,
-    #main-window {
-      --selected-bg-color: Highlight !important;
-      --selected-text-color: HighlightText !important;
-    }
-    EOF
-
-    cat >> $out/userContent.css <<'EOF'
-
-    /* Selection on pages stays readable regardless of palette. */
-    ::selection,
-    ::-moz-selection {
-      background-color: Highlight !important;
-      color: HighlightText !important;
-      text-shadow: none !important;
+    menupopup,
+    panel,
+    #PlacesToolbar menupopup,
+    .tab-context-menu {
+      --panel-border-radius: 0 !important;
     }
     EOF
   '';
