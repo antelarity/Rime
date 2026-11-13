@@ -32,9 +32,15 @@ let
     hash = "sha256-bpOt/fD8zZiKbb2sRQHl7eobuGklY9c2QI/jmYi9WE4=";
   };
 
-  # Layout the browser and matugen-bridge.uc.js expect. wabi's UI sheets are
-  # imported through wrappers so their radius/selection rules can be overridden
-  # without losing the rest of the theme.
+  # Layout the browser and matugen-bridge.uc.js expect. The templates are
+  # shipped verbatim ({{…}} placeholders included; the bridge sets the real
+  # values at runtime), with two surgical deviations from upstream:
+  #   * wabi hardcodes `border-radius: 0 !important` on ~15 chrome selectors to
+  #     force MD3E squares. Dropping just those declarations lets Zen's own
+  #     rounding apply without touching any other rule.
+  #   * wabi colours ::selection from --matugen-* vars, which resolve to nothing
+  #     while the placeholders are unrendered; that made selection invisible.
+  #     Appending a system-colour rule restores it.
   zenChrome = pkgs.runCommand "zen-wabi-chrome" { } ''
     mkdir -p $out/JS/Matugen
     cp -r ${zenWabi}/fx-autoconfig/profile/chrome/utils $out/utils
@@ -46,42 +52,36 @@ let
     cp ${dotyZen}/profile/chrome/JS/matugen-bridge.uc.js $out/JS/matugen-bridge.uc.js
     cp ${dotyZen}/profile/chrome/JS/Matugen/MatugenParent.sys.mjs $out/JS/Matugen/MatugenParent.sys.mjs
     cp ${dotyZen}/profile/chrome/JS/Matugen/MatugenChild.sys.mjs $out/JS/Matugen/MatugenChild.sys.mjs
-  '';
 
-  # wabi's base sheet hardcodes border-radius: 0 !important on individual
-  # selectors, so a plain :root override loses. Declaring the override layer
-  # first makes its !important rules beat wabi's regardless of specificity,
-  # and `revert` returns each element's UA radius (Zen's own rounding). `unset`
-  # would mean 0 here, since border-radius is not inherited.
-  userChromeWrapper = pkgs.writeText "zen-userChrome-wrapper.css" ''
-    @layer override, wabi;
+    sed -i -E 's/(--panel-)?border-radius:[[:space:]]*0(px)?[[:space:]]*!important;//g' $out/userChrome.css
 
-    @import url("file://${zenChrome}/userChrome.css") layer(wabi);
-    @import url("file://${zenChrome}/matugen-userstyles.css") layer(matugen);
+    cat >> $out/userChrome.css <<'EOF'
 
-    @layer override {
-      :root {
-        --zen-border-radius: 10px !important;
-        --zen-webview-border-radius: 10px !important;
-        --zen-element-separation: 8px !important;
-        --border-radius: 10px !important;
-      }
-
-      * {
-        border-radius: revert !important;
-      }
-    }
-  '';
-
-  # Keep wabi's selection colouring from making selected text invisible.
-  userContentWrapper = pkgs.writeText "zen-userContent-wrapper.css" ''
-    @import url("file://${zenChrome}/userContent.css");
-    @import url("file://${zenChrome}/matugen-userstyles-github.css");
-
-    ::selection {
+    /* Selection in the browser UI stays readable regardless of palette. */
+    ::selection,
+    ::-moz-selection {
       background-color: Highlight !important;
       color: HighlightText !important;
+      text-shadow: none !important;
     }
+
+    :root,
+    #main-window {
+      --selected-bg-color: Highlight !important;
+      --selected-text-color: HighlightText !important;
+    }
+    EOF
+
+    cat >> $out/userContent.css <<'EOF'
+
+    /* Selection on pages stays readable regardless of palette. */
+    ::selection,
+    ::-moz-selection {
+      background-color: Highlight !important;
+      color: HighlightText !important;
+      text-shadow: none !important;
+    }
+    EOF
   '';
 
   # Autoconfig only reads mozilla.cfg from the install directory, and the
@@ -141,8 +141,8 @@ in
       run mkdir -p "$chrome_dir/JS/Matugen"
 
       run ln -sfn "${zenChrome}/user.js" "$profile/user.js"
-      run ln -sfn "${userChromeWrapper}" "$chrome_dir/userChrome.css"
-      run ln -sfn "${userContentWrapper}" "$chrome_dir/userContent.css"
+      run ln -sfn "${zenChrome}/userChrome.css" "$chrome_dir/userChrome.css"
+      run ln -sfn "${zenChrome}/userContent.css" "$chrome_dir/userContent.css"
       run ln -sfn "${zenChrome}/matugen-userstyles.css" "$chrome_dir/matugen-userstyles.css"
       run ln -sfn "${zenChrome}/matugen-userstyles-github.css" "$chrome_dir/matugen-userstyles-github.css"
       run ln -sfn "${zenChrome}/JS/matugen-bridge.uc.js" "$chrome_dir/JS/matugen-bridge.uc.js"
