@@ -27,6 +27,8 @@ let
       const COLORS = "${config.xdg.configHome}/colors.json";
       const ZEN_CSS = "${config.xdg.configHome}/dms/zen.css";
       const LOGFILE = "${config.xdg.cacheHome}/matugen-boosts.log";
+      const SOCK = "${config.xdg.cacheHome}/matugen-boosts-zen.sock";
+      // Only used when the socket cannot be bound; the normal path is the event.
       const POLL_MS = 2000;
 
       // Loading is silent by design (browser console is not user-visible), so a
@@ -255,6 +257,79 @@ let
         sweep();
       }
 
+      // Matugen cannot reach a running browser on its own, so the cursor hook
+      // connects to this unix socket after every run. It is the only event
+      // source that needs no polling, no extension and no debug port, and the
+      // hook's `-S` test makes it a no-op while Zen is closed.
+      let server = null;
+      let syncing = false;
+
+      function syncAll() {
+        if (syncing) return;
+        syncing = true;
+        (async () => {
+          try {
+            await refresh();
+            await syncChromeCSS();
+            sweep();
+          } catch (e) {
+            log("sync failed: " + e.message);
+          } finally {
+            syncing = false;
+          }
+        })();
+      }
+
+      async function listen() {
+        try {
+          // initWithFilename fails with ADDRESS_IN_USE when anything (a socket
+          // left by a crash) already sits at the path.
+          await IOUtils.remove(SOCK, { ignoreAbsent: true });
+          const file = Cc["@mozilla.org/file/local;1"].createInstance(
+            Ci.nsIFile,
+          );
+          file.initWithPath(SOCK);
+          server = Cc["@mozilla.org/network/server-socket;1"].createInstance(
+            Ci.nsIServerSocket,
+          );
+          // initWithFilename needs the nsIFile above, not a path string. 0600
+          // keeps the endpoint to this user.
+          server.initWithFilename(file, 0o600, -1);
+          server.asyncListen({
+            onSocketAccepted(_s, transport) {
+              try {
+                transport.close(0);
+              } catch (e) {}
+              log("event");
+              // colors.json and zen.css are separate Matugen outputs, so the
+              // hook can fire before the sheet lands. A one-shot settle delay
+              // (not a poll) avoids reading the previous palette.
+              setTimeout(syncAll, 500);
+            },
+            onStopListening() {
+              server = null;
+            },
+          });
+          Services.obs.addObserver(
+            {
+              observe() {
+                try {
+                  if (server) server.close();
+                } catch (e) {}
+                IOUtils.remove(SOCK, { ignoreAbsent: true }).catch(() => {});
+              },
+            },
+            "quit-application-granted",
+          );
+          log("listening " + SOCK);
+          return true;
+        } catch (e) {
+          server = null;
+          log("listen failed: " + e.message);
+          return false;
+        }
+      }
+
       async function init() {
         try {
           const mod = await ChromeUtils.importESModule(
@@ -285,18 +360,17 @@ let
           setTimeout(markLoaded, 3000);
         }
 
+        // Catch up on a Matugen run that happened while Zen was closed.
         await refresh();
         await syncChromeCSS();
         sweep();
-        // Tabs are lazy after a restart and TabOpen fires before the page has a
-        // currentURI, so an event-only sweep misses every restored tab. Polling
-        // re-sweeps once pages have actually loaded; tintDomain is idempotent
-        // (guarded by `applied`), so this only writes when something changed.
-        setInterval(() => {
-          refresh();
-          syncChromeCSS();
-          sweep();
-        }, POLL_MS);
+
+        // Tabs restored lazily are still picked up by TabSelect/TabOpen and by
+        // every event, so the timer is only a safety net for the case where the
+        // socket cannot be bound at all.
+        if (!(await listen())) {
+          setInterval(syncAll, POLL_MS);
+        }
       }
 
       init().catch((e) => {
