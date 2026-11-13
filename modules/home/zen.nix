@@ -16,6 +16,20 @@ let
   userJs = pkgs.writeText "zen-user.js" ''
     user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
   '';
+
+  # userChrome.css never reaches web content, so the new-tab page keeps the
+  # default blue background. Import the same DMS sheet here for its :root
+  # custom properties and paint the page with the one DMS actually generates.
+  userContent = pkgs.writeText "zen-userContent.css" ''
+    @import url("file://${config.xdg.configHome}/dms/zen.css");
+
+    @-moz-document url-prefix("about:newtab"), url-prefix("about:blank"), url-prefix("about:home") {
+      html,
+      body {
+        background-color: var(--zen-main-browser-background, #1e1e2e) !important;
+      }
+    }
+  '';
 in
 {
   programs.zen-browser = {
@@ -38,6 +52,7 @@ in
 
       run mkdir -p "$profile/chrome"
       run ln -sfn "${userChrome}" "$profile/chrome/userChrome.css"
+      run ln -sfn "${userContent}" "$profile/chrome/userContent.css"
       run ln -sfn "${userJs}" "$profile/user.js"
     done
   '';
