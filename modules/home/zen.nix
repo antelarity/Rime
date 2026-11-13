@@ -1,9 +1,6 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  # ~/.zen only: nixpkgs forces MOZ_LEGACY_PROFILES=1; update if the profile resets.
-  zenProfile = ".zen/jh5e32x2.Default Profile";
-
   # fx-autoconfig is only a loader here: config.js (installed as mozilla.cfg next
   # to the binary) bootstraps chrome/utils, which loads every chrome/JS/*.uc.js.
   fxAutoconfig = pkgs.fetchFromGitHub {
@@ -459,18 +456,52 @@ in
     profiles.default.isDefault = true;
   };
 
-  # Profiles are mutable and multiply over time, so everything is linked in at
-  # activation time instead of being owned by home.file.
+  # Zen names every profile directory per install ("<salt>.Default Profile") and
+  # records it in ~/.zen/profiles.ini, so the path only exists at runtime — it
+  # is discovered here, never declared here. profiles.ini is Zen-owned and only
+  # read; a directory holding prefs.js counts even when it is not listed.
   home.activation.zenProfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    for profile in "$HOME/${zenProfile}" "$HOME"/.zen/*/; do
-      profile="''${profile%/}"
+    zen_root="$HOME/.zen"
+    dirs=()
+    seen=" "
 
-      # The declared profile is seeded even before Zen first starts; any other
-      # directory only counts when it holds a real profile.
-      if [ "$profile" != "$HOME/${zenProfile}" ]; then
-        [ -f "$profile/prefs.js" ] || [ -f "$profile/times.json" ] || continue
+    add() {
+      case "$seen" in
+        *" $1 "*) ;;
+        *)
+          seen="$seen$1 "
+          dirs+=("$1")
+          ;;
+      esac
+    }
+
+    if [ -f "$zen_root/profiles.ini" ]; then
+      while IFS= read -r line; do
+        case "$line" in
+          Path=*)
+            path="''${line#Path=}"
+            case "$path" in
+              "") ;;
+              /*) add "$path" ;;
+              *) add "$zen_root/$path" ;;
+            esac
+            ;;
+        esac
+      done < "$zen_root/profiles.ini"
+    fi
+
+    # Profiles Zen kept around without (or before) registering them.
+    for dir in "$zen_root"/*/; do
+      if [ -f "$dir/prefs.js" ] || [ -f "$dir/times.json" ]; then
+        add "''${dir%/}"
       fi
+    done
 
+    if [ ''${#dirs[@]} -eq 0 ]; then
+      echo "zenProfiles: no profile yet, theming is linked on the next switch" >&2
+    fi
+
+    for profile in ''${dirs[@]+"''${dirs[@]}"}; do
       run mkdir -p "$profile/chrome/JS"
       run ln -sfn "${userChrome}" "$profile/chrome/userChrome.css"
       run ln -sfn "${userContent}" "$profile/chrome/userContent.css"
