@@ -53,6 +53,8 @@ let
     cp ${dotyZen}/profile/chrome/JS/Matugen/MatugenParent.sys.mjs $out/JS/Matugen/MatugenParent.sys.mjs
     cp ${dotyZen}/profile/chrome/JS/Matugen/MatugenChild.sys.mjs $out/JS/Matugen/MatugenChild.sys.mjs
 
+    # Store copies are read-only; the two patched sheets must be writable.
+    chmod u+w $out/userChrome.css $out/userContent.css
     sed -i -E 's/(--panel-)?border-radius:[[:space:]]*0(px)?[[:space:]]*!important;//g' $out/userChrome.css
 
     cat >> $out/userChrome.css <<'EOF'
