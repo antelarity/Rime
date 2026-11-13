@@ -21,10 +21,8 @@ let
     (() => {
       "use strict";
 
-      const { Services } = ChromeUtils.importESModule(
-        "resource://gre/modules/Services.sys.mjs",
-      );
-
+      // Services is a chrome-context global; the old Services.sys.mjs module no
+      // longer exists in this build and importing it aborts the whole script.
       const LOG = "[matugen-boosts]";
       const COLORS = "${config.xdg.configHome}/colors.json";
       const POLL_MS = 5000;
