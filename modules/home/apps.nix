@@ -20,10 +20,11 @@ let
         "type": "kitty",
         "source": "${fastfetchLogo}",
         "width": 30,
-        "padding": { "top": 1, "right": 3 }
+        "height": 14,
+        "padding": { "top": 1 }
       },
       "display": {
-        "separator": "",
+        "separator": " ",
         "color": {
           "keys": "{{colors.primary.default.hex}}",
           "title": "{{colors.primary.default.hex}}",
@@ -32,17 +33,28 @@ let
         }
       },
       "modules": [
-        "title",
-        "os",
-        "kernel",
-        "uptime",
-        "packages",
-        "shell",
-        "wm",
-        "terminal",
-        "cpu",
-        "gpu",
-        "memory"
+        "break",
+        "break",
+        "break",
+        { "type": "custom", "format": "\u001b[90m\uf1ae  \u001b[31m\uf1ae  \u001b[32m\uf1ae  \u001b[33m\uf1ae  \u001b[34m\uf1ae  \u001b[35m\uf1ae  \u001b[36m\uf1ae  \u001b[37m\uf1ae" },
+        "break",
+        { "type": "title", "keyWidth": 10 },
+        "break",
+        { "type": "os", "key": "\uf313 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "kernel", "key": "\uf17c ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "packages", "key": "\uf487 ", "format": "{} (nix)", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "shell", "key": "\uf120 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "terminal", "key": "󰆍 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "wm", "key": "\uf2d0 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "cursor", "key": "\uf245 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "terminalfont", "key": "\uf031 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "uptime", "key": "󰅐 ", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "datetime", "key": "󰃭 ", "format": "{1}-{3}-{11}", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "media", "key": "\uf001 ", "keyColor": "{{colors.primary.default.hex}}" },
+        "break",
+        { "type": "custom", "format": "\u001b[90m\uf1ae  \u001b[31m\uf1ae  \u001b[32m\uf1ae  \u001b[33m\uf1ae  \u001b[34m\uf1ae  \u001b[35m\uf1ae  \u001b[36m\uf1ae  \u001b[37m\uf1ae" },
+        "break",
+        "break"
       ]
     }
   '';
