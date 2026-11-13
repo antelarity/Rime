@@ -13,10 +13,20 @@ let
   themes = builtins.attrNames (builtins.fromJSON (builtins.readFile themesFile));
 
   # Matugen template input: the generated primary becomes color13 for the
-  # matcher, plus the light/dark mode. Declared here so the template has no
-  # separate file that could drift from its only consumer below.
+  # matcher, plus the light/dark mode. The remaining roles feed the Zen bridge
+  # (zen.nix) through the same synchronously written file, so one Matugen run
+  # covers cursor, fastfetch and the browser.
   cursorTemplate = (pkgs.formats.json { }).generate "matugen-cursors.json" {
-    colors.color13 = "{{colors.primary.default.hex}}";
+    colors = {
+      color13 = "{{colors.primary.default.hex}}";
+      surface = "{{colors.surface.default.hex}}";
+      surface_container_lowest = "{{colors.surface_container_lowest.default.hex}}";
+      surface_container_highest = "{{colors.surface_container_highest.default.hex}}";
+      on_surface = "{{colors.on_surface.default.hex}}";
+      on_surface_variant = "{{colors.on_surface_variant.default.hex}}";
+      secondary = "{{colors.secondary.default.hex}}";
+      tertiary = "{{colors.tertiary.default.hex}}";
+    };
     mode = "{{mode}}";
   };
 
@@ -75,6 +85,33 @@ let
       printf 'cursor {\n    xcursor-theme "%s"\n    xcursor-size %s\n}\n' \
         "$theme" "$size" > "$tmp"
 
+      # Publish the palette for zen.nix's matugen-bridge.uc.js. Keys are the
+      # hyphenated ones the bridge reads; colors.json is written synchronously
+      # by the template above, so it already holds the current wallpaper.
+      colors_json="${config.xdg.configHome}/colors.json"
+      PRIMARY=$(jq -r '.colors.color13 // "#cba6f7"' "$colors_json" 2>/dev/null || echo "#cba6f7")
+      zen_vars=$(jq -c '{
+        bg: (.colors.surface // "#1e1e2e"),
+        "bg-dark": (.colors.surface_container_lowest // "#11111b"),
+        "bg-light": (.colors.surface_container_highest // "#313244"),
+        fg: (.colors.on_surface // "#cdd6f4"),
+        "fg-light": (.colors.on_surface_variant // "#bac2de"),
+        accent: (.colors.color13 // "#cba6f7"),
+        secondary: (.colors.secondary // "#89b4fa"),
+        tertiary: (.colors.tertiary // "#f5c2e7")
+      }' "$colors_json" 2>/dev/null) || zen_vars=""
+      if [ -n "$zen_vars" ]; then
+        for chrome in "$HOME"/.zen/*/chrome; do
+          [ -d "$chrome" ] || continue
+          f="$chrome/matugen-vars.json"
+          # Skip identical writes so the bridge does not reload needlessly.
+          if [ -f "$f" ] && [ "$(cat "$f")" = "$zen_vars" ]; then
+            continue
+          fi
+          printf '%s\n' "$zen_vars" > "$f"
+        done
+      fi
+
       # Nothing to do when the wallpaper keeps the same palette.
       if [ -f "$target" ] && cmp -s "$tmp" "$target"; then
         rm -f "$tmp"
@@ -86,7 +123,6 @@ let
       # colors.json: it lands synchronously, whereas the generated fastfetch
       # config is still stale while the hook runs.
       images="''${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/images"
-      PRIMARY=$(jq -r '.colors.color13 // "#cba6f7"' "${config.xdg.configHome}/colors.json" 2>/dev/null || echo "#cba6f7")
       mkdir -p "$images"
       magick "$images/nixos-logo.webp" -colorspace gray -fill "$PRIMARY" -tint 100 -modulate 100,150 "$images/nixos-colored.png"
 
