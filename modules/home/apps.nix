@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 let
   # Vendored pure: fastfetch's `kitty` logo type needs an image file, and the
   # webp is transcoded by imagemagick inside the kitty terminal protocol.
@@ -15,13 +15,11 @@ let
     {
       "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
       "logo": {
-        // `kitty` (not kitty-direct) so the webp is transcoded instead of
-        // rejected: kitty-direct is PNG-only.
         "type": "kitty",
-        "source": "${fastfetchLogo}",
-        "width": 30,
-        "height": 14,
-        "padding": { "top": 1 }
+        "source": "${config.xdg.configHome}/fastfetch/images/nixos-colored.png",
+        "width": 28,
+        "height": 13,
+        "padding": { "top": 2, "left": 2 }
       },
       "display": {
         "separator": " ",
@@ -35,14 +33,11 @@ let
       "modules": [
         "break",
         "break",
-        "break",
-        { "type": "custom", "format": "\u001b[90m\uf1ae  \u001b[31m\uf1ae  \u001b[32m\uf1ae  \u001b[33m\uf1ae  \u001b[34m\uf1ae  \u001b[35m\uf1ae  \u001b[36m\uf1ae  \u001b[37m\uf1ae" },
-        "break",
         { "type": "title", "keyWidth": 10 },
         "break",
         { "type": "os", "key": "\uf313 ", "keyColor": "{{colors.primary.default.hex}}" },
         { "type": "kernel", "key": "\uf17c ", "keyColor": "{{colors.primary.default.hex}}" },
-        { "type": "packages", "key": "\uf487 ", "format": "{} (nix)", "keyColor": "{{colors.primary.default.hex}}" },
+        { "type": "packages", "key": "\uf487 ", "format": "{all} (nix)", "keyColor": "{{colors.primary.default.hex}}" },
         { "type": "shell", "key": "\uf120 ", "keyColor": "{{colors.primary.default.hex}}" },
         { "type": "terminal", "key": "󰆍 ", "keyColor": "{{colors.primary.default.hex}}" },
         { "type": "wm", "key": "\uf2d0 ", "keyColor": "{{colors.primary.default.hex}}" },
@@ -51,8 +46,6 @@ let
         { "type": "uptime", "key": "󰅐 ", "keyColor": "{{colors.primary.default.hex}}" },
         { "type": "datetime", "key": "󰃭 ", "format": "{1}-{3}-{11}", "keyColor": "{{colors.primary.default.hex}}" },
         { "type": "media", "key": "\uf001 ", "keyColor": "{{colors.primary.default.hex}}" },
-        "break",
-        { "type": "custom", "format": "\u001b[90m\uf1ae  \u001b[31m\uf1ae  \u001b[32m\uf1ae  \u001b[33m\uf1ae  \u001b[34m\uf1ae  \u001b[35m\uf1ae  \u001b[36m\uf1ae  \u001b[37m\uf1ae" },
         "break",
         "break"
       ]
@@ -75,9 +68,11 @@ in
     eza
     ripgrep
     nixos-icons
-    # the Matugen cursor hook reads the color template with jq
+    # the Matugen cursor hook reads the color template with jq and recolours
+    # the fastfetch logo with magick
     jq
     python3
+    imagemagick
     nixd
     # fastfetch's config is wallpaper-owned: Matugen renders the template below
     # into ~/.config/fastfetch/config.jsonc on every palette change, so that
@@ -113,6 +108,10 @@ in
       rounded_corners = true;
     };
   };
+
+  # The hook reads this as the recolour source; the generated PNG next to it
+  # is Matugen-owned and therefore never a home-manager file.
+  home.file.".config/fastfetch/images/nixos-logo.webp".source = fastfetchLogo;
 
   xdg.configFile."matugen/templates/fastfetch.jsonc".source = fastfetchConfig;
 

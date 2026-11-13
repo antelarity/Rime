@@ -38,7 +38,7 @@ let
   # to reload. Size comes from XCURSOR_SIZE, which mirrors the DMS setting.
   cursorHook = pkgs.writeShellApplication {
     name = "cursor-matugen";
-    runtimeInputs = [ pkgs.coreutils pkgs.glib pkgs.jq pkgs.python3 ];
+    runtimeInputs = [ pkgs.coreutils pkgs.glib pkgs.jq pkgs.python3 pkgs.imagemagick ];
     text = ''
       # Upstream resolves themes.json and color_match.py from its own directory
       # and also sets the GTK (gsettings) and XCursor fallback
@@ -81,6 +81,17 @@ let
         exit 0
       fi
       mv -f "$tmp" "$target"
+
+      # Recolour the fastfetch logo with the same primary, so it follows the
+      # wallpaper like the rest of the theme.
+      colors="''${XDG_CONFIG_HOME:-$HOME/.config}/colors.json"
+      images="''${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/images"
+      if [ -f "$colors" ]; then
+        PRIMARY=$(jq -r '.colors.primary.default.hex' "$colors")
+        mkdir -p "$images"
+        magick "$images/nixos-logo.webp" -colorspace gray +level-colors black,"$PRIMARY" \
+          "$images/nixos-colored.png"
+      fi
 
       if command -v niri >/dev/null 2>&1; then
         niri msg action load-config-file >/dev/null 2>&1 ||
