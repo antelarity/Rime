@@ -38,8 +38,16 @@ let
   # to reload. Size comes from XCURSOR_SIZE, which mirrors the DMS setting.
   cursorHook = pkgs.writeShellApplication {
     name = "cursor-matugen";
-    runtimeInputs = [ pkgs.coreutils pkgs.glib pkgs.jq pkgs.python3 pkgs.imagemagick ];
+    runtimeInputs = [ pkgs.coreutils pkgs.glib pkgs.jq pkgs.netcat pkgs.python3 pkgs.imagemagick ];
     text = ''
+      # Zen only parses its chrome sheet at startup, so tell the matugen-boosts
+      # bridge (which owns this socket) to re-read the palette now. No socket
+      # means Zen is not running: stay a silent no-op, never fail Matugen.
+      zen_sock="${config.xdg.cacheHome}/matugen-boosts-zen.sock"
+      if [ -S "$zen_sock" ]; then
+        printf x | nc -U "$zen_sock" >/dev/null 2>&1 || true
+      fi
+
       # Upstream resolves themes.json and color_match.py from its own directory
       # and also sets the GTK (gsettings) and XCursor fallback
       # (~/.icons/default) themes. Invoke the copy in XDG_CONFIG_HOME so those
