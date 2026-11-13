@@ -102,7 +102,7 @@
       };
       focus-follows-mouse = {
         enable = true;
-        max-scroll-amount = "0%";
+        max-scroll-amount = "33%";
       };
       warp-mouse-to-focus.enable = true;
     };
