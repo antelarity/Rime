@@ -25,8 +25,9 @@ let
       // longer exists in this build and importing it aborts the whole script.
       const LOG = "[matugen-boosts]";
       const COLORS = "${config.xdg.configHome}/colors.json";
+      const ZEN_CSS = "${config.xdg.configHome}/dms/zen.css";
       const LOGFILE = "${config.xdg.cacheHome}/matugen-boosts.log";
-      const POLL_MS = 5000;
+      const POLL_MS = 2000;
 
       // Loading is silent by design (browser console is not user-visible), so a
       // tiny rolling log is the only way to tell "script never ran" from
@@ -167,6 +168,67 @@ let
         }
       }
 
+      // A chrome sheet's @import is parsed once at startup, so a Matugen run
+      // retinted the boosts but left the browser UI (sidebar, toolbars) on the
+      // old palette until a full restart. Re-parsing the imported sheet with
+      // the file's current text repaints every open chrome window in place.
+      let cssText = null;
+      let cssBroken = false;
+
+      function collectSheets(sheet, href, out) {
+        try {
+          if (sheet.href === href) out.push(sheet);
+          for (const rule of sheet.cssRules || []) {
+            if (rule.styleSheet) collectSheets(rule.styleSheet, href, out);
+          }
+        } catch (e) {}
+        return out;
+      }
+
+      async function readText(path) {
+        if (typeof IOUtils !== "undefined" && IOUtils.readUTF8) {
+          return IOUtils.readUTF8(path);
+        }
+        const mod = await ChromeUtils.importESModule(
+          "resource://gre/modules/IOUtils.sys.mjs",
+        );
+        return mod.IOUtils.readUTF8(path);
+      }
+
+      async function syncChromeCSS() {
+        let text;
+        try {
+          text = await readText(ZEN_CSS);
+        } catch (e) {
+          if (!cssBroken) {
+            cssBroken = true;
+            log("zen.css read failed: " + e.message);
+          }
+          return;
+        }
+        if (typeof text !== "string" || !text || text === cssText) return;
+        cssText = text;
+        const href = Services.io.newURI("file://" + ZEN_CSS).spec;
+        let n = 0;
+        const wins = Services.wm.getEnumerator(null);
+        while (wins.hasMoreElements()) {
+          const win = wins.getNext();
+          try {
+            const sheets = win.InspectorUtils.getAllStyleSheets(
+              win.document,
+              false,
+            );
+            for (const sheet of sheets.flatMap((s) =>
+              collectSheets(s, href, []),
+            )) {
+              win.InspectorUtils.parseStyleSheet(sheet, text);
+              n++;
+            }
+          } catch (e) {}
+        }
+        if (n) log("chrome css reloaded (" + n + ", " + text.length + "b)");
+      }
+
       async function readJSON(path) {
         if (typeof IOUtils !== "undefined" && IOUtils.readJSON) {
           return IOUtils.readJSON(path);
@@ -224,6 +286,7 @@ let
         }
 
         await refresh();
+        await syncChromeCSS();
         sweep();
         // Tabs are lazy after a restart and TabOpen fires before the page has a
         // currentURI, so an event-only sweep misses every restored tab. Polling
@@ -231,6 +294,7 @@ let
         // (guarded by `applied`), so this only writes when something changed.
         setInterval(() => {
           refresh();
+          syncChromeCSS();
           sweep();
         }, POLL_MS);
       }
