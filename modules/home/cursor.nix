@@ -89,8 +89,7 @@ let
       colors="''${XDG_CONFIG_HOME:-$HOME/.config}/colors.json"
       images="''${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/images"
       if [ -f "$colors" ]; then
-        PRIMARY=$(jq -r '.colors.primary.default.hex' "$colors")
-        PRIMARY=''${PRIMARY:-"#cba6f7"}
+        PRIMARY=$(jq -r '.colors.primary.default.hex // "#cba6f7"' "$colors")
         mkdir -p "$images"
         magick "$images/nixos-logo.webp" -channel RGB -colorspace gray \
           +level-colors black,"$PRIMARY" +channel "$images/nixos-colored.png"
