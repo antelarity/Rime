@@ -82,11 +82,11 @@ let
       fi
       mv -f "$tmp" "$target"
 
-      # Recolour the fastfetch logo from the primary Matugen already wrote into
-      # the generated fastfetch config: colors.json lacks the standard keys, so
-      # reading it there returns null and leaves the logo black.
+      # Recolour the fastfetch logo from the primary Matugen writes into
+      # colors.json: it lands synchronously, whereas the generated fastfetch
+      # config is still stale while the hook runs.
       images="''${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/images"
-      PRIMARY=$(jq -r '.display.color.keys' "${config.xdg.configHome}/fastfetch/config.jsonc" 2>/dev/null || echo "#ffb59f")
+      PRIMARY=$(jq -r '.colors.color13 // "#cba6f7"' "${config.xdg.configHome}/colors.json" 2>/dev/null || echo "#cba6f7")
       mkdir -p "$images"
       magick "$images/nixos-logo.webp" -colorspace gray -fill "$PRIMARY" -tint 100 -modulate 100,150 "$images/nixos-colored.png"
 
