@@ -176,9 +176,13 @@ in
       };
     };
   };
-  services.scx = {
+  # Updated name according to upstream migration
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_lavd";
+    config = {
+      default_sched = "scx_lavd";
+      default_mode = "Auto";
+    };
   };
   services.ananicy = {
     enable = true;
