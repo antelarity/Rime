@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 {
   # Reads from PipeWire's Pulse server (enabled in configuration.nix), so the
   # stock pulse input works without a config file — but the stock gradient is
@@ -34,4 +34,10 @@
     gradient_color_4 = '{{colors.secondary.default.hex}}'
     gradient_color_5 = '{{colors.primary.default.hex}}'
   '';
+
+  # cava's palette is its own, not the terminal's.
+  theming.matugen.templates.cava = {
+    input = "${config.xdg.configHome}/matugen/templates/cava.ini";
+    output = "${config.xdg.configHome}/cava/config";
+  };
 }

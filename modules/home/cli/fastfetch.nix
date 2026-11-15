@@ -51,6 +51,19 @@ let
       ]
     }
   '';
+
+  # Recolour the logo from the primary in colors.json: it lands synchronously,
+  # whereas the generated fastfetch config is still stale while hooks run.
+  recolourLogo = pkgs.writeShellApplication {
+    name = "matugen-fastfetch";
+    runtimeInputs = [ pkgs.coreutils pkgs.imagemagick pkgs.jq ];
+    text = ''
+      images="${config.xdg.configHome}/fastfetch/images"
+      primary=$(jq -r '.colors.color13 // "#cba6f7"' "${config.xdg.configHome}/colors.json" 2>/dev/null || echo "#cba6f7")
+      mkdir -p "$images"
+      magick "$images/nixos-logo.webp" -colorspace gray -fill "$primary" -tint 100 -modulate 100,150 "$images/nixos-colored.png"
+    '';
+  };
 in
 {
   # fastfetch's config is wallpaper-owned: Matugen renders the template below
@@ -58,11 +71,19 @@ in
   # must not be a home-manager file. Only the package is declared.
   home.packages = [ pkgs.fastfetch ];
 
-  # The cursor hook reads this as the recolour source; the generated PNG next to
+  # The fastfetch hook reads this as the recolour source; the generated PNG next to
   # it is Matugen-owned and therefore never a home-manager file.
   home.file.".config/fastfetch/images/nixos-logo.webp".source = logo;
 
-  # Registered in the [templates.fastfetch] section of cursor.nix's Matugen
-  # config, which is the single file DMS reads.
   xdg.configFile."matugen/templates/fastfetch.jsonc".source = matugenTemplate;
+
+  # Rendered after the cursor template, whose colors.json carries the primary
+  # the logo is recoloured with.
+  theming.matugen = {
+    templates.fastfetch = {
+      input = "${config.xdg.configHome}/matugen/templates/fastfetch.jsonc";
+      output = "${config.xdg.configHome}/fastfetch/config.jsonc";
+    };
+    hooks = [ { order = 30; package = recolourLogo; } ];
+  };
 }
