@@ -82,10 +82,30 @@ in
 
   programs.kitty = {
     enable = true;
-    package = null;
+    # Remove resize overlay
+    package = pkgs.kitty.overrideAttrs (oldAttrs: {
+      postPatch = (oldAttrs.postPatch or "") + ''
+        substituteInPlace kitty/window.c \
+          --replace-fail "draw_resizing_text" "// draw_resizing_text"
+      '';
+    });
     settings = {
+      # Aesthetics
       hide_window_decorations = "yes";
+      cursor_shape = "beam";
+      cursor_trail = 1;
+      cursor_trail_decay = "0.1 0.4";
+
+      # Workflow
+      copy_on_select = "yes";
+      mouse_hide_wait = 2.0;
+      strip_trailing_spaces = "smart";
       confirm_os_window_close = 0;
+
+      # Performance
+      repaint_delay = 10;
+      input_delay = 3;
+      sync_to_monitor = "yes";
     };
     # Dux/Matugen rewrites that colours file on every wallpaper change. The
     # include lands before the sorted settings block, but no setting here
