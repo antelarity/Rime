@@ -82,13 +82,7 @@ in
 
   programs.kitty = {
     enable = true;
-    # Remove resize overlay
-    package = pkgs.kitty.overrideAttrs (oldAttrs: {
-      postPatch = (oldAttrs.postPatch or "") + ''
-        substituteInPlace kitty/window.c \
-          --replace-fail "draw_resizing_text" "// draw_resizing_text"
-      '';
-    });
+    package = null;
     settings = {
       # Aesthetics
       hide_window_decorations = "yes";
