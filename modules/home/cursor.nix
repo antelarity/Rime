@@ -150,7 +150,7 @@ in
       post_hook = "${cursorHook}/bin/cursor-matugen"
 
       # DMS reads this one file, so every template is registered here even
-      # though the fastfetch template itself lives in apps.nix.
+      # though the fastfetch template itself lives in cli/fastfetch.nix.
       [templates.fastfetch]
       input_path = "${config.xdg.configHome}/matugen/templates/fastfetch.jsonc"
       output_path = "${config.xdg.configHome}/fastfetch/config.jsonc"
