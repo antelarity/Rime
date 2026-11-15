@@ -46,6 +46,16 @@ in
             display_name = "DeepSeek V4.1 Flash";
             max_tokens = 128000;
           }
+          {
+            name = "deepseek/deepseek-v4-pro";
+            display_name = "DeepSeek V4 Pro";
+            max_tokens = 128000;
+          }
+          {
+            name = "deepseek/deepseek-v4-flash";
+            display_name = "DeepSeek V4 Flash";
+            max_tokens = 128000;
+          }
         ];
       };
 
