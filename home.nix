@@ -11,7 +11,7 @@
     inputs.sops-nix.homeManagerModules.sops
 
     # One file per concern; the DMS data itself stays in config/dms.
-    ./modules/home/apps.nix
+    ./modules/home/kitty.nix
     # One file per CLI tool, aggregated by its own default.nix.
     ./modules/home/cli
     ./modules/home/xdg.nix
