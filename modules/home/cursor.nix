@@ -154,6 +154,12 @@ in
       [templates.fastfetch]
       input_path = "${config.xdg.configHome}/matugen/templates/fastfetch.jsonc"
       output_path = "${config.xdg.configHome}/fastfetch/config.jsonc"
+
+      # cava's palette is its own, not the terminal's; the template lives in
+      # cli/cava.nix for the same reason as fastfetch's.
+      [templates.cava]
+      input_path = "${config.xdg.configHome}/matugen/templates/cava.ini"
+      output_path = "${config.xdg.configHome}/cava/config"
     '';
 
     # The upstream script resolves themes.json and color_match.py next to
