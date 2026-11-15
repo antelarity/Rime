@@ -12,6 +12,8 @@
 
     # One file per concern; the DMS data itself stays in config/dms.
     ./modules/home/apps.nix
+    # One file per CLI tool, aggregated by its own default.nix.
+    ./modules/home/cli
     ./modules/home/xdg.nix
     ./modules/home/cursor.nix
     ./modules/home/shell.nix
