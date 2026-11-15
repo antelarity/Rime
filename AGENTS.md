@@ -30,4 +30,4 @@ Last good tag 0.6.84. Stack: nixos-unstable, Niri, Dux/DMS, Matugen, Zen, sops-n
 
 ## Version
 
-0.6.88
+0.6.89
