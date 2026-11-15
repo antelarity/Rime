@@ -158,6 +158,9 @@ in
   services.udisks2.enable = true;
   services.gvfs.enable = true;
 
+  # sudo: pwfeedback echoes asterisks for each typed password character
+  security.sudo.extraConfig = ''Defaults pwfeedback'';
+
   # performance
   security.polkit.enable = true;
   hardware.bluetooth.enable = false;
