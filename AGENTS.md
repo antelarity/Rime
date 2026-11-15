@@ -26,8 +26,8 @@
 
 ## System Information
 
-Last good tag 0.6.92. Stack: nixos-unstable, Niri, Dux/DMS, Matugen, Zen, sops-nix, Zed+Polza, Zsh, Bottles + ProtonUp-Qt. Cursor wallpaper-driven; DMS config read-only. Keyboard layout lives in both configuration.nix and niri.nix. Fastfetch and cava are Matugen-rendered; so are GTK and Qt apps, via adw-gtk3 plus qt6ct on DMS's own dank-colors.css and DankMatugen.colors.
+Last good tag 0.6.93. Stack: nixos-unstable, Niri, Dux/DMS, Matugen, Zen, sops-nix, Zed+Polza, Zsh, Bottles + ProtonUp-Qt. Cursor wallpaper-driven; DMS config read-only. Keyboard layout lives in both configuration.nix and niri.nix. Fastfetch and cava are Matugen-rendered; so are GTK and Qt apps, via adw-gtk3 plus qt6ct on DMS's own dank-colors.css and DankMatugen.colors. Matugen templates and hooks register into the `theming.matugen` option in `matugen.nix`.
 
 ## Version
 
-0.6.92
+0.6.93
