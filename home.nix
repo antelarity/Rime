@@ -15,11 +15,13 @@
     # One file per CLI tool, aggregated by its own default.nix.
     ./modules/home/cli
     ./modules/home/xdg.nix
+    ./modules/home/theming.nix
     ./modules/home/cursor.nix
     ./modules/home/shell.nix
     ./modules/home/niri.nix
     ./modules/home/dms.nix
     ./modules/home/dux-apps.nix
+    ./modules/home/gaming.nix
     ./modules/home/sober.nix
     ./modules/home/zed.nix
     ./modules/home/zen.nix
