@@ -2,6 +2,14 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    # Walks a directory and imports every .nix file as a flake-parts module,
+    # so no file ever needs an `imports = [ ./thing.nix ]` line.
+    import-tree.url = "github:denful/import-tree";
+    # Transposes flake.aspects.<name>.<class> into flake.modules.<class>.<name>,
+    # so one file can describe a program's NixOS and Home Manager halves.
+    flake-aspects.url = "github:denful/flake-aspects";
+
     home-manager = {
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -44,33 +52,38 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }@inputs:
-    let
-      # Single source of truth for the user identity. Everything else derives
-      # from this (configuration.nix via specialArgs, home.nix via
-      # config.home.*), so changing user or home path is a one-line edit here.
-      user = {
-        name = "nixidev";
-        home = "/home/nixidev";
-      };
-    in
-    {
-      nixosConfigurations.nix = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs user; };
-        modules = [
-          ./configuration.nix
-          inputs.sops-nix.nixosModules.sops
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users.${user.name} = import ./home.nix;
-            home-manager.extraSpecialArgs = { inherit inputs user; };
-            home-manager.backupFileExtension = "backup";
-            home-manager.overwriteBackup = true;
-          }
-        ];
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "x86_64-linux" ];
+
+      imports = [ inputs.flake-aspects.flakeModule ];
+
+      flake = let
+        # Single source of truth for the user identity. Everything else derives
+        # from this (configuration.nix via specialArgs, home.nix via
+        # config.home.*), so changing user or home path is a one-line edit here.
+        user = {
+          name = "nixidev";
+          home = "/home/nixidev";
+        };
+      in {
+        nixosConfigurations.nix = inputs.nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs user; };
+          modules = [
+            ./configuration.nix
+            inputs.sops-nix.nixosModules.sops
+            inputs.home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.users.${user.name} = import ./home.nix;
+              home-manager.extraSpecialArgs = { inherit inputs user; };
+              home-manager.backupFileExtension = "backup";
+              home-manager.overwriteBackup = true;
+            }
+          ];
+        };
       };
     };
 }
