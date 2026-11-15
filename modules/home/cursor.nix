@@ -23,6 +23,13 @@ let
 
   cursorPackage = pkgs.callPackage ../../pkgs/material-bibata-cursor.nix { };
 
+  # Both Xcursor search roots get the same themes, so one mapper feeds both.
+  byCursorRoot = root:
+    lib.listToAttrs (map (name: {
+      name = "${root}/Bibata-Material-${name}";
+      value.source = "${cursorPackage}/share/icons/Bibata-Material-${name}";
+    }) themes);
+
   # Upstream hook and matcher, pinned to the revision whose docs/MATUGEN.md this
   # follows. The v1.5.0 release tag predates mode-aware matching and the niri
   # include, so the tag's own scripts are not enough.
@@ -94,13 +101,6 @@ in
   # Installed under both Xcursor search roots. ~/.icons is the legacy path some
   # toolkits still use and is also where the hook writes default/index.theme, so
   # that directory itself is never linked to the store.
-  # Both Xcursor search roots get the same themes, so one mapper feeds both.
-  byCursorRoot = root:
-    lib.listToAttrs (map (name: {
-      name = "${root}/Bibata-Material-${name}";
-      value.source = "${cursorPackage}/share/icons/Bibata-Material-${name}";
-    }) themes);
-
   home.file = byCursorRoot ".icons";
   xdg.dataFile = byCursorRoot "icons";
 
