@@ -19,10 +19,15 @@
 - **Design.** Pure declarative NixOS, MD3E look. Purity and reproducibility first, then maintainability. One literal, one source of truth. Small files by concern. Data over cleverness. Comments say why.
 - **Don't break.** DMS starts only via its systemd user service (`spawn-at-startup` crashes). `settings.json` is read-only; `session.json` and `dms/binds.kdl` are DMS-owned, never written from Nix. Cursor is wallpaper-driven by the `cursor-matugen` hook — no `home.pointerCursor`, no `gtk.cursorTheme`, `cursorSettings.theme = "System Default"`, `cursor` out of `filesToInclude`. Zen theming only via `@import dms/zen.css`; per-site tints from `chrome/JS/matugen-boosts.uc.js`. Keyboard layout lives in both `configuration.nix` and `niri.nix`. Sober needs the X11 backend and the `sober.nix` `gamemoderun` entry. Use `mkOutOfStoreSymlink` or `home.activation` when `$HOME` is unavoidable. Identity is `user.name`/`user.home` only. Secrets via `config.sops.secrets.<name>.path`.
 
+## Agent Info
+
+- **Temp.** `/tmp` is wiped between calls; nothing written there survives.
+- **Network.** Anything touching the internet runs unsandboxed (`unsandboxed: true`) — dry runs included.
+
 ## System Information
 
 Last good tag 0.6.84. Stack: nixos-unstable, Niri, Dux/DMS, Matugen, Zen, sops-nix, Zed+Polza, Zsh. Cursor wallpaper-driven; DMS config read-only. Keyboard layout lives in both configuration.nix and niri.nix. Fastfetch and cava are Matugen-rendered.
 
 ## Version
 
-0.6.84
+0.6.87
