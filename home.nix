@@ -16,6 +16,8 @@
     ./modules/home/cli
     ./modules/home/xdg.nix
     ./modules/home/theming.nix
+    # Owns the Matugen template registry the theming modules register into.
+    ./modules/home/matugen.nix
     ./modules/home/cursor.nix
     ./modules/home/shell.nix
     ./modules/home/niri.nix

@@ -2,8 +2,9 @@
 let
   # The cursor is wallpaper-owned: DMS runs its Matugen pipeline, our template
   # maps the generated primary to the closest Material Bibata palette, and the
-  # hook in this file applies it. DMS's own cursorSettings only feeds DMS's Qt
-  # cursors, so it must not name a theme (see config/dms/settings.json).
+  # hook below applies it. DMS's own cursorSettings only feeds DMS's Qt cursors,
+  # so it must not name a theme (see config/dms/settings.json). The pipeline the
+  # hook joins is assembled in matugen.nix.
   dms = builtins.fromJSON (builtins.readFile ../../config/dms/settings.json);
 
   # themes.json (vendored from the pinned upstream revision below) is both the
@@ -38,16 +39,8 @@ let
   # to reload. Size comes from XCURSOR_SIZE, which mirrors the DMS setting.
   cursorHook = pkgs.writeShellApplication {
     name = "cursor-matugen";
-    runtimeInputs = [ pkgs.coreutils pkgs.glib pkgs.jq pkgs.netcat pkgs.python3 pkgs.imagemagick ];
+    runtimeInputs = [ pkgs.coreutils pkgs.glib pkgs.python3 ];
     text = ''
-      # Zen only parses its chrome sheet at startup, so tell the matugen-boosts
-      # bridge (which owns this socket) to re-read the palette now. No socket
-      # means Zen is not running: stay a silent no-op, never fail Matugen.
-      zen_sock="${config.xdg.cacheHome}/matugen-boosts-zen.sock"
-      if [ -S "$zen_sock" ]; then
-        printf x | nc -U "$zen_sock" >/dev/null 2>&1 || true
-      fi
-
       # Upstream resolves themes.json and color_match.py from its own directory
       # and also sets the GTK (gsettings) and XCursor fallback
       # (~/.icons/default) themes. Invoke the copy in XDG_CONFIG_HOME so those
@@ -90,14 +83,6 @@ let
       fi
       mv -f "$tmp" "$target"
 
-      # Recolour the fastfetch logo from the primary Matugen writes into
-      # colors.json: it lands synchronously, whereas the generated fastfetch
-      # config is still stale while the hook runs.
-      images="''${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/images"
-      PRIMARY=$(jq -r '.colors.color13 // "#cba6f7"' "${config.xdg.configHome}/colors.json" 2>/dev/null || echo "#cba6f7")
-      mkdir -p "$images"
-      magick "$images/nixos-logo.webp" -colorspace gray -fill "$PRIMARY" -tint 100 -modulate 100,150 "$images/nixos-colored.png"
-
       if command -v niri >/dev/null 2>&1; then
         niri msg action load-config-file >/dev/null 2>&1 ||
           echo "cursor-matugen: niri reload failed; theme applies on next config load" >&2
@@ -109,19 +94,15 @@ in
   # Installed under both Xcursor search roots. ~/.icons is the legacy path some
   # toolkits still use and is also where the hook writes default/index.theme, so
   # that directory itself is never linked to the store.
-  home.file = lib.listToAttrs (
-    map (name: {
-      name = ".icons/Bibata-Material-${name}";
+  # Both Xcursor search roots get the same themes, so one mapper feeds both.
+  byCursorRoot = root:
+    lib.listToAttrs (map (name: {
+      name = "${root}/Bibata-Material-${name}";
       value.source = "${cursorPackage}/share/icons/Bibata-Material-${name}";
-    }) themes
-  );
+    }) themes);
 
-  xdg.dataFile = lib.listToAttrs (
-    map (name: {
-      name = "icons/Bibata-Material-${name}";
-      value.source = "${cursorPackage}/share/icons/Bibata-Material-${name}";
-    }) themes
-  );
+  home.file = byCursorRoot ".icons";
+  xdg.dataFile = byCursorRoot "icons";
 
   # DMS sizes its own cursors from the same setting and passes it to children;
   # the hook reuses it, so cursor size keeps a single source.
@@ -139,29 +120,18 @@ in
     fi
   '';
 
+  # The cursor template runs first: every hook reads the colors.json it writes,
+  # so the chain is anchored on it (matugen.nix).
+  theming.matugen = {
+    hookTemplate = "cursor";
+    templates.cursor = {
+      input = cursorTemplate;
+      output = "${config.xdg.configHome}/colors.json";
+    };
+    hooks = [ { order = 20; package = cursorHook; } ];
+  };
+
   xdg.configFile = {
-    # DMS copies the [config] section and appends the [templates …] sections of
-    # this file to the Matugen config it generates, so the cursor follows every
-    # wallpaper change without DMS owning the cursor itself.
-    "matugen/config.toml".text = ''
-      [templates.cursor]
-      input_path = "${cursorTemplate}"
-      output_path = "${config.xdg.configHome}/colors.json"
-      post_hook = "${cursorHook}/bin/cursor-matugen"
-
-      # DMS reads this one file, so every template is registered here even
-      # though the fastfetch template itself lives in cli/fastfetch.nix.
-      [templates.fastfetch]
-      input_path = "${config.xdg.configHome}/matugen/templates/fastfetch.jsonc"
-      output_path = "${config.xdg.configHome}/fastfetch/config.jsonc"
-
-      # cava's palette is its own, not the terminal's; the template lives in
-      # cli/cava.nix for the same reason as fastfetch's.
-      [templates.cava]
-      input_path = "${config.xdg.configHome}/matugen/templates/cava.ini"
-      output_path = "${config.xdg.configHome}/cava/config"
-    '';
-
     # The upstream script resolves themes.json and color_match.py next to
     # itself, so all three live here; themes.json is the vendored copy above.
     "matugen/post-hook-scripts/cursor_matugen.sh".source = "${upstream}/scripts/cursor_matugen.sh";

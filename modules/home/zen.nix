@@ -22,6 +22,19 @@ let
       (builtins.readFile ../../config/zen/matugen-boosts.uc.js)
   );
 
+  # Zen parses its chrome sheet only at startup, so nudge the matugen-boosts
+  # bridge (which owns this socket) to re-read the palette. No socket means Zen
+  # is not running: stay a silent no-op, never fail Matugen.
+  reloadPalette = pkgs.writeShellApplication {
+    name = "matugen-zen";
+    runtimeInputs = [ pkgs.netcat ];
+    text = ''
+      sock="${config.xdg.cacheHome}/matugen-boosts-zen.sock"
+      [ -S "$sock" ] || exit 0
+      printf x | nc -U "$sock" >/dev/null 2>&1 || true
+    '';
+  };
+
   # Zen theming entrypoint. The colours live in
   # ${config.xdg.configHome}/dms/zen.css, which DMS regenerates with Matugen on
   # every wallpaper/theme change; this file only imports it, so no colour is
@@ -171,4 +184,7 @@ in
   home.activation.reloadMatugen = lib.hm.dag.entryAfter [ "zenProfiles" ] ''
     run systemctl --user restart dms.service || true
   '';
+
+  # Runs first: the palette is re-read even if cursor matching fails afterwards.
+  theming.matugen.hooks = [ { order = 10; package = reloadPalette; } ];
 }
