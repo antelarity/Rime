@@ -1,7 +1,7 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  # Terminal emulator + icon theme only. CLI packages and their config live in
-  # modules/home/cli/<tool>.nix.
+  # CLI packages and their config live in modules/home/cli/<tool>.nix; kitty is
+  # here because it is a full program, not a CLI tool.
 
   # kitty comes from configuration.nix's systemPackages, so this module only
   # generates config (package = null) and installs no second copy.
@@ -34,7 +34,4 @@
     # default (and patch zsh); keep kitty's upstream default instead.
     shellIntegration.mode = null;
   };
-
-  # Icon theme for GTK/app-grid lookups, not a CLI tool.
-  home.packages = [ pkgs.nixos-icons ];
 }
