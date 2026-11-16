@@ -171,11 +171,6 @@
           run ln -sfn "${matugenBoosts}" "$profile/chrome/JS/matugen-boosts.uc.js"
           run ln -sfn "${userJs}" "$profile/user.js"
 
-          # Leftovers from the zen-wabi/fx-autoconfig experiment: they would be
-          # loaded next to matugen-boosts.uc.js and fight it over the same boosts.
-          run rm -rf "$profile/chrome/JS/Matugen"
-          run rm -f "$profile/chrome/JS/matugen-bridge.uc.js"
-
           # fx-autoconfig's bootstrap: config.js registers chrome/utils/chrome.manifest,
           # which is what makes chrome/JS/*.uc.js load.
           run rm -rf "$profile/chrome/utils"

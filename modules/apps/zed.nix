@@ -74,7 +74,6 @@
               effort = "low";
             };
 
-            # mcp
             context_servers = {
               fetch.command = "${pkgs.mcp-server-fetch}/bin/mcp-server-fetch";
               filesystem = {
