@@ -76,8 +76,8 @@ Adding a program: create `modules/<domain>/<name>.nix` in the shape above. Nothi
 - Keyboard layout is declared twice — `system/keyboard.nix` and `desktop/niri.nix`. Change
   both.
 - Sober needs its X11 backend override and the `gamemoderun` desktop entry.
-- Login is getty autologin on VT1 plus `niri-session` from the login shell
-  (`hosts/autologin.nix`). There is no display manager.
+- Login is the `autologin` binary patched to VT7, run by a systemd unit with its
+  own PAM service (`hosts/autologin.nix`). There is no display manager.
 - Identity is `user.name` / `user.home` from `specialArgs`, declared once in `flake.nix`;
   home halves receive it too. Never hardcode a username or home path elsewhere.
 - Secrets are read through `config.sops.secrets.<name>.path`, never from `secrets.yaml`.
