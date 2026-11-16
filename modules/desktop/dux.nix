@@ -7,7 +7,6 @@
       inputs.dux-search.homeModules.dsearch
     ];
 
-    # dux apps suite (files, calendar, search)
     programs.dank-calendar = {
       enable = true;
       systemd.enable = true;
