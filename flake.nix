@@ -53,31 +53,39 @@
   };
 
   outputs = inputs:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } ({ config, ... }: {
       systems = [ "x86_64-linux" ];
 
-      imports = [ inputs.flake-aspects.flakeModule ];
+      # Every module under modules/ is one aspect; the tree needs no manifest.
+      imports = [
+        inputs.flake-aspects.flakeModule
+        (inputs.import-tree ./modules)
+      ];
 
       flake = let
         # Single source of truth for the user identity. Everything else derives
-        # from this (configuration.nix via specialArgs, home.nix via
-        # config.home.*), so changing user or home path is a one-line edit here.
+        # from this (nixos modules via specialArgs, home modules via
+        # home.username/homeDirectory), so changing user or home path is a
+        # one-line edit here.
         user = {
           name = "nixidev";
           home = "/home/nixidev";
         };
+
+        # Every aspect that declares a class joins that class. New file = new
+        # aspect = live config, with no include list to remember.
+        nixosModules = builtins.attrValues config.flake.modules.nixos;
+        homeModules = builtins.attrValues config.flake.modules.homeManager;
       in {
         nixosConfigurations.nix = inputs.nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs user; };
-          modules = [
-            ./configuration.nix
-            inputs.sops-nix.nixosModules.sops
+          modules = nixosModules ++ [
             inputs.home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
-              home-manager.users.${user.name} = import ./home.nix;
+              home-manager.users.${user.name} = { imports = homeModules; };
               home-manager.extraSpecialArgs = { inherit inputs user; };
               home-manager.backupFileExtension = "backup";
               home-manager.overwriteBackup = true;
@@ -85,5 +93,5 @@
           ];
         };
       };
-    };
+    });
 }
