@@ -10,11 +10,10 @@ it, so there is no manifest anywhere: a new file is live as soon as it exists.
 
 ```
 modules/apps/     GUI programs (kitty, zed, zen, bottles, protonup-qt, throne)
-modules/cli/      command-line tools, one per file
+modules/cli/      command-line tools, zsh, starship, fzf, zoxide, one per file
 modules/desktop/  niri, DMS, Dux, matugen, theming, cursor
 modules/games/    sober
 modules/hosts/    host identity, login, flatpak
-modules/shell/    zsh, starship, fzf, zoxide
 modules/system/   services and hardware (nix, network, audio, graphics, secrets, ...)
 modules/users/    the user and XDG directories
 ```
