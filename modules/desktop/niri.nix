@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   flake.aspects.niri = {
     nixos = { pkgs, ... }: {
@@ -17,7 +17,7 @@
       };
     };
 
-    homeManager = { inputs, ... }: {
+    homeManager = {
       imports = [ inputs.niri.homeModules.niri ];
 
       programs.niri.settings = {
@@ -128,5 +128,10 @@
       };
       # no spawn-at-startup: systemd owns DMS.
     };
+  };
+
+  flake-file.inputs.niri = {
+    url = "github:epireyn/niri-flake";
+    inputs.nixpkgs.follows = "nixpkgs";
   };
 }

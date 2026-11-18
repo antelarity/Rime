@@ -1,6 +1,6 @@
-{ ... }:
+{ inputs, ... }:
 {
-  flake.aspects.dms.homeManager = { pkgs, inputs, ... }: {
+  flake.aspects.dms.homeManager = { pkgs, ... }: {
     imports = [
       inputs.dms.homeModules.dank-material-shell
       inputs.dms.homeModules.niri
@@ -44,5 +44,10 @@
     systemd.user.services.dms.Service.ExecStartPre = [
       "-${pkgs.networkmanager}/bin/nm-online -q -t 30"
     ];
+  };
+
+  flake-file.inputs.dms = {
+    url = "github:duxlabs-dev/dux-shell/stable";
+    inputs.nixpkgs.follows = "nixpkgs";
   };
 }
