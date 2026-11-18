@@ -50,6 +50,11 @@
       url = "github:duxlabs-dev/dux-search";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    proxy-suite = {
+      url = "github:FUFSoB/proxy-suite-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs:
