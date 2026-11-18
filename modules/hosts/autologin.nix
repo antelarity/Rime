@@ -1,6 +1,9 @@
-{ ... }:
+{ config, ... }:
+let
+  identity = config.identity;
+in
 {
-  flake.aspects.autologin.nixos = { config, lib, pkgs, user, ... }:
+  flake.aspects.autologin.nixos = { config, lib, pkgs, ... }:
 
     let
       # Upstream autologin switches to VT1; the compositor owns VT7 here.
@@ -19,7 +22,7 @@
         description = "Autologin";
         after = [ "systemd-user-sessions.service" "plymouth-quit-wait.service" ];
         serviceConfig = {
-          ExecStart = "${autologin_on_7}/bin/autologin ${user.name} ${config.programs.niri.package}/bin/niri-session";
+          ExecStart = "${autologin_on_7}/bin/autologin ${identity.name} ${config.programs.niri.package}/bin/niri-session";
           Type = "simple";
           IgnoreSIGPIPE = "no";
           SendSIGHUP = "yes";

@@ -1,6 +1,6 @@
-{ ... }:
+{ inputs, ... }:
 {
-  flake.aspects.zen.homeManager = { config, lib, pkgs, inputs, ... }:
+  flake.aspects.zen.homeManager = { config, lib, pkgs, ... }:
 
     let
       # fx-autoconfig is only a loader here: config.js (installed as mozilla.cfg
@@ -188,4 +188,10 @@
       # Runs first: the palette is re-read even if cursor matching fails afterwards.
       theming.matugen.hooks = [ { order = 10; package = reloadPalette; } ];
     };
+
+  flake-file.inputs.zen-browser = {
+    url = "github:0xc000022070/zen-browser-flake";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+  };
 }
