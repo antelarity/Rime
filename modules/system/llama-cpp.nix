@@ -17,10 +17,13 @@
         # A fixed id: clients address the model by name, so it must not depend on
         # how the server derives one from the repo string.
         alias = "qwen3.6-35b-a3b";
-        # 99 = all layers on the GPU; the 28 MoE expert tensors stay on the
-        # CPU so the 35B mixture fits without spilling.
+        # 99 = all layers' attention on the GPU. n-cpu-moe keeps the expert
+        # tensors of the first N of the 40 layers on the CPU: 28 left 12 expert
+        # layers (7.4 GiB) on an 8 GiB card, and cudaMalloc failed. 34 leaves
+        # six (~3.3 GiB), which fits with the ~1.3 GiB q8_0 KV cache at 32k and
+        # the compute buffers.
         n-gpu-layers = 99;
-        n-cpu-moe = 28;
+        n-cpu-moe = 34;
         ctx-size = 32768;
         flash-attn = "on";
         cache-type-k = "q8_0";
