@@ -14,6 +14,9 @@
         host = "127.0.0.1";
         port = 8080;
         hf-repo = "unsloth/Qwen3.6-35B-A3B-GGUF:Q4_K_M";
+        # A fixed id: clients address the model by name, so it must not depend on
+        # how the server derives one from the repo string.
+        alias = "qwen3.6-35b-a3b";
         # 99 = all layers on the GPU; the 28 MoE expert tensors stay on the
         # CPU so the 35B mixture fits without spilling.
         n-gpu-layers = 99;

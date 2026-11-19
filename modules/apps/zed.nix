@@ -15,22 +15,24 @@
         # keys in settings.json are ignored, and without a running Secret Service
         # the keychain fails. Wrap the package so every launch path (CLI, desktop
         # entry) gets the decrypted key. Only the runtime path is baked in, never
-        # the secret value.
-        zedWithPolza = pkgs.symlinkJoin {
+        # the secret value. The local llama.cpp server accepts any key, so its
+        # placeholder is a literal.
+        zedWithKeys = pkgs.symlinkJoin {
           name = "zed-editor-polza";
           paths = [ pkgs.zed-editor ];
           preferLocalBuild = true;
           nativeBuildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
             wrapProgram $out/bin/zeditor \
-              --run 'export POLZA_API_KEY="$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."polza_api_key".path} 2>/dev/null)"'
+              --run 'export POLZA_API_KEY="$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."polza_api_key".path} 2>/dev/null)"' \
+              --run 'export LLAMACPP_API_KEY=local'
           '';
         };
       in
       {
         programs.zed-editor = {
           enable = true;
-          package = zedWithPolza;
+          package = zedWithKeys;
           # Declarative, read-only settings.json (no runtime jq merge).
           mutableUserSettings = false;
           extensions = [ "nix" "toml" "elixir" "make" ];
@@ -64,6 +66,20 @@
                   name = "deepseek/deepseek-v4-flash";
                   display_name = "DeepSeek V4 Flash";
                   max_tokens = 128000;
+                }
+              ];
+            };
+
+            # The local llama.cpp server (system/llama-cpp.nix) speaks the same
+            # OpenAI-compatible API. It checks no key at all; the wrapper exports
+            # a placeholder only because Zed sends nothing without one.
+            language_models.openai_compatible.llamacpp = {
+              api_url = "http://127.0.0.1:8080/v1";
+              available_models = [
+                {
+                  name = "qwen3.6-35b-a3b";
+                  display_name = "Qwen3.6 35B A3B (local)";
+                  max_tokens = 32768;
                 }
               ];
             };
