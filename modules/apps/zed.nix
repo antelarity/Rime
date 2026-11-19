@@ -90,9 +90,8 @@
             };
 
             agent.default_model = {
-              provider = "polza";
-              model = "deepseek/deepseek-v4.1-flash";
-              effort = "low";
+              provider = "llama.cpp";
+              model = "qwen3.6-35b-a3b";
             };
 
             context_servers = {

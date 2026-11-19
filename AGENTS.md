@@ -48,6 +48,8 @@ Stack: nixos-unstable, Lix, flake-parts, import-tree, flake-aspects, flake-file;
 
 **Verify:** any evaluator-read change (`modules/`, `flake.nix`, any `.nix`) runs `nh os build -d never -- --dry-run` unsandboxed; pass is `Finished … after Ns`; type/eval/non-zero failure is never committed. Non-evaluator changes skip.
 
+**Nix:** all commands involving `nix` must run unsandboxed (sandbox blocks store access and flakes). Request `unsandboxed: true` for every nix command.
+
 **Environment:** `/tmp` wiped; internet unsandboxed; one host `nix` on `x86_64-linux`.
 
 ## Version
