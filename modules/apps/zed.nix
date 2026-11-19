@@ -89,6 +89,8 @@
               ];
             };
 
+            context_autocompact.enabled = true;
+
             agent.default_model = {
               provider = "llama.cpp";
               model = "qwen3.6-35b-a3b";
