@@ -70,16 +70,21 @@
               ];
             };
 
-            # The local llama.cpp server (system/llama-cpp.nix) speaks the same
-            # OpenAI-compatible API. It checks no key at all; the wrapper exports
-            # a placeholder only because Zed sends nothing without one.
-            language_models.openai_compatible.llamacpp = {
-              api_url = "http://127.0.0.1:8080/v1";
+            # The local llama.cpp server (system/llama-cpp.nix) is reached through
+            # Zed's native llama.cpp provider, which streams its output instead of
+            # routing it through the generic OpenAI-compatible client. The server
+            # checks no key; the wrapper exports a placeholder because Zed still
+            # asks for one.
+            language_models."llama.cpp" = {
+              api_url = "http://127.0.0.1:8080";
+              auto_discover = false;
               available_models = [
                 {
                   name = "qwen3.6-35b-a3b";
                   display_name = "Qwen3.6 35B A3B (local)";
                   max_tokens = 32768;
+                  supports_tools = true;
+                  supports_images = false;
                 }
               ];
             };
