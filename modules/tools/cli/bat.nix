@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.aspects.bat.homeManager = { ... }: {
-    # `cat` aliases to bat in cli/zsh.nix.
+    # `cat` aliases to bat in terminal/zsh.nix.
     programs.bat = {
       enable = true;
       config = {

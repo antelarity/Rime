@@ -8,13 +8,13 @@
       # palette, and the hook below applies it. DMS's own cursorSettings only
       # feeds DMS's Qt cursors, so it must not name a theme (see
       # config/dms/settings.json). The pipeline the hook joins is assembled in
-      # desktop/matugen.nix.
-      dms = builtins.fromJSON (builtins.readFile ../../config/dms/settings.json);
+      # desktop/theme/matugen.nix.
+      dms = builtins.fromJSON (builtins.readFile ../../../config/dms/settings.json);
 
       # themes.json (vendored from the pinned upstream revision below) is both
       # the matcher's palette list and the set of themes installed here, so the
       # two cannot drift apart.
-      themesFile = ../../config/matugen/themes.json;
+      themesFile = ../../../config/matugen/themes.json;
       themes = builtins.attrNames (builtins.fromJSON (builtins.readFile themesFile));
 
       # Matugen template input: the generated primary becomes color13 for the
@@ -25,7 +25,7 @@
         mode = "{{mode}}";
       };
 
-      cursorPackage = pkgs.callPackage ../../pkgs/material-bibata-cursor.nix { };
+      cursorPackage = pkgs.callPackage ../../../pkgs/material-bibata-cursor.nix { };
 
       # Both Xcursor search roots get the same themes, so one mapper feeds both.
       byCursorRoot = root:
@@ -128,7 +128,7 @@
       '';
 
       # The cursor template runs first: every hook reads the colors.json it
-      # writes, so the chain is anchored on it (desktop/matugen.nix).
+      # writes, so the chain is anchored on it (desktop/theme/matugen.nix).
       theming.matugen = {
         hookTemplate = "cursor";
         templates.cursor = {

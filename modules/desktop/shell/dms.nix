@@ -14,7 +14,7 @@
     programs.dank-material-shell = {
       enable = true;
       systemd.enable = true;
-      settings = builtins.fromJSON (builtins.readFile ../../config/dms/settings.json);
+      settings = builtins.fromJSON (builtins.readFile ../../../config/dms/settings.json);
       niri.includes = {
         enable = true;
         override = true;

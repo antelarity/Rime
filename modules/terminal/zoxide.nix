@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.aspects.zoxide.homeManager = { ... }: {
-    # Backs the `cd` alias in cli/zsh.nix.
+    # Backs the `cd` alias in zsh.nix.
     programs.zoxide.enable = true;
   };
 }
