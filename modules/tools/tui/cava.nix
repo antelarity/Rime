@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.aspects.cava.homeManager = { pkgs, config, ... }: {
-    # Reads from PipeWire's Pulse server (system/audio.nix), so the stock pulse
+    # Reads from PipeWire's Pulse server (system/base/audio.nix), so the stock pulse
     # input works without a config file — but the stock gradient is cava's own
     # cyan/magenta, which ignores the wallpaper. Matugen renders this template to
     # ~/.config/cava/config instead; it is not an HM file, or the store symlink

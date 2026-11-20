@@ -11,7 +11,7 @@ in
         defaultSopsFile = ../../secrets.yaml;
         age.keyFile = "${identity.home}/.config/sops/age/keys.txt";
         secrets."polza_api_key" = { };
-        # MTProto secret for tg-ws-proxy (modules/system/tg-ws-proxy.nix).
+        # MTProto secret for tg-ws-proxy (modules/system/network/tg-ws-proxy.nix).
         secrets."tg_ws_proxy_secret" = { };
       };
     };
