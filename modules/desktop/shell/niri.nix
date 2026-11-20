@@ -21,7 +21,7 @@
       imports = [ inputs.niri.homeModules.niri ];
 
       programs.niri.settings = {
-        # Written by the Matugen hook in desktop/cursor.nix; seeded by that
+        # Written by the Matugen hook in desktop/theme/cursor.nix; seeded by that
         # module's activation step because niri rejects a missing include.
         includes = [ "cursor-theme.kdl" ];
         layout = {

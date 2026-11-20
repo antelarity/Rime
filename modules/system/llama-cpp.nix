@@ -5,7 +5,7 @@
       enable = true;
 
       # CUDA build. The CUDA toolkit blobs are unfree, but allowUnfree is
-      # already on in system/nix.nix, so the override just costs a rebuild.
+      # already on in tools/nix/nix.nix, so the override just costs a rebuild.
       package = pkgs.llama-cpp.override { cudaSupport = true; };
 
       # llama-server CLI. Every knob is a flag the server reads, so there is

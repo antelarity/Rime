@@ -3,7 +3,7 @@
   flake.aspects.xdg.homeManager = { config, pkgs, ... }: {
     # gtk.enable only: the cursor theme is wallpaper-owned and set through
     # gsettings by the Matugen hook, so nothing here pins it
-    # (desktop/cursor.nix).
+    # (desktop/theme/cursor.nix).
     gtk.enable = true;
 
     # user-dirs.dirs gives every tool a $XDG_PICTURES_DIR. DMS builds its
