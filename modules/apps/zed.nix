@@ -75,25 +75,47 @@
             # routing it through the generic OpenAI-compatible client. The server
             # checks no key; the wrapper exports a placeholder because Zed still
             # asks for one.
+            #
+            # The context is pinned to the server's ctx-size (24576): both the
+            # provider-wide context_window and the per-model max_tokens are set to
+            # it. Zed's schema requires max_tokens on each model, and for the
+            # llama.cpp provider it doubles as the context-length override, so
+            # keeping both at 24576 aligns Zed's compaction math with the server's
+            # real limit (the previous 32768 was what let requests overshoot it).
             language_models."llama.cpp" = {
               api_url = "http://127.0.0.1:8080";
               auto_discover = false;
+              context_window = 24576;
               available_models = [
                 {
                   name = "qwen3.6-35b-a3b";
                   display_name = "Qwen3.6 35B A3B (local)";
-                  max_tokens = 32768;
+                  max_tokens = 24576;
                   supports_tools = true;
                   supports_images = false;
                 }
               ];
             };
 
-            context_autocompact.enabled = true;
-
-            agent.default_model = {
-              provider = "llama.cpp";
-              model = "qwen3.6-35b-a3b";
+            # context_autocompact was removed from current Zed; the live setting is
+            # agent.auto_compact. A negative threshold compacts once fewer than that
+            # many tokens remain in the 24576 window. Leaving 10000 tokens (rather
+            # than the old 5000) gives the summarization request itself room to fit
+            # and absorbs the gap between Zed's token count and the server's, so a
+            # long thread keeps compacting instead of overrunning the ctx-size.
+            #
+            # No compaction_model: compaction uses the thread's current model (the
+            # local Qwen), so the thread summarizes itself and needs no remote
+            # provider to keep running.
+            agent = {
+              auto_compact = {
+                enabled = true;
+                threshold = -10000;
+              };
+              default_model = {
+                provider = "llama.cpp";
+                model = "qwen3.6-35b-a3b";
+              };
             };
 
             context_servers = {
