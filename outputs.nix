@@ -27,7 +27,10 @@ in
   imports = [
     inputs.flake-file.flakeModules.default
     inputs.flake-aspects.flakeModule
-    (inputs.import-tree ./modules)
+    # Every .nix file under modules/ is an aspect, except modules/hosts/: those
+    # are plain NixOS modules (hardware, disks) the `hosts` registry below
+    # attaches per machine, so importing them here would misread them as aspects.
+    (inputs.import-tree ./modules).filterNot (lib.hasInfix "/hosts/")
   ];
 
   # One entry per host, declared by that host's own file in modules/host/.
