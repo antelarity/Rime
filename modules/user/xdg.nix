@@ -14,6 +14,12 @@
     xdg.userDirs = {
       enable = true;
       pictures = "${config.home.homeDirectory}/Pictures";
+      # Wallpapers sits next to Screenshots. extraConfig entries are part of
+      # the directories createDirectories materializes, so declaring it here
+      # creates ~/Pictures/Wallpapers on activation instead of leaving it to
+      # whichever tool happens to point at it first.
+      extraConfig.WALLPAPERS = "${config.home.homeDirectory}/Pictures/Wallpapers";
+      createDirectories = true;
     };
 
     # Icon theme for GTK/app-grid lookups, not a CLI tool.
