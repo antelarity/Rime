@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  flake.aspects.nix.nixos = { lib, pkgs, ... }: {
+  flake.aspects.nix-tools.nixos = { lib, pkgs, ... }: {
     nixpkgs.config.allowUnfree = true;
 
     # Lix instead of CppNix: same CLI and flake support, faster evaluator.
