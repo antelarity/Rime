@@ -24,6 +24,7 @@ let
 
     # development
     android-tools
+    colmena
     git
     nix-output-monitor
     nix-tools
@@ -123,6 +124,7 @@ in
       # locally. Restore the Rayfish address once the mesh is up.
       deployment.targetHost = null;
       deployment.targetUser = "root";
+      deployment.allowLocalDeployment = true;
     };
   };
 
