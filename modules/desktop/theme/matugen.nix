@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.matugen.homeManager = { config, lib, pkgs, ... }:
+  den.aspects.matugen.homeManager = { config, lib, pkgs, ... }:
 
     let
       cfg = config.theming.matugen;

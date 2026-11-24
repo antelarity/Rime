@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.xdg.homeManager = { config, pkgs, ... }: {
+  den.aspects.xdg.homeManager = { config, pkgs, ... }: {
     # gtk.enable only: the cursor theme is wallpaper-owned and set through
     # gsettings by the Matugen hook, so nothing here pins it
     # (desktop/theme/cursor.nix).

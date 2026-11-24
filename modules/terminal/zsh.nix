@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.zsh = {
+  den.aspects.zsh = {
     nixos = { ... }: {
       programs.zsh.enable = true;
     };

@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.theming.homeManager = { config, pkgs, ... }: {
+  den.aspects.theming.homeManager = { config, pkgs, ... }: {
     # DMS's Matugen run already writes ~/.config/gtk-{3,4}.0/dank-colors.css and
     # ~/.local/share/color-schemes/DankMatugen.colors on every wallpaper change,
     # but it only wires them in when a button in its own settings is pressed.

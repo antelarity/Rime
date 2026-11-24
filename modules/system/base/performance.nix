@@ -1,7 +1,7 @@
 { ... }:
 {
-  flake.aspects.performance.nixos = { pkgs, ... }: {
-    # Sober is launched through gamemoderun (games/sober.nix). The [gpu]
+  den.aspects.performance.nixos = { pkgs, ... }: {
+    # Sober is launched through gamemoderun (gaming/sober.nix). The [gpu]
     # section is deliberately unset: it needs an overclocking-enabled build and
     # only ever takes effect from /etc/gamemode.ini, which NixOS writes.
     programs.gamemode = {

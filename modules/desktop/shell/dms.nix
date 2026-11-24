@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.aspects.dms.homeManager = { pkgs, ... }: {
+  den.aspects.dms.homeManager = { pkgs, ... }: {
     imports = [
       inputs.dms.homeModules.dank-material-shell
       inputs.dms.homeModules.niri

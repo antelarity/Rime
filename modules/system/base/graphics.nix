@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.graphics.nixos = { config, ... }: {
+  den.aspects.graphics.nixos = { config, ... }: {
     hardware.graphics = {
       enable = true;
       # Bottles' Wine/Proton runners are 32-bit.
