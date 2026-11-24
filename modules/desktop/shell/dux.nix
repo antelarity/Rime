@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.aspects.dux.homeManager = {
+  den.aspects.dux.homeManager = {
     imports = [
       inputs.dux-calendar.homeModules.dank-calendar
       inputs.dux-files.homeModules.dux-files

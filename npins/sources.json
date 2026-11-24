@@ -1,0 +1,399 @@
+{
+  "pins": {
+    "dank-qml-common": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qml-common"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v2.1.1",
+      "revision": "5911c1be1bfa28cade5df212aa81be0088bdbe86",
+      "url": "https://api.github.com/repos/duxlabs-dev/dux-qml-common/tarball/refs/tags/v2.1.1",
+      "hash": "sha256-kCM1Dk7ohAKnVajf4a9o3johISxCSehsYlqVsWXSc4o="
+    },
+    "den": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "denful",
+        "repo": "den"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "fa26ee39207d7d1eb2a29ad4e51c4765ce716338",
+      "url": "https://github.com/denful/den/archive/fa26ee39207d7d1eb2a29ad4e51c4765ce716338.tar.gz",
+      "hash": "sha256-K68i9of66DiHhK/peMKuIHREx6ypVx2CzGzLLNXmGfc="
+    },
+    "disko": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "disko"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v1.13.0",
+      "revision": "56ef5e72fec74b993ad0973b2dfa4eadeb48ba41",
+      "url": "https://api.github.com/repos/nix-community/disko/tarball/refs/tags/v1.13.0",
+      "hash": "sha256-CNzzBsRhq7gg4BMBuTDObiWDH/rFYHEuDRVOwCcwXw4="
+    },
+    "dms": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "duxlabs-dev",
+        "repo": "dux-shell"
+      },
+      "branch": "stable",
+      "submodules": false,
+      "revision": "43255a46ea01e9d0de1fe8ce9897c0d71566b2a8",
+      "url": "https://github.com/duxlabs-dev/dux-shell/archive/43255a46ea01e9d0de1fe8ce9897c0d71566b2a8.tar.gz",
+      "hash": "sha256-D8Ps69xp345EKBDqgznn5kDeb2UEOtNX5+wChMKGBDo="
+    },
+    "dux-calendar": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "duxlabs-dev",
+        "repo": "dux-calendar"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "39a379b9968efed419c5a9cc392e5a56d7b25d9d",
+      "url": "https://github.com/duxlabs-dev/dux-calendar/archive/39a379b9968efed419c5a9cc392e5a56d7b25d9d.tar.gz",
+      "hash": "sha256-7tHUy2oJlptgTxqEftKRgYGoSNX2lFAlMo3BqPNmC6c="
+    },
+    "dux-files": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "duxlabs-dev",
+        "repo": "dux-files"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "b4f22bdd0196d29c0c7f146af0019e5cb13edc78",
+      "url": "https://github.com/duxlabs-dev/dux-files/archive/b4f22bdd0196d29c0c7f146af0019e5cb13edc78.tar.gz",
+      "hash": "sha256-xbQeV2RTlSlyKUok9sK6V5w7jA5355vVk8r9JBg1Bj8="
+    },
+    "dux-qt-base": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-base"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.4.73",
+      "revision": "0ea003e30fc92c51943ab7660b58d883708e25c2",
+      "url": "https://api.github.com/repos/duxlabs-dev/dux-qt-base/tarball/refs/tags/v0.4.73",
+      "hash": "sha256-xGJDFNGgtXujSneISCrN2TxKx2IkTMeFBgTmJIISGfs="
+    },
+    "dux-search": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "duxlabs-dev",
+        "repo": "dux-search"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "a25a7be5626ef4776a1600b1013583cff5ed71f9",
+      "url": "https://github.com/duxlabs-dev/dux-search/archive/a25a7be5626ef4776a1600b1013583cff5ed71f9.tar.gz",
+      "hash": "sha256-gZENm8lqgHN4UIg7pceXZEvYRy4UkbnW5cdsz2l1f3E="
+    },
+    "flake-compat": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "flake-compat"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v1.1.0",
+      "revision": "ff81ac966bb2cae68946d5ed5fc4994f96d0ffec",
+      "url": "https://api.github.com/repos/NixOS/flake-compat/tarball/refs/tags/v1.1.0",
+      "hash": "sha256-NeCCThCEP3eCl2l/+27kNNK7QrwZB1IJCrXfrbv5oqU="
+    },
+    "flake-file": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "denful",
+        "repo": "flake-file"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "7b08dbc223bb1a758a515aad9653a6bf196bc772",
+      "url": "https://github.com/denful/flake-file/archive/7b08dbc223bb1a758a515aad9653a6bf196bc772.tar.gz",
+      "hash": "sha256-KdGEzlRQPHBbNPD+AChjry8eWEx0TCrGKy1Hkacj+bA="
+    },
+    "home-manager": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "home-manager"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "b56bcd042b5e69ad188eca20d9bec1bfbf3dd453",
+      "url": "https://github.com/nix-community/home-manager/archive/b56bcd042b5e69ad188eca20d9bec1bfbf3dd453.tar.gz",
+      "hash": "sha256-xkRZ+PcPWaAyf9YrEBszYD5w2S6/Ac2tIfsufzd4dEQ="
+    },
+    "import-tree": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "denful",
+        "repo": "import-tree"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+      "url": "https://github.com/denful/import-tree/archive/eb1b52eaecc57f7c136d07ae8a93e724dfecac46.tar.gz",
+      "hash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s="
+    },
+    "nfqws2-keenetic": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nfqws",
+        "repo": "nfqws2-keenetic"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v1.3.3",
+      "revision": "c3b724b531c57ba97fd32b8822128bdabf4fc784",
+      "url": "https://api.github.com/repos/nfqws/nfqws2-keenetic/tarball/refs/tags/v1.3.3",
+      "hash": "sha256-DFswS/Sjr7VJbPGKyG59Or3jFwHFR++nxD68Z7jmEq4="
+    },
+    "niri": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "epireyn",
+        "repo": "niri-flake"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "2f9f41c4340b970cc05c0a4cf2c84e6b2acf500e",
+      "url": "https://github.com/epireyn/niri-flake/archive/2f9f41c4340b970cc05c0a4cf2c84e6b2acf500e.tar.gz",
+      "hash": "sha256-0Zl9FjziFpVgeIAWSGMOkNj0b9BZfCez/NZkf8bmY58="
+    },
+    "niri-stable": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "niri-wm",
+        "repo": "niri"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v26.04",
+      "revision": "6a0a862b8089accd72a4b7298817c8d76cc26b7b",
+      "url": "https://api.github.com/repos/niri-wm/niri/tarball/refs/tags/v26.04",
+      "hash": "sha256-ehSMsSpE+0k8r+2Vseu8kangsYxToZv3vinynsDp9zs="
+    },
+    "niri-unstable": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "niri-wm",
+        "repo": "niri"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v26.04",
+      "revision": "6a0a862b8089accd72a4b7298817c8d76cc26b7b",
+      "url": "https://api.github.com/repos/niri-wm/niri/tarball/refs/tags/v26.04",
+      "hash": "sha256-ehSMsSpE+0k8r+2Vseu8kangsYxToZv3vinynsDp9zs="
+    },
+    "nixpkgs": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "nixpkgs"
+      },
+      "branch": "nixos-unstable",
+      "submodules": false,
+      "revision": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+      "url": "https://github.com/NixOS/nixpkgs/archive/2786a2a72088ecf32aea5b3ec52099e6a7cff78f.tar.gz",
+      "hash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo="
+    },
+    "nixpkgs-stable": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "nixpkgs"
+      },
+      "branch": "nixos-26.05",
+      "submodules": false,
+      "revision": "0dc498bfe49baeb18b0f9891e800b53bb2603193",
+      "url": "https://github.com/NixOS/nixpkgs/archive/0dc498bfe49baeb18b0f9891e800b53bb2603193.tar.gz",
+      "hash": "sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY="
+    },
+    "proxy-suite": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "FUFSoB",
+        "repo": "proxy-suite-flake"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "20a93718747df2d15ee91dfbc77386a46aeee018",
+      "url": "https://github.com/FUFSoB/proxy-suite-flake/archive/20a93718747df2d15ee91dfbc77386a46aeee018.tar.gz",
+      "hash": "sha256-ljR1gckXCEssv1Q85m/uDogtQnAiHuY4Jqn07KqLCA4="
+    },
+    "rust-overlay": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "oxalica",
+        "repo": "rust-overlay"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "639e209cc8eecd0c307fd95c8aabc011bf047c41",
+      "url": "https://github.com/oxalica/rust-overlay/archive/639e209cc8eecd0c307fd95c8aabc011bf047c41.tar.gz",
+      "hash": "sha256-2UgrrjTeYt4UMmsjdcUjhxSnCGYOlzMuGuk7dRB5Kq4="
+    },
+    "sops-nix": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "Mic92",
+        "repo": "sops-nix"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
+      "url": "https://github.com/Mic92/sops-nix/archive/d5abe5e53200ad48254e8e6bd95e6cef94e66577.tar.gz",
+      "hash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY="
+    },
+    "with-inputs": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "denful",
+        "repo": "with-inputs"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "7c09a78e2b52d7842fb6bc6ff7fe9a83834a59b2",
+      "url": "https://github.com/denful/with-inputs/archive/7c09a78e2b52d7842fb6bc6ff7fe9a83834a59b2.tar.gz",
+      "hash": "sha256-I779d5t/5NmwtjAAxutoONjD9xG1Rn6IPl+BfbWYIDY="
+    },
+    "xwayland-satellite-stable": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "Supreeeme",
+        "repo": "xwayland-satellite"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.8.3",
+      "revision": "7d22204b40fa1273630a1f29cf49fb3e33a4d2ee",
+      "url": "https://api.github.com/repos/Supreeeme/xwayland-satellite/tarball/refs/tags/v0.8.3",
+      "hash": "sha256-eFEjCCniMCKeWU0PcZNv+tDYe08SLFPjRplyPY8OFt4="
+    },
+    "xwayland-satellite-unstable": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "Supreeeme",
+        "repo": "xwayland-satellite"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.8.3",
+      "revision": "7d22204b40fa1273630a1f29cf49fb3e33a4d2ee",
+      "url": "https://api.github.com/repos/Supreeeme/xwayland-satellite/tarball/refs/tags/v0.8.3",
+      "hash": "sha256-eFEjCCniMCKeWU0PcZNv+tDYe08SLFPjRplyPY8OFt4="
+    },
+    "z2k": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "necronicle",
+        "repo": "z2k"
+      },
+      "branch": "z2k-enhanced",
+      "submodules": false,
+      "revision": "37ac40bca78f673c9c073d4c2b2569f404816e72",
+      "url": "https://github.com/necronicle/z2k/archive/37ac40bca78f673c9c073d4c2b2569f404816e72.tar.gz",
+      "hash": "sha256-LlPxnc2kfHiwycIqtqZRnuFANjAVnUIgA1WSQFv8g+M="
+    },
+    "zapret": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "kartavkun",
+        "repo": "zapret-discord-youtube"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "9f475b3d6183e820b3d1c852896f3a14b38f4205",
+      "url": "https://github.com/kartavkun/zapret-discord-youtube/archive/9f475b3d6183e820b3d1c852896f3a14b38f4205.tar.gz",
+      "hash": "sha256-SFwTuzhW80zahztrqy0F/Bprdjr5X++tWNUemlwdikA="
+    },
+    "zapret-flowseal": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "Flowseal",
+        "repo": "zapret-discord-youtube"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "1.10.4",
+      "revision": "176f56dc3f11ce5915c26abcdde903f93d835b64",
+      "url": "https://api.github.com/repos/Flowseal/zapret-discord-youtube/tarball/refs/tags/1.10.4",
+      "hash": "sha256-5qKg2BvW4XcjY+Az9ocvwACcfsfBpG4I3Xh6SCPksIM="
+    },
+    "zen-browser": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "21385ea8b9e0c32b0962029b0836af2b621b7800",
+      "url": "https://github.com/0xc000022070/zen-browser-flake/archive/21385ea8b9e0c32b0962029b0836af2b621b7800.tar.gz",
+      "hash": "sha256-rGtp5IIchBAs1SL6UCWRpSJOGNnSwQwV0beeQcd8emc="
+    }
+  },
+  "version": 8
+}

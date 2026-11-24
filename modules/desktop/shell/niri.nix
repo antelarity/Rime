@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.aspects.niri = {
+  den.aspects.niri = {
     nixos = { pkgs, ... }: {
       programs.niri.enable = true;
 
@@ -134,4 +134,12 @@
     url = "github:epireyn/niri-flake";
     inputs.nixpkgs.follows = "nixpkgs";
   };
+
+  # niri-flake pins these two by tag (github:niri-wm/niri/v26.04 and
+  # github:Supreeeme/xwayland-satellite/v0.8.3), which the npins backend cannot
+  # express for transitive inputs (it only understands branches and revisions).
+  # Declaring them here without a ref lets npins resolve the latest release and
+  # seeds the pin before niri-flake's tag URL is discovered.
+  flake-file.inputs.niri-stable.url = "github:niri-wm/niri";
+  flake-file.inputs.xwayland-satellite-stable.url = "github:Supreeeme/xwayland-satellite";
 }

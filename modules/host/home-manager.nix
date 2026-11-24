@@ -1,23 +1,18 @@
-{ config, inputs, ... }:
-let
-  identity = config.identity;
-  homeModules = builtins.attrValues config.flake.modules.homeManager;
-in
+# Den's home-manager battery imports inputs.home-manager's NixOS module and
+# forwards each user aspect's `homeManager` content to
+# home-manager.users.<user>; only the shared options are set here.
+{ ... }:
 {
-  # Home Manager is wired here instead of in flake.nix, so the identity and the
-  # module set are read from the tree rather than passed in as special args.
-  flake.aspects.home-manager.nixos = {
-    imports = [ inputs.home-manager.nixosModules.home-manager ];
-
+  den.aspects.home-manager.nixos = {
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      users.${identity.name} = { imports = homeModules; };
       backupFileExtension = "backup";
       overwriteBackup = true;
     };
   };
 
+  # This aspect consumes inputs.home-manager, so it declares the pin here.
   flake-file.inputs.home-manager = {
     url = "github:nix-community/home-manager/master";
     inputs.nixpkgs.follows = "nixpkgs";

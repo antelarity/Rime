@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.aspects.zen.homeManager = { config, lib, pkgs, ... }:
+  den.aspects.zen.homeManager = { config, lib, pkgs, ... }:
 
     let
       # fx-autoconfig is only a loader here: config.js (installed as mozilla.cfg

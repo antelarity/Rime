@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.fzf.homeManager = { ... }: {
+  den.aspects.fzf.homeManager = { ... }: {
     programs.fzf.enable = true;
   };
 }
