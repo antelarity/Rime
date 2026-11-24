@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.sober = {
+  den.aspects.sober = {
     nixos = { pkgs, ... }: {
       # Sober (Roblox) ships only as a Flatpak. This nixpkgs pin's module has no
       # `packages` option, so install from the flatpakref in a oneshot —

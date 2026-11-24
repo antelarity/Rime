@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.zed = {
+  den.aspects.zed = {
     nixos = { ... }: {
       # Same endpoint as the language_models block below; tools that only read
       # the base URL from the environment get it from here.
@@ -70,11 +70,11 @@
               ];
             };
 
-            # The local llama.cpp server (system/llama-cpp.nix) is reached through
-            # Zed's native llama.cpp provider, which streams its output instead of
-            # routing it through the generic OpenAI-compatible client. The server
-            # checks no key; the wrapper exports a placeholder because Zed still
-            # asks for one.
+            # The local llama.cpp server (system/services/llama-cpp.nix) is
+            # reached through Zed's native llama.cpp provider, which streams
+            # its output instead of routing it through the generic
+            # OpenAI-compatible client. The server checks no key; the wrapper
+            # exports a placeholder because Zed still asks for one.
             #
             # The context is pinned to the server's ctx-size (24576): both the
             # provider-wide context_window and the per-model max_tokens are set to

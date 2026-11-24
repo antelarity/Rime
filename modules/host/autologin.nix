@@ -3,7 +3,7 @@ let
   identity = config.identity;
 in
 {
-  flake.aspects.autologin.nixos = { config, lib, pkgs, ... }:
+  den.aspects.autologin.nixos = { config, lib, pkgs, ... }:
 
     let
       # Upstream autologin switches to VT1; the compositor owns VT7 here.

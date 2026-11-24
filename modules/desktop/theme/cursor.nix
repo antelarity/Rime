@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.aspects.cursor.homeManager = { pkgs, config, lib, ... }:
+  den.aspects.cursor.homeManager = { pkgs, config, lib, ... }:
 
     let
       # The cursor is wallpaper-owned: DMS runs its Matugen pipeline, our
