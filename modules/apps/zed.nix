@@ -7,7 +7,8 @@
       environment.sessionVariables.POLZA_BASE_URL = "https://polza.ai/api/v1";
     };
 
-    homeManager = { pkgs, config, ... }:
+    homeManager =
+      { pkgs, config, ... }:
 
       let
         # Zed resolves an openai_compatible provider's credential from
@@ -24,7 +25,9 @@
           nativeBuildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
             wrapProgram $out/bin/zeditor \
-              --run 'export POLZA_API_KEY="$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."polza_api_key".path} 2>/dev/null)"' \
+              --run 'export POLZA_API_KEY="$(${pkgs.coreutils}/bin/cat ${
+                config.sops.secrets."polza_api_key".path
+              } 2>/dev/null)"' \
               --run 'export LLAMACPP_API_KEY=local'
           '';
         };
@@ -35,7 +38,12 @@
           package = zedWithKeys;
           # Declarative, read-only settings.json (no runtime jq merge).
           mutableUserSettings = false;
-          extensions = [ "nix" "toml" "elixir" "make" ];
+          extensions = [
+            "nix"
+            "toml"
+            "elixir"
+            "make"
+          ];
           userSettings = {
             # theme comes from DMS/Matugen (dank-zed-theme.json)
             theme = {
@@ -81,7 +89,7 @@
             # it. Zed's schema requires max_tokens on each model, and for the
             # llama.cpp provider it doubles as the context-length override, so
             # keeping both at 24576 aligns Zed's compaction math with the server's
-            # real limit (the previous 32768 was what let requests overshoot it).
+            # real limit.
             language_models."llama.cpp" = {
               api_url = "http://127.0.0.1:8080";
               auto_discover = false;
@@ -97,12 +105,11 @@
               ];
             };
 
-            # context_autocompact was removed from current Zed; the live setting is
-            # agent.auto_compact. A negative threshold compacts once fewer than that
-            # many tokens remain in the 24576 window. Leaving 10000 tokens (rather
-            # than the old 5000) gives the summarization request itself room to fit
-            # and absorbs the gap between Zed's token count and the server's, so a
-            # long thread keeps compacting instead of overrunning the ctx-size.
+            # A negative threshold compacts once fewer than that many tokens
+            # remain in the 24576 window. Leaving 10000 tokens gives the
+            # summarization request room to fit and absorbs the gap between
+            # Zed's token count and the server's, so a long thread keeps
+            # compacting instead of overrunning the ctx-size.
             #
             # No compaction_model: compaction uses the thread's current model (the
             # local Qwen), so the thread summarizes itself and needs no remote
@@ -133,7 +140,7 @@
           };
         };
 
-        # Replace the leftover symlink from the old sops-template generation.
+        # Force the settings symlink.
         xdg.configFile."zed/settings.json".force = true;
       };
   };

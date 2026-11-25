@@ -1,14 +1,7 @@
-# This machine: its user, and every aspect the machine opts into.
-#
-# default.nix imports this file into the Den module tree (hosts/*/default.nix),
-# so the declarations below are ordinary Den options. Colmena consumes the
-# resulting host mainModule; the hardware import and transport settings travel
-# with it through the host aspect's `nixos` class.
+# Host opt-ins: user, aspects, hardware, boot, and deployment.
 { den, ... }:
 let
-  # Every reusable aspect this machine opts into, grouped by the tree category
-  # that owns it. Den routes only the content matching each entity's class, so
-  # the same set is safe on host and user.
+  # Reusable aspects grouped by category; safe on both host and user.
   reuse = with den.aspects; [
     # apps
     zed
@@ -26,11 +19,9 @@ let
     android-tools
     colmena
     git
-    nix-output-monitor
     nix-tools
     nixd
     nms
-    nvd
     python3
 
     # gaming
@@ -98,11 +89,10 @@ let
   ];
 in
 {
-  # Host and user are discovered from their names: the host aspect is
-  # den.aspects.aspecthub, and users.<user> binds den.aspects.<user>.
+  # Host and user bind to aspects of the same name.
   den.hosts.x86_64-linux.aspecthub.users.nixidev.classes = [ "homeManager" ];
 
-  # This machine: boot, hardware, and opt-in transport.
+  # Boot, hardware, and transport.
   den.aspects.aspecthub = {
     includes = reuse ++ [
       den.aspects.home-manager
@@ -119,15 +109,13 @@ in
         "consoleblank=0"
       ];
 
-      # BOOTSTRAP CONCESSION (temporary, not permanent): the Rayfish SSH
-      # transport is not reachable yet, so Colmena builds/applies this node
-      # locally. Restore the Rayfish address once the mesh is up.
+      # Rayfish is not reachable yet; build/apply this node locally.
       deployment.targetHost = null;
       deployment.targetUser = "root";
       deployment.allowLocalDeployment = true;
     };
   };
 
-  # The user's own content (home-manager) comes from these same aspects.
+  # User content (home-manager) comes from the same aspects.
   den.aspects.nixidev.includes = reuse;
 }

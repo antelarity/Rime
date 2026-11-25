@@ -1,138 +1,114 @@
 #!/usr/bin/env bash
 #
-# Semi-automated dual-boot installer.
-#
-# Contract:
-#   * Detect disks and show their layout.
-#   * Refuse to shrink NTFS (never touch a Windows filesystem here).
-#   * Prompt for the target disk and the allocation size.
-#   * Enforce a minimum NixOS root size.
-#   * Create partitions ONLY in unallocated space; never destroy existing ones.
-#   * Reuse an existing ESP if present; format only the new root partition.
-#   * Mount root -> /mnt and ESP -> /mnt/boot, then print (do not run) the
-#     handoff command for nixos-install / nixos-anywhere.
-#
-# This script must NEVER run disko in destroy mode on a disk with existing
-# partitions. It may only create partitions in free space.
+# Create a single-root NixOS install in the unallocated space of an existing
+# disk. Existing partitions are never resized, formatted, or removed; an
+# existing ESP is reused when present.
 set -euo pipefail
 
-MIN_ROOT_MIB=20480 # 20 GiB minimum NixOS root.
+min_root_mib=20480
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 info() { printf '\n==> %s\n' "$*"; }
-
 need() { command -v "$1" >/dev/null 2>&1 || die "missing required tool: $1"; }
 
-for tool in lsblk parted blkid mkfs.ext4 mount umount; do
+for tool in lsblk blkid parted partprobe mkfs.ext4 mkfs.fat awk grep mount mountpoint; do
   need "$tool"
 done
 
 [[ $EUID -eq 0 ]] || die "run as root (partitioning/formatting require it)"
+mountpoint -q /mnt && die "/mnt is already mounted"
 
-# ---------------------------------------------------------------------------
-# 1. Detect disks.
-# ---------------------------------------------------------------------------
+# 1. Pick the target disk.
 info "Disks"
 lsblk -dpno NAME,SIZE,MODEL
 
-read -rp 'Target disk (e.g. /dev/nvme0n1): ' DISK
-[[ -b "$DISK" ]] || die "not a block device: $DISK"
+read -rp 'Target disk (e.g. /dev/nvme0n1): ' disk
+[[ -b "$disk" ]] || die "not a block device: $disk"
 
-# ---------------------------------------------------------------------------
-# 2. Refuse to shrink NTFS, and show what is already on the disk.
-# ---------------------------------------------------------------------------
-info "Existing partitions on $DISK"
-lsblk -pno NAME,SIZE,FSTYPE,LABEL "$DISK"
+# 2. Never touch NTFS.
+info "Existing partitions on $disk"
+lsblk -pno NAME,SIZE,FSTYPE,LABEL "$disk"
 
-if blkid --match-tag TYPE --output value "$DISK" 2>/dev/null | grep -qi ntfs; then
-  die "$DISK contains NTFS; refusing to shrink a Windows filesystem"
+if blkid --match-tag TYPE --output value "$disk" 2>/dev/null | grep -qi ntfs; then
+  die "$disk contains NTFS; refusing to shrink a Windows filesystem"
 fi
 while read -r part; do
-  [[ -z "$part" ]] && continue
-  if [[ "$(blkid -o value -s TYPE "$part" 2>/dev/null || true)" == ntfs* ]]; then
+  [[ -n "$part" ]] || continue
+  [[ "$(blkid -o value -s TYPE "$part" 2>/dev/null || true)" != ntfs* ]] ||
     die "$part is NTFS; refusing to shrink a Windows filesystem"
-  fi
-done < <(lsblk -pnro NAME "$DISK" | tail -n +2)
+done < <(lsblk -pnro NAME "$disk" | tail -n +2)
 
-# ---------------------------------------------------------------------------
-# 3. Prompt for allocation size; enforce the minimum.
-# ---------------------------------------------------------------------------
-info "Free space on $DISK"
-parted "$DISK" unit MiB print free
+# 3. Choose the root size.
+info "Free space on $disk"
+parted "$disk" unit MiB print free
 
-read -rp "Root size in MiB (minimum ${MIN_ROOT_MIB}): " ROOT_MIB
-[[ "$ROOT_MIB" =~ ^[0-9]+$ ]] || die "size must be an integer number of MiB"
-(( ROOT_MIB >= MIN_ROOT_MIB )) || die "root must be at least ${MIN_ROOT_MIB} MiB"
+read -rp "Root size in MiB (minimum $min_root_mib): " root_mib
+[[ "$root_mib" =~ ^[0-9]+$ ]] || die "size must be an integer number of MiB"
+(( root_mib >= min_root_mib )) || die "root must be at least $min_root_mib MiB"
 
-# ---------------------------------------------------------------------------
-# 4. Find a free region large enough. Only unallocated space is ever used.
-# ---------------------------------------------------------------------------
-free_start="$(parted -m "$DISK" unit MiB print free |
-  awk -F: -v need="$ROOT_MIB" '$5 == "free" && $4 + 0 >= need { print $2; exit }')"
-[[ -n "$free_start" ]] || die "no free region of at least ${ROOT_MIB} MiB on $DISK"
+# 4. Create the root in the first large enough free region.
+free_start=$(parted -m "$disk" unit MiB print free |
+  awk -F: -v need="$root_mib" '$5 == "free" && $4 + 0 >= need { print $2; exit }')
+[[ -n "$free_start" ]] || die "no free region of at least $root_mib MiB on $disk"
 
-free_end="$(awk -v s="$free_start" -v n="$ROOT_MIB" 'BEGIN { printf "%.0f", s + n }')"
-info "Creating ${ROOT_MIB} MiB root at ${free_start}-${free_end} MiB in free space"
+free_end=$(awk -v s="$free_start" -v n="$root_mib" 'BEGIN { printf "%.0f", s + n }')
+info "Creating ${root_mib} MiB root at ${free_start}-${free_end} MiB in free space"
 
-# Create the root partition strictly inside the free region. No existing
-# partition is modified or removed.
-parted -s "$DISK" unit MiB mkpart primary ext4 "${free_start}MiB" "${free_end}MiB"
-partprobe "$DISK"
-sleep 1
+parted -s "$disk" unit MiB mkpart primary ext4 "${free_start}MiB" "${free_end}MiB"
+partprobe "$disk"
+udevadm settle 2>/dev/null || sleep 1
 
-ROOT_PART="$(lsblk -pnro NAME "$DISK" | tail -n1)"
-[[ -b "$ROOT_PART" ]] || die "could not determine the new root partition"
+root_part=$(lsblk -pnro NAME "$disk" | tail -n1)
+[[ -b "$root_part" ]] || die "could not determine the new root partition"
 
-# ---------------------------------------------------------------------------
-# 5. Reuse an existing ESP if present; otherwise create one in free space.
-# ---------------------------------------------------------------------------
-ESP_PART="$(lsblk -pnro NAME,FSTYPE "$DISK" | awk '$2 == "vfat" { print $1; exit }')"
-if [[ -n "$ESP_PART" ]]; then
-  info "Reusing existing ESP: $ESP_PART (not formatted)"
+# 5. Reuse an existing ESP, or create one in free space.
+esp_part=$(lsblk -pnro NAME,FSTYPE "$disk" | awk '$2 == "vfat" { print $1; exit }')
+if [[ -n "$esp_part" ]]; then
+  info "Reusing existing ESP: $esp_part (not formatted)"
 else
-  info "No ESP found on $DISK"
-  read -rp "ESP device path to reuse, or leave blank to create one: " ESP_PART
-  if [[ -z "$ESP_PART" ]]; then
-    esp_start="$(parted -m "$DISK" unit MiB print free |
-      awk -F: '$5 == "free" && $4 + 0 >= 512 { print $2; exit }')"
+  info "No ESP found on $disk"
+  read -rp "ESP device path to reuse, or leave blank to create one: " esp_part
+  if [[ -z "$esp_part" ]]; then
+    esp_start=$(parted -m "$disk" unit MiB print free |
+      awk -F: '$5 == "free" && $4 + 0 >= 512 { print $2; exit }')
     [[ -n "$esp_start" ]] || die "no free space for an ESP"
-    esp_end="$(awk -v s="$esp_start" 'BEGIN { printf "%.0f", s + 512 }')"
-    parted -s "$DISK" unit MiB mkpart ESP fat32 "${esp_start}MiB" "${esp_end}MiB"
-    parted -s "$DISK" set "$(lsblk -pnro NAME "$DISK" | tail -n1 | tr -dc '0-9')" esp on || true
-    partprobe "$DISK"
-    sleep 1
-    ESP_PART="$(lsblk -pnro NAME "$DISK" | tail -n1)"
-    mkfs.fat -F 32 "$ESP_PART"
+    esp_end=$(awk -v s="$esp_start" 'BEGIN { printf "%.0f", s + 512 }')
+
+    parted -s "$disk" unit MiB mkpart ESP fat32 "${esp_start}MiB" "${esp_end}MiB"
+    esp_num=$(parted -m "$disk" unit MiB print |
+      awk -F: '$1 ~ /^[0-9]+$/ { n = $1 } END { print n }')
+    [[ -n "$esp_num" ]] || die "could not determine the new ESP partition number"
+    parted -s "$disk" set "$esp_num" esp on
+
+    partprobe "$disk"
+    udevadm settle 2>/dev/null || sleep 1
+    esp_part=$(lsblk -pnro NAME "$disk" | tail -n1)
+    mkfs.fat -F 32 "$esp_part"
   fi
 fi
-[[ -b "$ESP_PART" ]] || die "invalid ESP device: $ESP_PART"
+[[ -b "$esp_part" ]] || die "invalid ESP device: $esp_part"
 
-# ---------------------------------------------------------------------------
-# 6. Format the new root, mount everything.
-# ---------------------------------------------------------------------------
-info "Formatting new root $ROOT_PART (ext4)"
-mkfs.ext4 -F "$ROOT_PART"
+# 6. Format the new root and mount.
+info "Formatting new root $root_part (ext4)"
+mkfs.ext4 -F "$root_part"
 
 info "Mounting"
-mount "$ROOT_PART" /mnt
+mount "$root_part" /mnt
 mkdir -p /mnt/boot
-mount "$ESP_PART" /mnt/boot
+mount "$esp_part" /mnt/boot
 
-# ---------------------------------------------------------------------------
-# 7. Hand off. Printed, never executed automatically.
-# ---------------------------------------------------------------------------
+# 7. Print the handoff; never execute an installer automatically.
 cat <<EOF
 
-==> Partitions are mounted under /mnt. Next steps (review, then run):
+==> Partitions are mounted under /mnt.
 
-  # Generate the hardware config for the target, if you need one:
+Next steps (review, then run):
+
+  # Generate the hardware configuration for the target:
   nixos-generate-config --root /mnt
 
-  # Local install:
+  # Install NixOS:
   nixos-install --root /mnt
 
-  # Or deploy over the network with nixos-anywhere in mount mode:
-  nixos-anywhere --disko-mode mount --target-host <user>@<host> .
-
-This script never destroys existing partitions; only free space was used.
+Only free space was used; no existing partition was changed.
 EOF

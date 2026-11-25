@@ -1,8 +1,22 @@
 #!/usr/bin/env bash
-# Format every tracked .nix file with nixfmt (RFC style).
-#
-# `nix fmt` requires a flake, and this repo is deliberately flake-free, so this
-# script is the formatting entry point.
+# Format every tracked Nix file. npins/ is generated and skipped.
 set -euo pipefail
+
 cd "$(dirname "$0")/.."
-git ls-files '*.nix' | grep -v '^npins/' | xargs -r nixfmt
+
+nixfmt_bin="$(command -v nixfmt || true)"
+if [[ -z "$nixfmt_bin" ]]; then
+  nixfmt_bin="$(
+    nix-build --no-out-link --expr \
+      'with import (import ./npins).nixpkgs { }; nixfmt'
+  )/bin/nixfmt"
+fi
+
+mapfile -d '' tracked < <(git ls-files -z -- '*.nix' ':!npins/*')
+files=()
+for f in "${tracked[@]}"; do
+  [[ -f "$f" ]] && files+=("$f")
+done
+if (( ${#files[@]} > 0 )); then
+  "$nixfmt_bin" -- "${files[@]}"
+fi

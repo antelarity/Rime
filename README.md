@@ -2,30 +2,61 @@
 
 > **Status:** WIP
 
-A flake-free, dendritic NixOS configuration hub for deploying managed systems across multiple machines.
+A flake-free, dendritic NixOS configuration hub. One tree grows reusable
+capabilities, the other grows machines. Generations are built locally on the
+hub and pushed to peers over a Rayfish mesh with Colmena.
 
-Built on the [Den](https://github.com/denful/den) framework, `aspecthub` uses **npins** for dependency pinning, **Colmena** for remote deployments, and **Rayfish** for peer-to-peer mesh networking. Each machine is defined by a lightweight host file that composes reusable configuration aspects.
+## Two Dendritic Trees
+
+AspectHub is deliberately two independent trees that meet only at a host's
+`includes` list:
+
+* **`modules/` — the capability tree.** Each file defines one reusable aspect
+  (`den.aspects.<name>`) and declares the external inputs it needs. Aspects
+  include other aspects, so a small leaf can pull in an entire stack.
+* **`hosts/` — the machine tree.** Each directory is one machine — yours or a
+  friend's — described by a `default.nix` that lists the aspects that machine
+  receives. A directory's existence is its registration; there is no inventory
+  to edit.
+
+No aspect knows which machines use it, and no machine definition lives in
+`modules/`. Adding a friend means adding a leaf to `hosts/`.
+
+## Deployment Model
+
+Build here, apply there:
+
+1. `colmena build -f hive.nix` evaluates and builds every host's generation on
+   the hub. This is the only validation gate.
+2. `colmena apply -f hive.nix --on <machine>` ships and activates that
+   generation on the target. Transport is the Rayfish mesh: peers authenticate
+   with cryptographic keys and talk directly, with no coordination server or
+   relay. Add `--build-on local` to build on the hub and copy the closure
+   instead of building on the peer.
+
+A friend's machine is just a leaf: create `hosts/<friend>/default.nix`, list
+the aspects they need, then build and apply.
 
 ## Prerequisites
 
-* **Nix / Lix:** `≥ 2.35` on the operator machine.
-* **Colmena:** On `PATH` (or invoked via `nix run`).
-* **npins:** Vendored in `npins/` and committed to the repository.
+* **Nix / Lix** with flakes and `nix-command` enabled on the hub.
+* **Colmena** on `PATH` (or run it via `nix run`).
+* **npins** vendored under `npins/` and committed to the repository.
 
 ## Repository Structure
 
 ```text
 .
-├── modules/                # Reusable aspects (one file = one aspect)
+├── modules/                # Capability tree (one file = one aspect)
 │   └── den.nix             # Framework wiring, inputs, and universal defaults
-├── hosts/<name>/           # Auto-discovered machine definitions
-│   ├── default.nix         # Aspect selection, den.hosts entry, and deployment config
-│   ├── hardware.nix        # Legacy hardware config (nixos-generate-config)
-│   └── facter.json         # Hardware report (nixos-facter)
+├── hosts/<name>/           # Machine tree (auto-discovered)
+│   ├── default.nix         # Aspect selection, den.hosts entry, deployment config
+│   ├── hardware.nix        # Hardware config from nixos-generate-config
+│   └── facter.json         # Hardware report from nixos-facter
 ├── npins/                  # Dependency pins (sources.json is generated)
 ├── scripts/
-│   ├── install-dualboot.sh # Guided dual-boot partitioning helper
-│   └── fmt.sh              # treefmt wrapper
+│   ├── install-dualboot.sh # Guided dual-boot partitioning/install helper
+│   └── fmt.sh              # Formats tracked Nix files with nixfmt
 ├── default.nix             # Entry point (evaluates modules/ and hosts/)
 ├── with-inputs.nix         # Adapts npins into a flake-compatible inputs set
 ├── hive.nix                # Colmena hive configuration and host discovery
@@ -33,86 +64,94 @@ Built on the [Den](https://github.com/denful/den) framework, `aspecthub` uses **
 └── secrets.yaml            # Encrypted secrets
 ```
 
-### Architecture
-* **Decentralized configuration:** Aspects in `modules/` declare their own external inputs; `modules/den.nix` handles framework wiring without referencing individual machines.
-* **Zero-registry host discovery:** Hosts under `hosts/` are auto-discovered. Adding a machine requires creating a directory—no central registry edits needed.
-* **Serverless networking:** Machines communicate over a [Rayfish](https://github.com) mesh, deriving identity from cryptographic keys without central coordination servers or relay agents.
-
 ## Common Commands
 
-Run from the repository root:
+Run from the hub:
 
 ```zsh
-# Build all hosts locally to validate changes
+# Build every host locally (the sole gate)
 colmena build -f hive.nix
 
-# Deploy configuration to a specific host
-colmena apply -f hive.nix --on <host>
+# Apply a host's generation over the mesh
+colmena apply -f hive.nix --on <machine>
 
-# Format all Nix files
+# Format all tracked Nix files
 ./scripts/fmt.sh
 
-# Regenerate npins from input declarations
+# Regenerate npins from the inputs declared across the tree
 nix-shell . -A flake-file.sh --run write-npins
 ```
 
-## Adding a New Machine
+## Adding a Machine
 
-Both paths result in a new `hosts/<name>/default.nix` directory that Colmena picks up automatically.
+1. Create `hosts/<name>/default.nix`. Copy the simplest existing host, then set
+   its `reuse` list, `den.hosts.*` entry, and `den.aspects.<name>.includes`. For
+   a friend, list only the aspects that machine should receive.
+2. Generate the hardware config on the target and place it in `hosts/<name>/`:
 
-### Single-Boot (Dedicated Disk)
-
-1. Boot the target machine from a NixOS ISO and connect it to the network.
-2. Run `nixos-anywhere` from the operator machine to partition via `disko`, install NixOS, and write the hardware report:
    ```zsh
-   nix run github:nix-community/nixos-anywhere -- \
-     --flake .#<host> \
-     --generate-hardware-config nixos-facter ./hosts/<host>/facter.json \
-     root@<live-iso-ip>
+   nixos-generate-config --root /mnt   # writes hardware.nix
+   # or: nixos-facter -o facter.json
    ```
-3. Commit `facter.json` and `hosts/<host>/default.nix`.
+
+3. `colmena build -f hive.nix` to validate, then
+   `colmena apply -f hive.nix --on <name>` once the machine has a Rayfish
+   address.
 
 ### Dual-Boot (Preserve Windows)
 
-Because `nixos-anywhere` wipes the entire disk, use the guided script to install alongside Windows:
+To install alongside an existing Windows install instead of wiping the disk:
 
-1. In Windows, open **Disk Management**, shrink the existing partition, and leave the freed space **unallocated**.
-2. Boot the target machine from a NixOS ISO.
-3. Run the partitioning script (prompts for target disk and allocation size, formats/mounts Linux partitions in unallocated space, and launches the installer):
+1. In Windows, shrink the target partition with **Disk Management** and leave
+   the freed space **unallocated**.
+2. Boot the machine from a NixOS ISO.
+3. Run the guided script, which partitions the unallocated space, formats and
+   mounts the Linux partitions, generates the hardware config, and installs:
+
    ```zsh
    sudo ./scripts/install-dualboot.sh
    ```
-4. Generate the hardware report using `nixos-facter` and commit it alongside `hosts/<host>/default.nix`.
+
+4. Copy the generated hardware config into `hosts/<name>/` and commit it with
+   the host file.
 
 ## Mesh Transport (Rayfish)
 
-> **Note:** Rayfish is pre-1.0 and experimental; protocols and configurations may change between releases.
+> **Note:** Rayfish is pre-1.0 and experimental; protocols and configuration may
+> change between releases.
 
-Currently, `aspecthub` sets `deployment.targetHost = null` for local builds and deployments. To migrate a host onto the mesh:
+A host joins the mesh by including the Rayfish aspect
+(`modules/network/rayfish.nix`). Join from the target machine:
 
-1. Add `modules/network/rayfish.nix` to the host's aspect list.
-2. Join the mesh from the target machine:
-   ```zsh
-   ray join <invite>
-   ```
-3. Replace `deployment.targetHost = null;` with the machine's Rayfish address in `hosts/<name>/default.nix`.
+```zsh
+ray join <invite>
+```
+
+Then set the machine's mesh address as its `deployment.targetHost` in
+`hosts/<name>/default.nix`. `aspecthub` currently sets `deployment.targetHost =
+null` and applies locally while the mesh is brought up.
 
 ## Secrets Management
 
-Secrets are managed via **sops-nix** and encrypted in `secrets.yaml`.
+Secrets are managed with **sops-nix** and stored encrypted in `secrets.yaml`.
 
 1. Extract a provisioned machine's `age` public key from its SSH host key:
+
    ```zsh
    ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub
    ```
+
 2. Add the key to the recipient list in `.sops.yaml`.
-3. Re-encrypt or edit secrets via SOPS (do not edit encrypted values manually):
+3. Edit secrets through SOPS; never edit the encrypted values by hand:
+
    ```zsh
    sops secrets.yaml
    ```
 
-## Quirks & Caveats
+## Notes
 
-* **`niri-stable` revision overlay:** `with-inputs.nix` injects the commit revision for `niri-stable` because `npins` resolves it to an annotated tag object while `niri-flake` expects the underlying commit hash.
-* **Legacy hardware configs:** The `aspecthub` host still uses `hardware.nix` (`nixos-generate-config`). Newer hosts use `nixos-facter` and commit `facter.json`.
-* **No CI pipeline:** Changes are validated locally with `colmena build -f hive.nix` before deployment.
+* **`niri-stable` revision overlay:** `with-inputs.nix` injects a commit
+  revision for `niri-stable` because npins resolves it to an annotated tag while
+  `niri-flake` expects the underlying commit.
+* **No CI:** `colmena build -f hive.nix` is the only validation gate; run it
+  before deploying.
