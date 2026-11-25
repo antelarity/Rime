@@ -1,6 +1,12 @@
 { inputs, ... }:
 {
-  den.aspects.zen.homeManager = { config, lib, pkgs, ... }:
+  den.aspects.zen.homeManager =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
 
     let
       # fx-autoconfig is only a loader here: config.js (installed as mozilla.cfg
@@ -27,8 +33,8 @@
             (() => {
               "use strict";
 
-              // Services is a chrome-context global; the old Services.sys.mjs module no
-              // longer exists in this build and importing it aborts the whole script.
+              // Services is a chrome-context global; importing it as a module aborts
+              // the script.
               const LOG = "[matugen-boosts]";
               const COLORS = "@configHome@/colors.json";
               const ZEN_CSS = "@configHome@/dms/zen.css";
@@ -127,7 +133,7 @@
                 const boost = activeBoost(domain);
                 if (!boost) return;
                 const data = boost.boostEntry.boostData;
-                // Anything left over from an older CSS-based bridge.
+                // Clear customCSS.
                 data.customCSS = "";
                 Object.assign(data, knobs());
                 // saveBoostToStore = updateBoost + writeToDisk, so the tint survives a
@@ -177,9 +183,9 @@
               }
 
               // A chrome sheet's @import is parsed once at startup, so a Matugen run
-              // retinted the boosts but left the browser UI (sidebar, toolbars) on the
-              // old palette until a full restart. Re-parsing the imported sheet with
-              // the file's current text repaints every open chrome window in place.
+              // would retint the boosts but leave the browser UI (sidebar, toolbars)
+              // stale until a restart. Re-parsing the imported sheet with the file's
+              // current text repaints every open chrome window in place.
               let cssText = null;
               let cssBroken = false;
 
@@ -442,34 +448,36 @@
       # zen-browser wrapper keeps the real binary in lib/. Copy the package so the
       # cfg and its pref file can sit next to that binary, then retarget the
       # wrapper and restore the lib/ path for XPCOM.
-      patchedZen = pkgs.stdenv.mkDerivation {
-        name = "zen-browser-autoconfig";
-        src = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.twilight;
-        nativeBuildInputs = [ pkgs.copyDesktopItems ];
+      patchedZen =
+        pkgs.stdenv.mkDerivation {
+          name = "zen-browser-autoconfig";
+          src = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.twilight;
+          nativeBuildInputs = [ pkgs.copyDesktopItems ];
 
-        buildCommand = ''
-          mkdir -p $out
-          cp -rL $src/* $out/
-          chmod -R u+w $out
+          buildCommand = ''
+            mkdir -p $out
+            cp -rL $src/* $out/
+            chmod -R u+w $out
 
-          LIB_DIR=$(echo $out/lib/zen-bin-*)
-          cp ${fxAutoconfig}/program/config.js $LIB_DIR/mozilla.cfg
-          mkdir -p $LIB_DIR/defaults/pref
-          cat > $LIB_DIR/defaults/pref/config-prefs.js <<'EOF'
-          pref("general.config.obscure_value", 0);
-          pref("general.config.filename", "mozilla.cfg");
-          pref("general.config.sandbox_enabled", false);
-          EOF
+            LIB_DIR=$(echo $out/lib/zen-bin-*)
+            cp ${fxAutoconfig}/program/config.js $LIB_DIR/mozilla.cfg
+            mkdir -p $LIB_DIR/defaults/pref
+            cat > $LIB_DIR/defaults/pref/config-prefs.js <<'EOF'
+            pref("general.config.obscure_value", 0);
+            pref("general.config.filename", "mozilla.cfg");
+            pref("general.config.sandbox_enabled", false);
+            EOF
 
-          sed -i "s|$src|$out|g" $out/bin/zen-twilight
-          ZEN_BIN_DIR=$(basename $out/lib/zen-bin-*)
-          rm -f $out/bin/.zen-twilight-wrapped
-          ln -s ../lib/$ZEN_BIN_DIR/zen $out/bin/.zen-twilight-wrapped
-        '';
-      } // {
-        # The HM module may ask for overrides; keep the patched package.
-        override = lib.setFunctionArgs (_: patchedZen) { cfg = true; };
-      };
+            sed -i "s|$src|$out|g" $out/bin/zen-twilight
+            ZEN_BIN_DIR=$(basename $out/lib/zen-bin-*)
+            rm -f $out/bin/.zen-twilight-wrapped
+            ln -s ../lib/$ZEN_BIN_DIR/zen $out/bin/.zen-twilight-wrapped
+          '';
+        }
+        // {
+          # The HM module may ask for overrides; keep the patched package.
+          override = lib.setFunctionArgs (_: patchedZen) { cfg = true; };
+        };
     in
     {
       imports = [ inputs.zen-browser.homeModules.twilight ];
@@ -541,14 +549,19 @@
       '';
 
       # Restarting DMS re-runs its Matugen pass, which rewrites dms/zen.css, so the
-      # new palette is on screen right after `nh os switch`. A missing unit (first
+      # new palette is on screen right after `colmena apply`. A missing unit (first
       # install, no user session) must not fail the activation.
       home.activation.reloadMatugen = lib.hm.dag.entryAfter [ "zenProfiles" ] ''
         run systemctl --user restart dms.service || true
       '';
 
       # Runs first: the palette is re-read even if cursor matching fails afterwards.
-      theming.matugen.hooks = [ { order = 10; package = reloadPalette; } ];
+      theming.matugen.hooks = [
+        {
+          order = 10;
+          package = reloadPalette;
+        }
+      ];
     };
 
   flake-file.inputs.zen-browser = {

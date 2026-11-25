@@ -1,9 +1,5 @@
-# Colmena hive: meta + near-empty defaults + hosts discovered by import-tree.
-#
-# There is no host list here. Each hosts/<name>/default.nix declares its own
-# Den host/user/aspects and is imported by default.nix into the Den module tree;
-# the directory name is the node name. The node's NixOS module is that host's
-# mainModule from the evaluated Den tree.
+# Colmena hive: meta, defaults, and hosts discovered from hosts/*/default.nix.
+# The directory name is the node name; no host list lives here.
 let
   sources = import ./npins;
   inputs = (import ./with-inputs.nix) (x: x);

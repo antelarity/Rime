@@ -1,6 +1,7 @@
 { ... }:
 {
-  den.aspects.fastfetch.homeManager = { pkgs, config, ... }:
+  den.aspects.fastfetch.homeManager =
+    { pkgs, config, ... }:
 
     let
       # Vendored pure: fastfetch's `kitty` logo type needs an image file, and the
@@ -59,7 +60,11 @@
       # whereas the generated fastfetch config is still stale while hooks run.
       recolourLogo = pkgs.writeShellApplication {
         name = "matugen-fastfetch";
-        runtimeInputs = [ pkgs.coreutils pkgs.imagemagick pkgs.jq ];
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.imagemagick
+          pkgs.jq
+        ];
         text = ''
           images="${config.xdg.configHome}/fastfetch/images"
           primary=$(jq -r '.colors.color13 // "#cba6f7"' "${config.xdg.configHome}/colors.json" 2>/dev/null || echo "#cba6f7")
@@ -87,7 +92,12 @@
           input = "${config.xdg.configHome}/matugen/templates/fastfetch.jsonc";
           output = "${config.xdg.configHome}/fastfetch/config.jsonc";
         };
-        hooks = [ { order = 30; package = recolourLogo; } ];
+        hooks = [
+          {
+            order = 30;
+            package = recolourLogo;
+          }
+        ];
       };
     };
 }

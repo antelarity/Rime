@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 {
   den.aspects.nix-tools.nixos = { lib, pkgs, ... }: {
     nixpkgs.config.allowUnfree = true;
@@ -6,13 +6,14 @@
     # Lix instead of CppNix: same CLI and flake support, faster evaluator.
     nix.package = pkgs.lix;
     nix.settings = {
-      experimental-features = [ "nix-command" "flakes" ];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       auto-optimise-store = true;
 
-      # Community caches, most useful first: a hit here is a download instead of
-      # a compile of unstable's churn. Setting this replaces the default, so
-      # cache.nixos.org stays first. A key is what makes substitution legal; a
-      # stale one silently means "unsigned, build it", never a broken build.
+      # Community caches. cache.nixos.org must stay first; a key is required
+      # for substitution.
       substituters = lib.mkForce [
         "https://cache.nixos.org"
         "https://nix-community.cachix.org"
@@ -37,17 +38,13 @@
       ];
 
       # Wheel may add substituters or remote builders without sudo.
-      trusted-users = [ "root" "@wheel" ];
+      trusted-users = [
+        "root"
+        "@wheel"
+      ];
     };
 
     # Lets prebuilt (FHS) binaries run; Bottles and its Wine runners rely on it.
     programs.nix-ld.enable = true;
-
-    programs.nh = {
-      enable = true;
-      clean.enable = true;
-      clean.extraArgs = "--keep-since 4d --keep 3";
-      flake = "${config.identity.home}/Nix";
-    };
   };
 }
