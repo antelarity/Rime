@@ -3,7 +3,13 @@ let
   identity = config.identity;
 in
 {
-  den.aspects.autologin.nixos = { config, lib, pkgs, ... }:
+  den.aspects.autologin.nixos =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
 
     let
       # Upstream autologin switches to VT1; the compositor owns VT7 here.
@@ -20,7 +26,10 @@ in
         enable = true;
         restartIfChanged = lib.mkForce false;
         description = "Autologin";
-        after = [ "systemd-user-sessions.service" "plymouth-quit-wait.service" ];
+        after = [
+          "systemd-user-sessions.service"
+          "plymouth-quit-wait.service"
+        ];
         serviceConfig = {
           ExecStart = "${autologin_on_7}/bin/autologin ${identity.name} ${config.programs.niri.package}/bin/niri-session";
           Type = "simple";
@@ -48,7 +57,7 @@ in
       # logind would hand a seat to.
       services.seatd.enable = true;
 
-      # Also expose the wrapper on the system PATH, as it was before.
+      # Expose the wrapper on the system PATH.
       environment.systemPackages = [ autologin_on_7 ];
     };
 }

@@ -37,7 +37,7 @@
     };
 
     # Disable auto-start: only run when the socket proxy requests a connection.
-    systemd.services.llama-cpp.wantedBy = lib.mkForce [];
+    systemd.services.llama-cpp.wantedBy = lib.mkForce [ ];
     systemd.services.llama-cpp.serviceConfig.StopWhenUnneeded = true;
 
     # The upstream unit is hardened for CPU inference: CUDA mmaps executable
@@ -45,7 +45,10 @@
     # group, so the /dev/nvidia* nodes are unreachable without video/render.
     systemd.services.llama-cpp.serviceConfig = {
       MemoryDenyWriteExecute = lib.mkForce false;
-      SupplementaryGroups = [ "video" "render" ];
+      SupplementaryGroups = [
+        "video"
+        "render"
+      ];
     };
 
     # Socket-activated proxy: listens on 8080, forwards to the server on 8081,

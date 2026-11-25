@@ -10,7 +10,10 @@
         description = "Install Sober (Roblox) via Flatpak";
         wantedBy = [ "multi-user.target" ];
         wants = [ "network-online.target" ];
-        after = [ "network-online.target" "flatpak-system-helper.service" ];
+        after = [
+          "network-online.target"
+          "flatpak-system-helper.service"
+        ];
         unitConfig.ConditionPathExists = "!/var/lib/flatpak/app/org.vinegarhq.Sober";
         serviceConfig = {
           Type = "oneshot";
@@ -41,7 +44,10 @@
         icon = "org.vinegarhq.Sober";
         terminal = false;
         categories = [ "Game" ];
-        mimeType = [ "x-scheme-handler/roblox" "x-scheme-handler/roblox-player" ];
+        mimeType = [
+          "x-scheme-handler/roblox"
+          "x-scheme-handler/roblox-player"
+        ];
       };
     };
   };

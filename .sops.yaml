@@ -1,19 +1,8 @@
 keys:
   - &admin age1el3atfus98h2z6tssf4as86kdsrfr7nxqxr774t6a4pu5u90dyeqtdwz4s
-  # Per-machine age key derived from the host's SSH ed25519 public key:
-  #   ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub
-  # - &host-aspecthub age1REPLACE_WITH_HOST_ASPECTHUB_SSH_TO_AGE
 
 creation_rules:
-  # Repo-wide secrets stay readable by the admin key alone until a host key
-  # exists; add *host-aspecthub here once the key is generated.
   - path_regex: ^secrets\.yaml$
     key_groups:
       - age:
           - *admin
-          # - *host-aspecthub
-
-  # Per-host secrets: a rule whose recipients are the admin plus that machine.
-  # - path_regex: ^secrets/aspecthub/.*\.ya?ml$
-  #   key_groups:
-  #     - age: [ *admin, *host-aspecthub ]

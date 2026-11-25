@@ -98,8 +98,7 @@
             curve = "ease-out-expo";
           };
         };
-        # DMS used to emit these into dms/layout.kdl; that include is gone, so
-        # the rounded border-only tile look is owned here.
+        # Rounded, border-only tiles.
         window-rules = [
           {
             geometry-corner-radius = 16.0;
@@ -110,7 +109,7 @@
         ];
         overview = {
           zoom = 0.5;
-          backdrop-color = "#1e1e2e"; # pre-split dark blue-gray backdrop
+          backdrop-color = "#1e1e2e";
         };
         prefer-no-csd = true;
         hotkey-overlay.skip-at-startup = true;
