@@ -9,9 +9,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "cf5a679c24e1f3e92f6247fd1e7f8c82a2e88b00",
-      "url": "https://github.com/duxlabs-dev/dux-qml-common/archive/cf5a679c24e1f3e92f6247fd1e7f8c82a2e88b00.tar.gz",
-      "hash": "sha256-wP/W13eBoS/2uKAkhJxflCjUfkFT9oAA+Y4K883wYys="
+      "revision": "cfd1daa02e437ea9b18db50873d3796f7861f93b",
+      "url": "https://github.com/duxlabs-dev/dux-qml-common/archive/cfd1daa02e437ea9b18db50873d3796f7861f93b.tar.gz",
+      "hash": "sha256-VtvfFyMBL+Zqi4iX6xgEZkxEpA7yekxvEHhSJKT5zxU="
     },
     "den": {
       "type": "Git",
@@ -22,9 +22,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "fa26ee39207d7d1eb2a29ad4e51c4765ce716338",
-      "url": "https://github.com/denful/den/archive/fa26ee39207d7d1eb2a29ad4e51c4765ce716338.tar.gz",
-      "hash": "sha256-K68i9of66DiHhK/peMKuIHREx6ypVx2CzGzLLNXmGfc="
+      "revision": "8a25cbaff56741ebecf630b1e877c9edc9490ed4",
+      "url": "https://github.com/denful/den/archive/8a25cbaff56741ebecf630b1e877c9edc9490ed4.tar.gz",
+      "hash": "sha256-iuGwoMsI1dWVeLDzlDfhTttFnpzqlX9o7eJJ2OTRBrk="
     },
     "disko": {
       "type": "GitRelease",
@@ -64,9 +64,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "39a379b9968efed419c5a9cc392e5a56d7b25d9d",
-      "url": "https://github.com/duxlabs-dev/dux-calendar/archive/39a379b9968efed419c5a9cc392e5a56d7b25d9d.tar.gz",
-      "hash": "sha256-7tHUy2oJlptgTxqEftKRgYGoSNX2lFAlMo3BqPNmC6c="
+      "revision": "dfbed6979f61186876140270aa78b164c9a01aa7",
+      "url": "https://github.com/duxlabs-dev/dux-calendar/archive/dfbed6979f61186876140270aa78b164c9a01aa7.tar.gz",
+      "hash": "sha256-FMhDSkWikcFSa4ceIZHQOePr+7dYfgKOGVld4cGf9pU="
     },
     "dux-files": {
       "type": "Git",
@@ -77,9 +77,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "b4f22bdd0196d29c0c7f146af0019e5cb13edc78",
-      "url": "https://github.com/duxlabs-dev/dux-files/archive/b4f22bdd0196d29c0c7f146af0019e5cb13edc78.tar.gz",
-      "hash": "sha256-xbQeV2RTlSlyKUok9sK6V5w7jA5355vVk8r9JBg1Bj8="
+      "revision": "2a6305ac2c139aa16e7f75e3c500436664c26f60",
+      "url": "https://github.com/duxlabs-dev/dux-files/archive/2a6305ac2c139aa16e7f75e3c500436664c26f60.tar.gz",
+      "hash": "sha256-44/iX2CoieiESb2+wHKcsLldRr+ieYH/3mxkFNcWR7c="
     },
     "dux-qt-base": {
       "type": "Git",
@@ -90,9 +90,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "1f768a313e9813e505e17d9436403fdcbce02c64",
-      "url": "https://github.com/duxlabs-dev/dux-qt-base/archive/1f768a313e9813e505e17d9436403fdcbce02c64.tar.gz",
-      "hash": "sha256-3UpeTixe9NFABM3NA/Y6tU+0GwZn706++27PkrH6S3o="
+      "revision": "3a8054f83cea41dd8d8e742af388ed898520a43a",
+      "url": "https://github.com/duxlabs-dev/dux-qt-base/archive/3a8054f83cea41dd8d8e742af388ed898520a43a.tar.gz",
+      "hash": "sha256-Xie/ePtpGW/uM+9X0gQKc5JcAfvT+TxVRnobxhzf9rc="
     },
     "dux-search": {
       "type": "Git",
@@ -145,9 +145,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "b56bcd042b5e69ad188eca20d9bec1bfbf3dd453",
-      "url": "https://github.com/nix-community/home-manager/archive/b56bcd042b5e69ad188eca20d9bec1bfbf3dd453.tar.gz",
-      "hash": "sha256-xkRZ+PcPWaAyf9YrEBszYD5w2S6/Ac2tIfsufzd4dEQ="
+      "revision": "54f903fdaaf5d5720ed36706fe75332af69eb793",
+      "url": "https://github.com/nix-community/home-manager/archive/54f903fdaaf5d5720ed36706fe75332af69eb793.tar.gz",
+      "hash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg="
     },
     "import-tree": {
       "type": "Git",
@@ -173,10 +173,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.3.3",
-      "revision": "c3b724b531c57ba97fd32b8822128bdabf4fc784",
-      "url": "https://api.github.com/repos/nfqws/nfqws2-keenetic/tarball/refs/tags/v1.3.3",
-      "hash": "sha256-DFswS/Sjr7VJbPGKyG59Or3jFwHFR++nxD68Z7jmEq4="
+      "version": "v1.3.4",
+      "revision": "70151f0fe44c7e21d85977642854e88f6b8ea349",
+      "url": "https://api.github.com/repos/nfqws/nfqws2-keenetic/tarball/refs/tags/v1.3.4",
+      "hash": "sha256-v2MMfpz7b7rSZ/QqSSVHyrKTGniaZPmW/QIce/0nG+Y="
     },
     "niri": {
       "type": "Git",
@@ -187,9 +187,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "2f9f41c4340b970cc05c0a4cf2c84e6b2acf500e",
-      "url": "https://github.com/epireyn/niri-flake/archive/2f9f41c4340b970cc05c0a4cf2c84e6b2acf500e.tar.gz",
-      "hash": "sha256-0Zl9FjziFpVgeIAWSGMOkNj0b9BZfCez/NZkf8bmY58="
+      "revision": "91ec3c3e30726d20419da4da8851d1bc08d818f1",
+      "url": "https://github.com/epireyn/niri-flake/archive/91ec3c3e30726d20419da4da8851d1bc08d818f1.tar.gz",
+      "hash": "sha256-7aCbtQeJp9iAT3sNFLhmUcMqRocsX1Kil4cMsw+kkfc="
     },
     "niri-stable": {
       "type": "GitRelease",
@@ -271,9 +271,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "639e209cc8eecd0c307fd95c8aabc011bf047c41",
-      "url": "https://github.com/oxalica/rust-overlay/archive/639e209cc8eecd0c307fd95c8aabc011bf047c41.tar.gz",
-      "hash": "sha256-2UgrrjTeYt4UMmsjdcUjhxSnCGYOlzMuGuk7dRB5Kq4="
+      "revision": "8771c4aba509d6efb8bf376fd8cb657cce52b013",
+      "url": "https://github.com/oxalica/rust-overlay/archive/8771c4aba509d6efb8bf376fd8cb657cce52b013.tar.gz",
+      "hash": "sha256-gvke5rg5P9S2TAXdOASCqEPc/OdvPKaHIGoMlbYLJ/E="
     },
     "sops-nix": {
       "type": "Git",
@@ -384,9 +384,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "21385ea8b9e0c32b0962029b0836af2b621b7800",
-      "url": "https://github.com/0xc000022070/zen-browser-flake/archive/21385ea8b9e0c32b0962029b0836af2b621b7800.tar.gz",
-      "hash": "sha256-rGtp5IIchBAs1SL6UCWRpSJOGNnSwQwV0beeQcd8emc="
+      "revision": "8fff5095fe8dcf614c2a4bec4ca346a800910e11",
+      "url": "https://github.com/0xc000022070/zen-browser-flake/archive/8fff5095fe8dcf614c2a4bec4ca346a800910e11.tar.gz",
+      "hash": "sha256-tQ5YNz44fWJ7VWWia5ivfr5ZTlPR6GAxJkna4Z8j2bY="
     }
   },
   "version": 8
