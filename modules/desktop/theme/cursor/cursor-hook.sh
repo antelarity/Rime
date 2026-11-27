@@ -4,7 +4,7 @@
 # those resolve to the vendored files, through bash because store
 # files are not executable.
 script="${XDG_CONFIG_HOME:-$HOME/.config}/matugen/post-hook-scripts/cursor_matugen.sh"
-export BIBATA_MATUGEN_COLORS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/colors.json"
+export BIBATA_MATUGEN_COLORS_FILE="@paletteFile@"
 output="$("@bash@" "$script")"
 printf '%s\n' "$output"
 

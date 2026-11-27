@@ -31,8 +31,8 @@
           pkgs.gawk
         ];
         text = builtins.replaceStrings
-          [ "@papirusIcons@" "@iconName@" ]
-          [ papirusIcons config.theming.iconTheme.name ]
+          [ "@papirusIcons@" "@iconName@" "@paletteFile@" ]
+          [ papirusIcons config.theming.iconTheme.name config.theming.matugen.paletteFile ]
           (builtins.readFile ./icons-hook.sh);
       };
     in
