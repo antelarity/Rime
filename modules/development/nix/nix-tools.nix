@@ -12,6 +12,10 @@
       ];
       auto-optimise-store = true;
 
+      # Local builds use every core; the defaults serialize derivations.
+      max-jobs = "auto";
+      cores = 0;
+
       # Community caches. cache.nixos.org must stay first; a key is required
       # for substitution.
       substituters = lib.mkForce [

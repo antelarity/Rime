@@ -9,11 +9,30 @@ Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machin
 - **Add an aspect:** create `modules/<area>/<name>.nix` defining `den.aspects.<name>`; declare its inputs inside it.
 - **Add a host:** copy the simplest existing `hosts/<name>/default.nix`, add a hardware config, done.
 
+## Repo map
+
+- `modules/apps` — Zed, Zen.
+- `modules/desktop` — niri/dux/DMS shell and theming.
+- `modules/development` — git, Android, Python, Nix tooling.
+- `modules/gaming` — Bottles, ProtonUp-Qt, Sober.
+- `modules/host` — autologin, flatpak, home-manager.
+- `modules/network` — Rayfish mesh, proxy suite, Zapret, Bore.
+- `modules/security` — auth, sops secrets.
+- `modules/system` — base tweaks, audio, `services/llama-cpp`.
+- `modules/terminal` — zsh, kitty, fzf, starship, zoxide, micro.
+- `modules/tools` — small CLI utilities.
+- `modules/user` — identity and XDG dirs.
+- `hosts/<name>` — one machine; `default.nix` selects aspects.
+
 ## Gate
 
     colmena build -f hive.nix
 
 Builds all hosts locally. Must end with `All done!`. Apply via `colmena apply -f hive.nix --on <machine>` over the Rayfish mesh.
+
+Fast loop: `colmena build -f hive.nix --on <machine>` scopes evaluation to one
+host. Parse-only: `nix-instantiate --parse <file>`. `./scripts/check.sh` (also
+run by `.githooks/pre-commit`) covers changed files in seconds.
 
 ## Hard rules
 
