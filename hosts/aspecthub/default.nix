@@ -11,6 +11,7 @@ let
     cursor
     dms
     dux
+    icons
     matugen
     niri
     theming

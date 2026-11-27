@@ -198,6 +198,11 @@
         motionEffect = 3;
         enableRippleEffects = true;
         reduceMotion = false;
+        # Explicit, so the shell never falls back to probing settings.ini or
+        # GSettings: matugen repoints the Tela-Matugen link, the name stays put.
+        iconThemeDark = "Tela-Matugen";
+        iconThemeLight = "Tela-Matugen";
+        iconThemePerMode = false;
         cursorSettings = {
           theme = "System Default";
           size = 24;
