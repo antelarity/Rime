@@ -39,7 +39,7 @@
       custom_palette=true
       color_scheme_path=${config.xdg.dataHome}/color-schemes/DankMatugen.colors
       # Stable name the icons aspect repoints per wallpaper.
-      icon_theme=Tela-Matugen
+      icon_theme=Papirus-Matugen
     '';
   };
 }

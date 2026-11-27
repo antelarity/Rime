@@ -2,24 +2,38 @@ import colorsys
 import json
 import sys
 
-ACCENTS = {
-    "standard": "#5294e2",
-    "black": "#4d4d4d",
-    "blue": "#5677fc",
-    "brown": "#795548",
-    "green": "#66bb6a",
-    "grey": "#bdbdbd",
-    "orange": "#ff9800",
-    "pink": "#f06292",
-    "purple": "#7e57c2",
-    "red": "#ef5350",
-    "yellow": "#ffca28",
-    "manjaro": "#16a085",
-    "ubuntu": "#fb8441",
-    "dracula": "#44475a",
-    "nord": "#4d576a",
+# Representative hues for Papirus folder colours (the chromatic ones). Near-
+# neutrals have no useful hue, so a greyish primary picks one of NEUTRALS by
+# brightness instead.
+COLORS = {
+    "adwaita": "#3584e4",
+    "blue": "#5294e2",
+    "bluegrey": "#607d8b",
+    "breeze": "#3daee9",
+    "brown": "#8d6e63",
+    "carmine": "#c2185b",
+    "cyan": "#00acc1",
+    "darkcyan": "#00838f",
+    "deeporange": "#ff5722",
+    "green": "#43a047",
+    "indigo": "#3f51b5",
+    "magenta": "#e91e63",
+    "nordic": "#5e81ac",
+    "orange": "#fb8c00",
+    "palebrown": "#a1887f",
+    "paleorange": "#f0a47a",
+    "pink": "#ec407a",
+    "red": "#e53935",
+    "teal": "#00897b",
+    "violet": "#8e24aa",
+    "yaru": "#e95420",
+    "yellow": "#fdd835",
 }
-ACHROMATIC = {"black", "grey"}
+NEUTRALS = {
+    "black": "#1a1a1a",
+    "grey": "#9e9e9e",
+    "white": "#f2f2f2",
+}
 
 
 def hsv(value):
@@ -33,13 +47,15 @@ def hsv(value):
 
 def nearest(value):
     h, s, v = hsv(value)
-    # A near-neutral primary has no meaningful hue; use the neutral pair.
+    # A near-neutral primary has no meaningful hue; use the neutral triple.
     if s < 0.12:
-        return "black" if v < 0.5 else "grey"
-    best, score = "standard", None
-    for name, accent in ACCENTS.items():
-        if name in ACHROMATIC:
-            continue
+        if v < 0.35:
+            return "black"
+        if v > 0.82:
+            return "white"
+        return "grey"
+    best, score = "blue", None
+    for name, accent in COLORS.items():
         ah, asat, aval = hsv(accent)
         dh = abs(h - ah)
         dh = min(dh, 360.0 - dh) / 180.0
@@ -49,20 +65,18 @@ def nearest(value):
     return best
 
 
+# colors.json is rendered from the cursor template (desktop/theme/cursor):
+# Matugen's primary is stored as color13, next to the light/dark mode.
 def main(path):
     with open(path, encoding="utf-8") as handle:
         palette = json.load(handle)
     mode = palette.get("mode") or "dark"
-    modes = palette.get("colors") or {}
-    primary = (modes.get(mode) or {}).get("primary")
-    if not primary:
-        primary = (modes.get("dark") or {}).get("primary")
+    if mode not in ("dark", "light"):
+        mode = "dark"
+    primary = (palette.get("colors") or {}).get("color13")
     if not primary:
         return 1
-    color = nearest(primary)
-    base = "Tela" if color == "standard" else "Tela-" + color
-    suffix = {"dark": "-dark", "light": "-light"}.get(mode, "")
-    print(base + suffix)
+    print(mode, nearest(primary))
     return 0
 
 
