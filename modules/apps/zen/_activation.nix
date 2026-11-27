@@ -54,6 +54,26 @@
 
     for profile in ''${dirs[@]+"''${dirs[@]}"}; do
       run mkdir -p "$profile/chrome/JS"
+
+      # fx-autoconfig stats every chrome/JS entry and aborts its whole boot
+      # loop on a dangling one, so an obsolete userscript whose store path
+      # nix-collect-garbage reclaimed takes every other script down with it.
+      # Drop the wabi and Dark Reader leftovers before linking this script.
+      run rm -rf "$profile/chrome/JS/Matugen"
+      run rm -f "$profile/chrome/JS/matugen-bridge.uc.js"
+      run rm -f "$profile/chrome/JS/matugen-chrome.uc.js"
+      run rm -f "$profile/chrome/matugen-userstyles.css"
+      run rm -f "$profile/chrome/matugen-userstyles-github.css"
+      run rm -f "$profile/chrome/matugen-vars.json"
+      run rm -f "$profile/chrome/matugen-bridge.log"
+
+      # Any other dangling link has the same effect, so sweep them too.
+      for link in "$profile/chrome"/* "$profile/chrome/JS"/*; do
+        if [ -L "$link" ] && [ ! -e "$link" ]; then
+          run rm -f "$link"
+        fi
+      done
+
       run ln -sfn "${userChrome}" "$profile/chrome/userChrome.css"
       run ln -sfn "${userContent}" "$profile/chrome/userContent.css"
       run ln -sfn "${matugenBoosts}" "$profile/chrome/JS/matugen-boosts.uc.js"
