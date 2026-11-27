@@ -7,15 +7,19 @@
   # setting is "System Default", so the shell and toolkits follow the wallpaper
   # without any per-app configuration.
   den.aspects.icons.homeManager =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       tela = pkgs.tela-icon-theme;
       telaIcons = "${tela}/share/icons";
 
       # Accents as tinted by upstream's install.sh; names match its directory
       # suffixes, with "standard" being the unsuffixed Tela.
-      pickVariant =
-        pkgs.writeText "tela-variant.py" (builtins.readFile ./icons-pick-variant.py);
+      pickVariant = pkgs.writeText "tela-variant.py" (builtins.readFile ./icons-pick-variant.py);
 
       telaHook = pkgs.writeShellApplication {
         name = "tela-matugen";
@@ -23,10 +27,9 @@
           pkgs.coreutils
           pkgs.python3
         ];
-        text = builtins.replaceStrings
-          [ "@pickVariant@" "@telaIcons@" ]
-          [ "${pickVariant}" "${telaIcons}" ]
-          (builtins.readFile ./icons-hook.sh);
+        text =
+          builtins.replaceStrings [ "@pickVariant@" "@telaIcons@" ] [ "${pickVariant}" "${telaIcons}" ]
+            (builtins.readFile ./icons-hook.sh);
       };
     in
     {

@@ -31,6 +31,8 @@ Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machin
 
 Builds all hosts locally. Must end with `All done!`. Apply via `colmena apply -f hive.nix --on <machine>` over the Rayfish mesh.
 
+Local-only hosts (`deployment.targetHost = null`, e.g. `aspecthub`) are applied with `colmena apply-local -f hive.nix` — `colmena apply` skips them and reports `All done!` without doing anything.
+
 Fast loop: `colmena build -f hive.nix --on <machine>` scopes evaluation to one
 host. Parse-only: `nix-instantiate --parse <file>`. `./scripts/check.sh` (also
 run by `.githooks/pre-commit`) covers changed files in seconds.
@@ -48,7 +50,7 @@ run by `.githooks/pre-commit`) covers changed files in seconds.
 ## Known deviations (do not "fix")
 
 - `with-inputs.nix` injects a commit revision for `niri-stable` (npins resolves to an annotated tag; `niri-flake` needs the commit). Removing breaks eval.
-- `aspecthub` sets `deployment.targetHost = null` — bootstrap only.
+- `aspecthub` sets `deployment.targetHost = null` — apply it with `colmena apply-local -f hive.nix` (not `colmena apply`). Bootstrap only.
 
 ## Working style
 

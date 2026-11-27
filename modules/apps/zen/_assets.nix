@@ -10,10 +10,9 @@ let
   # only keeps those knobs in sync with Matugen's primary — no CSS, no actors.
   # Its source is a real .js file; the XDG paths it needs are substituted in.
   matugenBoosts = pkgs.writeText "matugen-boosts.uc.js" (
-    builtins.replaceStrings
-      [ "@configHome@" "@cacheHome@" ]
-      [ configHome cacheHome ]
-      (builtins.readFile ./matugen-boosts.js)
+    builtins.replaceStrings [ "@configHome@" "@cacheHome@" ] [ configHome cacheHome ] (
+      builtins.readFile ./matugen-boosts.js
+    )
   );
 
   # Zen parses its chrome sheet only at startup, so nudge the matugen-boosts
@@ -46,5 +45,11 @@ let
   userJs = pkgs.writeText "zen-user.js" (builtins.readFile ./user.js);
 in
 {
-  inherit matugenBoosts reloadPalette userChrome userContent userJs;
+  inherit
+    matugenBoosts
+    reloadPalette
+    userChrome
+    userContent
+    userJs
+    ;
 }
