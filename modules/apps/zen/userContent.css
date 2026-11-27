@@ -1,0 +1,19 @@
+@import url("file://@configHome@/dms/zen.css");
+
+@-moz-document url-prefix("about:newtab"), url-prefix("about:blank"), url-prefix("about:home") {
+  html,
+  body {
+    background-color: var(--zen-main-browser-background, #1e1e2e) !important;
+  }
+}
+
+::selection,
+::-moz-selection {
+  background-color: var(--zen-primary-color, #cba6f7) !important;
+  /* Darker wallpapers give a dark primary, lighter ones a light primary;
+     contrast-color() picks readable text for either. The fallback keeps
+     the selection legible if the function is unavailable. */
+  color: var(--zen-main-browser-background, #1e1e2e) !important;
+  color: contrast-color(var(--zen-primary-color, #cba6f7)) !important;
+  text-shadow: none !important;
+}
