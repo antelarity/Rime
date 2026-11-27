@@ -11,7 +11,10 @@
   # The nix extension ships both nil and nixd; point nixd at its own
   # slot and turn nil off so only one server owns the buffer.
   lsp.nixd.binary.path = "${pkgs.nixd}/bin/nixd";
-  languages.Nix.language_servers = [ "nixd" "!nil" ];
+  languages.Nix.language_servers = [
+    "nixd"
+    "!nil"
+  ];
 
   # No api_key here: Zed ignores it in settings.json. The wrapped package
   # exports POLZA_API_KEY (derived from provider id "polza") instead.

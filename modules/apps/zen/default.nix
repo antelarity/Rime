@@ -14,7 +14,12 @@
       assets = import ./_assets.nix { inherit pkgs config; };
       activation = import ./_activation.nix {
         inherit lib;
-        inherit (assets) userChrome userContent matugenBoosts userJs;
+        inherit (assets)
+          userChrome
+          userContent
+          matugenBoosts
+          userJs
+          ;
         inherit (pkg) fxAutoconfig;
       };
     in

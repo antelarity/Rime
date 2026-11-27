@@ -29,10 +29,14 @@ Build here, apply there:
 1. `colmena build -f hive.nix` evaluates and builds every host's generation on
    the hub. This is the only validation gate.
 2. `colmena apply -f hive.nix --on <machine>` ships and activates that
-   generation on the target. Transport is the Rayfish mesh: peers authenticate
-   with cryptographic keys and talk directly, with no coordination server or
-   relay. Add `--build-on local` to build on the hub and copy the closure
-   instead of building on the peer.
+   generation on the target over SSH. Transport is the Rayfish mesh: peers
+   authenticate with cryptographic keys and talk directly, with no coordination
+   server or relay. Add `--build-on local` to build on the hub and copy the
+   closure instead of building on the peer.
+3. For a local-only host (`deployment.targetHost = null`, e.g. `aspecthub` while
+   the mesh comes up), deploy with `sudo colmena apply-local -f hive.nix`.
+   `colmena apply` only drives SSH nodes, so it silently skips such hosts and
+   prints `All done!` without doing anything.
 
 A friend's machine is just a leaf: create `hosts/<friend>/default.nix`, list
 the aspects they need, then build and apply.
@@ -85,6 +89,9 @@ colmena build -f hive.nix --on aspecthub
 
 # Apply a host's generation over the mesh
 colmena apply -f hive.nix --on <machine>
+
+# Apply a local-only host (deployment.targetHost = null)
+sudo colmena apply-local -f hive.nix
 
 # Format all tracked Nix files
 ./scripts/fmt.sh
@@ -143,7 +150,8 @@ ray join <invite>
 
 Then set the machine's mesh address as its `deployment.targetHost` in
 `hosts/<name>/default.nix`. `aspecthub` currently sets `deployment.targetHost =
-null` and applies locally while the mesh is brought up.
+null`, so it is applied locally with `sudo colmena apply-local -f hive.nix`
+while the mesh is brought up.
 
 ## Secrets Management
 
