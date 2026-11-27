@@ -55,6 +55,7 @@ the aspects they need, then build and apply.
 │   └── facter.json         # Hardware report from nixos-facter
 ├── npins/                  # Dependency pins (sources.json is generated)
 ├── scripts/
+│   ├── check.sh            # Fast parse/format check for changed files
 │   ├── install-dualboot.sh # Guided dual-boot partitioning/install helper
 │   └── fmt.sh              # Formats tracked Nix files with nixfmt
 ├── default.nix             # Entry point (evaluates modules/ and hosts/)
@@ -71,6 +72,12 @@ Run from the hub:
 ```zsh
 # Build every host locally (the sole gate)
 colmena build -f hive.nix
+
+# Build one host while iterating
+colmena build -f hive.nix --on aspecthub
+
+# Fast parse/format check for changed files
+./scripts/check.sh
 
 # Apply a host's generation over the mesh
 colmena apply -f hive.nix --on <machine>

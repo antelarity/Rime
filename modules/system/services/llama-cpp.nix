@@ -66,5 +66,19 @@
         ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=15m 127.0.0.1:8081";
       };
     };
+
+    # The Zed wrapper starts/stops these units from an unprivileged session.
+    # Restrict the grant to local, active sessions and to these two units.
+    security.polkit.enable = true;
+    security.polkit.extraConfig = ''
+      polkit.addRule(function(action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            subject.local && subject.active &&
+            (action.lookup("unit") == "llama-cpp.service" ||
+             action.lookup("unit") == "llama-cpp-proxy.service")) {
+          return polkit.Result.YES;
+        }
+      });
+    '';
   };
 }
