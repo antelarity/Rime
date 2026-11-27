@@ -33,6 +33,9 @@ in
         batch-size = 512;
         ubatch-size = 256;
         flash-attn = "on";
+        # Keep the Qwen-VL vision projector on CPU: its ~861 MiB CUDA buffer is
+        # what crashed with cudaMalloc OOM on the 8 GiB card.
+        no-mmproj-offload = true;
         cache-type-k = "q8_0";
         cache-type-v = "q8_0";
         threads = 6;
@@ -51,8 +54,8 @@ in
     systemd.services = {
       ${units.server} = {
         wantedBy = lib.mkForce [ ];
+        unitConfig.StopWhenUnneeded = true;
         serviceConfig = {
-          StopWhenUnneeded = true;
           MemoryDenyWriteExecute = lib.mkForce false;
           SupplementaryGroups = [
             "video"
