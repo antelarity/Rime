@@ -186,9 +186,9 @@
   enableRippleEffects = true;
   reduceMotion = false;
   # Explicit, so the shell never falls back to probing settings.ini or
-  # GSettings: matugen repoints the Tela-Matugen link, the name stays put.
-  iconThemeDark = "Tela-Matugen";
-  iconThemeLight = "Tela-Matugen";
+  # GSettings: matugen repoints the Papirus-Matugen link, the name stays put.
+  iconThemeDark = "Papirus-Matugen";
+  iconThemeLight = "Papirus-Matugen";
   iconThemePerMode = false;
   cursorSettings = {
     theme = "System Default";
