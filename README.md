@@ -63,12 +63,12 @@ the aspects they need, then build and apply.
 │   ├── facter.json         # Hardware report from nixos-facter (source of truth)
 │   └── secrets.yaml        # This host's SOPS-encrypted secrets
 ├── npins/                  # Dependency pins (sources.json is generated)
+│   └── inputs.nix          # Adapts npins into a flake-compatible inputs set
 ├── scripts/
 │   ├── check.sh            # Fast parse/format check for changed files
 │   ├── install-dualboot.sh # Guided dual-boot partitioning/install helper
 │   └── fmt.sh              # Formats tracked Nix files with nixfmt
 ├── default.nix             # Entry point (evaluates modules/ and hosts/)
-├── with-inputs.nix         # Adapts npins into a flake-compatible inputs set
 ├── hive.nix                # Colmena hive configuration and host discovery
 └── .sops.yaml              # Age encryption rules
 ```
@@ -175,7 +175,7 @@ into another's.
 
 ## Notes
 
-* **`niri-stable` revision overlay:** `with-inputs.nix` injects a commit
+* **`niri-stable` revision overlay:** `npins/inputs.nix` injects a commit
   revision for `niri-stable` because npins resolves it to an annotated tag while
   `niri-flake` expects the underlying commit.
 * **No CI:** `colmena build -f hive.nix` is the only validation gate; run it

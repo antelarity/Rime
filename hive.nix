@@ -2,7 +2,7 @@
 # The directory name is the node name; no host list lives here.
 let
   sources = import ./npins;
-  inputs = (import ./with-inputs.nix) (x: x);
+  inputs = (import ./npins/inputs.nix) (x: x);
   cfg = import ./default.nix;
 
   # Discover hosts/*/default.nix; the directory name is the node name.

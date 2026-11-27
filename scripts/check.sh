@@ -36,7 +36,7 @@ done
 if command -v nixfmt >/dev/null 2>&1; then
   for f in "${files[@]}"; do
     [[ -f $f ]] || continue
-    if ! nixfmt < "$f" | diff -q "$f" - >/dev/null; then
+    if ! nixfmt - < "$f" | diff -q "$f" - >/dev/null; then
       echo "check: nixfmt would reformat: $f" >&2
       status=1
     fi
