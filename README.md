@@ -11,9 +11,10 @@ hub and pushed to peers over a Rayfish mesh with Colmena.
 AspectHub is deliberately two independent trees that meet only at a host's
 `includes` list:
 
-* **`modules/` — the capability tree.** Each file defines one reusable aspect
-  (`den.aspects.<name>`) and declares the external inputs it needs. Aspects
-  include other aspects, so a small leaf can pull in an entire stack.
+* **`modules/` — the capability tree.** Each aspect lives in one file
+  (`den.aspects.<name>`) and declares the external inputs it needs. Files prefixed
+  with `_` are helpers and are skipped by import-tree. Aspects include other
+  aspects, so a small leaf can pull in an entire stack.
 * **`hosts/` — the machine tree.** Each directory is one machine — yours or a
   friend's — described by a `default.nix` that lists the aspects that machine
   receives. A directory's existence is its registration; there is no inventory
@@ -56,6 +57,7 @@ the aspects they need, then build and apply.
 │   ├── shell/              # Interactive shell: zsh, fzf, starship, zoxide
 │   ├── terminal/           # Terminal emulator & editor: kitty, micro
 │   ├── tools/              # Standalone CLI utilities, one file per program
+│   │                       #   (libnotify provides notify-send for DMS alerts)
 │   └── ...                 # apps, desktop, development, gaming, host, network,
 │                           #   security, system, user
 ├── hosts/<name>/           # Machine tree (auto-discovered)
@@ -178,5 +180,8 @@ into another's.
 * **`niri-stable` revision overlay:** `npins/inputs.nix` injects a commit
   revision for `niri-stable` because npins resolves it to an annotated tag while
   `niri-flake` expects the underlying commit.
+* **Desktop notifications:** `modules/tools/libnotify.nix` installs
+  `notify-send`; DMS owns `org.freedesktop.Notifications` and renders the popups.
+  Scripts and background agents use it to surface work to the operator.
 * **No CI:** `colmena build -f hive.nix` is the only validation gate; run it
   before deploying.

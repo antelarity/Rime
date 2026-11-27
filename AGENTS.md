@@ -6,7 +6,7 @@ Rules for AI coding agents. Read fully before acting.
 
 Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machines), joined only at a host's `includes`. Stack: Den, npins, with-inputs, Colmena, Rayfish. `nix` = Lix.
 
-- **Add an aspect:** create `modules/<area>/<name>.nix` defining `den.aspects.<name>`; declare its inputs inside it.
+- **Add an aspect:** create `modules/<area>/<name>.nix` defining `den.aspects.<name>`; declare its inputs inside it. Helper files prefixed with `_` are skipped by import-tree.
 - **Add a host:** copy the simplest existing `hosts/<name>/default.nix`, add a `nixos-facter` report (`facter.json`), done.
 
 ## Repo map
@@ -49,8 +49,28 @@ run by `.githooks/pre-commit`) covers changed files in seconds.
 
 ## Known deviations (do not "fix")
 
-- `npins/inputs.nix` injects a commit revision for `niri-stable` (npins resolves to an annotated tag; `niri-flake` needs the commit). Removing breaks eval.
+- `npins/inputs.nix` injects `rev`/`shortRev` and a fixed `lastModifiedDate` for `niri-stable` (npins resolves it to an annotated tag, but `niri-flake` keys stable versions by the underlying commit). Removing breaks eval.
 - `aspecthub` sets `deployment.targetHost = null` — apply it with `colmena apply-local -f hive.nix` (not `colmena apply`). Bootstrap only.
+
+## Running in the background
+
+The agent usually works detached and is rarely watched, so it must make itself
+heard:
+
+- **Notify constantly.** After anything worth seeing — a command that needs the
+  operator's confirmation and was not auto-accepted, a failure, a decision only
+  the operator can make, a long build finishing — send a desktop notification:
+
+      notify-send "AspectHub agent" "<one line about what happened>"
+
+  `notify-send` comes from `modules/tools/libnotify.nix` and is rendered by the
+  DMS notification daemon. Spam is fine; it is how the operator follows along.
+  If the command cannot find the session bus, prefix it with
+  `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<uid>/bus`, where `<uid>` is the
+  operator's `id -u`.
+- **Root via `pkexec`.** For anything that needs root, run `pkexec <command>` and
+  let the operator authenticate the polkit prompt by hand. Do not block a
+  background shell on an interactive `sudo` password prompt.
 
 ## Working style
 
