@@ -83,6 +83,7 @@ let
     fastfetch
     imagemagick
     jq
+    libnotify
     pipes
     terminal-rain-lightning
     unimatrix
