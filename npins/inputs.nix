@@ -2,7 +2,7 @@
 # Regenerate npins/sources.json with:
 #   nix-shell . -A flake-file.sh --run write-npins
 let
-  sources = import ./npins;
+  sources = import ./.;
 
   # npins resolves niri-stable to the annotated tag object, but niri-flake keys
   # stable versions by the commit it points at; inject the commit rev.
