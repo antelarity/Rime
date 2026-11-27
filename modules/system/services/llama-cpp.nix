@@ -1,4 +1,8 @@
 { ... }:
+let
+  # Single source for the unit names shared with the Zed wrapper.
+  units = import ./_llama-cpp-units.nix;
+in
 {
   den.aspects.llama-cpp.nixos = { lib, pkgs, ... }: {
     services.llama-cpp = {
@@ -37,34 +41,42 @@
     };
 
     # Disable auto-start: only run when the socket proxy requests a connection.
-    systemd.services.llama-cpp.wantedBy = lib.mkForce [ ];
-    systemd.services.llama-cpp.serviceConfig.StopWhenUnneeded = true;
-
+    #
     # The upstream unit is hardened for CPU inference: CUDA mmaps executable
     # pages, which MemoryDenyWriteExecute forbids, and a DynamicUser is in no
     # group, so the /dev/nvidia* nodes are unreachable without video/render.
-    systemd.services.llama-cpp.serviceConfig = {
-      MemoryDenyWriteExecute = lib.mkForce false;
-      SupplementaryGroups = [
-        "video"
-        "render"
-      ];
+    #
+    # One block per unit: a dynamic attribute name cannot be defined twice in
+    # the same attrset, so wantedBy and serviceConfig share one entry.
+    systemd.services = {
+      ${units.server} = {
+        wantedBy = lib.mkForce [ ];
+        serviceConfig = {
+          StopWhenUnneeded = true;
+          MemoryDenyWriteExecute = lib.mkForce false;
+          SupplementaryGroups = [
+            "video"
+            "render"
+          ];
+        };
+      };
+
+      # Socket-activated proxy: listens on 8080, forwards to the server on 8081,
+      # exits after 15 minutes of idle to free the proxy's own memory.
+      ${units.proxy} = {
+        requiredBy = [ "${units.proxy}.socket" ];
+        after = [ "${units.server}.service" ];
+        wants = [ "${units.server}.service" ];
+        serviceConfig = {
+          Type = "simple";
+          ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=15m 127.0.0.1:8081";
+        };
+      };
     };
 
-    # Socket-activated proxy: listens on 8080, forwards to the server on 8081,
-    # exits after 15 minutes of idle to free the proxy's own memory.
-    systemd.sockets.llama-cpp-proxy = {
+    systemd.sockets.${units.proxy} = {
       listenStreams = [ "127.0.0.1:8080" ];
       wantedBy = [ "sockets.target" ];
-    };
-    systemd.services.llama-cpp-proxy = {
-      requiredBy = [ "llama-cpp-proxy.socket" ];
-      after = [ "llama-cpp.service" ];
-      wants = [ "llama-cpp.service" ];
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=15m 127.0.0.1:8081";
-      };
     };
 
     # The Zed wrapper starts/stops these units from an unprivileged session.
@@ -74,8 +86,8 @@
       polkit.addRule(function(action, subject) {
         if (action.id == "org.freedesktop.systemd1.manage-units" &&
             subject.local && subject.active &&
-            (action.lookup("unit") == "llama-cpp.service" ||
-             action.lookup("unit") == "llama-cpp-proxy.service")) {
+            (action.lookup("unit") == "${units.server}.service" ||
+             action.lookup("unit") == "${units.proxy}.service")) {
           return polkit.Result.YES;
         }
       });

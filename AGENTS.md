@@ -29,10 +29,10 @@ Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machin
 
 A few seams are shared on purpose; keep them explicit instead of adding new hardcoded paths or names.
 
-- **Palette:** the `cursor` aspect's Matugen template writes `${xdg.configHome}/colors.json` (`colors.color13` is the primary, `mode` the brightness). Other recolor hooks (`icons`, `fastfetch`) and `jq` read that same file; `theming.matugen.hookTemplate` orders them after the template that writes it. Don't add a second palette file.
+- **Palette:** `theming.matugen.paletteFile` (default `${xdg.configHome}/colors.json`) is the single palette file: the `cursor` template writes it (`colors.color13` is the primary, `mode` the brightness) and `icons`/`fastfetch` read it. `theming.matugen.hookTemplate` orders them after the writer. Take the option, don't rebuild the path.
 - **Icons:** consumers read the stable `theming.iconTheme.name`; the recolor hook repoints links inside the overlay, never the name.
 - **Cursor:** although it lives in `desktop/theme`, the cursor aspect writes `niri/cursor-theme.kdl` and reads `shell.cursorSize` — it is niri/shell-specific, not shell-agnostic.
-- **llama.cpp:** the Zed wrapper starts/stops `llama-cpp.service` and `llama-cpp-proxy.service` by name; the `llama-cpp` aspect grants polkit for exactly those units. Renaming a unit touches both.
+- **llama.cpp:** unit names live in `modules/system/services/_llama-cpp-units.nix`; the service aspect and the Zed wrapper (which starts/stops them) both import it. Rename there only.
 
 ## Gate
 
@@ -87,6 +87,7 @@ heard:
 
 ## Working style
 
+- **Isolation is the goal.** Dendritic is explicit, narrow seams between aspects, not just auto-import. Every coupling you make explicit (or remove) is +social credit for the agent; a new hidden shared path or name is social-credit debt and a review flag.
 - Edit first, build second. Repo is git-tracked; wrong edits are cheap.
 - Read ≤3 files, only what the task needs. Search with `command grep -nE` instead of reading whole files. Don't open `modules/den.nix`, `hive.nix`, `default.nix`, or `npins/inputs.nix` "for context."
 - Trust the handoff — don't re-read to confirm it. Don't re-run the build if your edits didn't affect evaluation.

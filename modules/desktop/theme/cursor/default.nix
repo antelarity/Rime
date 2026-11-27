@@ -72,9 +72,10 @@
           pkgs.glib
           pkgs.python3
         ];
-        text = builtins.replaceStrings [ "@bash@" ] [ "${pkgs.bash}/bin/bash" ] (
-          builtins.readFile ./cursor-hook.sh
-        );
+        text = builtins.replaceStrings
+          [ "@bash@" "@paletteFile@" ]
+          [ "${pkgs.bash}/bin/bash" config.theming.matugen.paletteFile ]
+          (builtins.readFile ./cursor-hook.sh);
       };
     in
     {
@@ -108,7 +109,7 @@
         hookTemplate = "cursor";
         templates.cursor = {
           input = cursorTemplate;
-          output = "${config.xdg.configHome}/colors.json";
+          output = config.theming.matugen.paletteFile;
         };
         hooks = [
           {
