@@ -48,11 +48,16 @@ the aspects they need, then build and apply.
 ```text
 .
 ├── modules/                # Capability tree (one file = one aspect)
-│   └── den.nix             # Framework wiring, inputs, and universal defaults
+│   ├── den.nix             # Framework wiring, inputs, and universal defaults
+│   ├── shell/              # Interactive shell: zsh, fzf, starship, zoxide
+│   ├── terminal/           # Terminal emulator & editor: kitty, micro
+│   ├── tools/              # Standalone CLI utilities, one file per program
+│   └── ...                 # apps, desktop, development, gaming, host, network,
+│                           #   security, system, user
 ├── hosts/<name>/           # Machine tree (auto-discovered)
 │   ├── default.nix         # Aspect selection, den.hosts entry, deployment config
-│   ├── hardware.nix        # Hardware config from nixos-generate-config
-│   └── facter.json         # Hardware report from nixos-facter
+│   ├── facter.json         # Hardware report from nixos-facter (source of truth)
+│   └── secrets.yaml        # This host's SOPS-encrypted secrets
 ├── npins/                  # Dependency pins (sources.json is generated)
 ├── scripts/
 │   ├── check.sh            # Fast parse/format check for changed files
@@ -61,8 +66,7 @@ the aspects they need, then build and apply.
 ├── default.nix             # Entry point (evaluates modules/ and hosts/)
 ├── with-inputs.nix         # Adapts npins into a flake-compatible inputs set
 ├── hive.nix                # Colmena hive configuration and host discovery
-├── .sops.yaml              # Age encryption rules
-└── secrets.yaml            # Encrypted secrets
+└── .sops.yaml              # Age encryption rules
 ```
 
 ## Common Commands
@@ -94,12 +98,15 @@ nix-shell . -A flake-file.sh --run write-npins
 1. Create `hosts/<name>/default.nix`. Copy the simplest existing host, then set
    its `reuse` list, `den.hosts.*` entry, and `den.aspects.<name>.includes`. For
    a friend, list only the aspects that machine should receive.
-2. Generate the hardware config on the target and place it in `hosts/<name>/`:
+2. Generate the hardware report on the target and place it in `hosts/<name>/`:
 
    ```zsh
-   nixos-generate-config --root /mnt   # writes hardware.nix
-   # or: nixos-facter -o facter.json
+   sudo nixos-facter -o hosts/<name>/facter.json
    ```
+
+   The host consumes it with `hardware.facter.reportPath = ./facter.json;`.
+   Filesystems, swap, kernel modules, and the bootloader stay in the host's
+   `default.nix`.
 
 3. `colmena build -f hive.nix` to validate, then
    `colmena apply -f hive.nix --on <name>` once the machine has a Rayfish
@@ -113,14 +120,14 @@ To install alongside an existing Windows install instead of wiping the disk:
    the freed space **unallocated**.
 2. Boot the machine from a NixOS ISO.
 3. Run the guided script, which partitions the unallocated space, formats and
-   mounts the Linux partitions, generates the hardware config, and installs:
+   mounts the Linux partitions, generates a facter hardware report, and installs:
 
    ```zsh
    sudo ./scripts/install-dualboot.sh
    ```
 
-4. Copy the generated hardware config into `hosts/<name>/` and commit it with
-   the host file.
+4. Copy the generated `facter.json` into `hosts/<name>/` and commit it with the
+   host file.
 
 ## Mesh Transport (Rayfish)
 
@@ -140,7 +147,10 @@ null` and applies locally while the mesh is brought up.
 
 ## Secrets Management
 
-Secrets are managed with **sops-nix** and stored encrypted in `secrets.yaml`.
+Secrets are managed with **sops-nix**. Each host owns its own encrypted file at
+`hosts/<name>/secrets.yaml` and points to it from its `default.nix`
+(`secretsFile = ./secrets.yaml;`), so one machine's keys and values never leak
+into another's.
 
 1. Extract a provisioned machine's `age` public key from its SSH host key:
 
@@ -149,10 +159,10 @@ Secrets are managed with **sops-nix** and stored encrypted in `secrets.yaml`.
    ```
 
 2. Add the key to the recipient list in `.sops.yaml`.
-3. Edit secrets through SOPS; never edit the encrypted values by hand:
+3. Edit a host's secrets through SOPS; never edit the encrypted values by hand:
 
    ```zsh
-   sops secrets.yaml
+   sops hosts/<name>/secrets.yaml
    ```
 
 ## Notes

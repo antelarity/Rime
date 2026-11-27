@@ -1,20 +1,17 @@
 {
   "pins": {
     "dank-qml-common": {
-      "type": "GitRelease",
+      "type": "Git",
       "repository": {
         "type": "GitHub",
         "owner": "duxlabs-dev",
         "repo": "dux-qml-common"
       },
-      "pre_releases": false,
-      "version_upper_bound": null,
-      "release_prefix": null,
+      "branch": "master",
       "submodules": false,
-      "version": "v2.1.1",
-      "revision": "5911c1be1bfa28cade5df212aa81be0088bdbe86",
-      "url": "https://api.github.com/repos/duxlabs-dev/dux-qml-common/tarball/refs/tags/v2.1.1",
-      "hash": "sha256-kCM1Dk7ohAKnVajf4a9o3johISxCSehsYlqVsWXSc4o="
+      "revision": "cf5a679c24e1f3e92f6247fd1e7f8c82a2e88b00",
+      "url": "https://github.com/duxlabs-dev/dux-qml-common/archive/cf5a679c24e1f3e92f6247fd1e7f8c82a2e88b00.tar.gz",
+      "hash": "sha256-wP/W13eBoS/2uKAkhJxflCjUfkFT9oAA+Y4K883wYys="
     },
     "den": {
       "type": "Git",
@@ -85,20 +82,17 @@
       "hash": "sha256-xbQeV2RTlSlyKUok9sK6V5w7jA5355vVk8r9JBg1Bj8="
     },
     "dux-qt-base": {
-      "type": "GitRelease",
+      "type": "Git",
       "repository": {
         "type": "GitHub",
         "owner": "duxlabs-dev",
         "repo": "dux-qt-base"
       },
-      "pre_releases": false,
-      "version_upper_bound": null,
-      "release_prefix": null,
+      "branch": "master",
       "submodules": false,
-      "version": "v0.4.73",
-      "revision": "0ea003e30fc92c51943ab7660b58d883708e25c2",
-      "url": "https://api.github.com/repos/duxlabs-dev/dux-qt-base/tarball/refs/tags/v0.4.73",
-      "hash": "sha256-xGJDFNGgtXujSneISCrN2TxKx2IkTMeFBgTmJIISGfs="
+      "revision": "1f768a313e9813e505e17d9436403fdcbce02c64",
+      "url": "https://github.com/duxlabs-dev/dux-qt-base/archive/1f768a313e9813e505e17d9436403fdcbce02c64.tar.gz",
+      "hash": "sha256-3UpeTixe9NFABM3NA/Y6tU+0GwZn706++27PkrH6S3o="
     },
     "dux-search": {
       "type": "Git",

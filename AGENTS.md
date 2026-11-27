@@ -7,7 +7,7 @@ Rules for AI coding agents. Read fully before acting.
 Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machines), joined only at a host's `includes`. Stack: Den, npins, with-inputs, Colmena, Rayfish. `nix` = Lix.
 
 - **Add an aspect:** create `modules/<area>/<name>.nix` defining `den.aspects.<name>`; declare its inputs inside it.
-- **Add a host:** copy the simplest existing `hosts/<name>/default.nix`, add a hardware config, done.
+- **Add a host:** copy the simplest existing `hosts/<name>/default.nix`, add a `nixos-facter` report (`facter.json`), done.
 
 ## Repo map
 
@@ -17,10 +17,11 @@ Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machin
 - `modules/gaming` — Bottles, ProtonUp-Qt, Sober.
 - `modules/host` — autologin, flatpak, home-manager.
 - `modules/network` — Rayfish mesh, proxy suite, Zapret, Bore.
-- `modules/security` — auth, sops secrets.
+- `modules/security` — auth, sops secrets (per-host path via `secretsFile`).
+- `modules/shell` — interactive shell: zsh, fzf, starship, zoxide.
 - `modules/system` — base tweaks, audio, `services/llama-cpp`.
-- `modules/terminal` — zsh, kitty, fzf, starship, zoxide, micro.
-- `modules/tools` — small CLI utilities.
+- `modules/terminal` — terminal emulator & editor: kitty, micro.
+- `modules/tools` — standalone CLI utilities, one file per program (bat, btop, eza, jq, …).
 - `modules/user` — identity and XDG dirs.
 - `hosts/<name>` — one machine; `default.nix` selects aspects.
 
@@ -37,7 +38,7 @@ run by `.githooks/pre-commit`) covers changed files in seconds.
 ## Hard rules
 
 1. **Never create `flake.nix` or `flake.lock`** — their presence forces Colmena's flake mode; their absence is what makes `hive.nix` work.
-2. **Never hand-edit `npins/sources.json`, `hardware.nix`, or `facter.json`** — regenerate (`nix-shell . -A flake-file.sh --run write-npins`, `nixos-generate-config`, `nixos-facter`). Manual overrides go in the host aspect.
+2. **Never hand-edit `npins/sources.json` or `facter.json`** — regenerate (`nix-shell . -A flake-file.sh --run write-npins`, `nixos-facter`). Manual overrides go in the host aspect.
 3. **Aspect inputs live in the consuming file** (`flake-file.inputs.<name>`). Framework inputs (`nixpkgs`, `den`, `import-tree`, `flake-file`, `with-inputs`) only in `modules/den.nix`. No central input registry.
 4. **Hosts register by existing** (`hosts/<name>/default.nix`). Never list them in `hive.nix` or `modules/den.nix`.
 5. **Host-specific config** (host/user names, `deployment.*`, hardware) never lives in `modules/`.

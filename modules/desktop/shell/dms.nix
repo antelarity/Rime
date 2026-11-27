@@ -6,6 +6,12 @@
       inputs.dms.homeModules.niri
     ];
 
+    # Phone Connect: the kdeconnectd daemon plus the DankKDEConnect DMS plugin
+    # (battery, find-my-phone, SMS, clipboard, notification mirroring). sshfs
+    # backs the plugin's SFTP file browsing.
+    services.kdeconnect.enable = true;
+    home.packages = [ pkgs.sshfs ];
+
     # settings is config: plain data declared here, rendered to JSON by the HM
     # module and linked read-only from the store, so the GUI can read it but
     # never persist an edit. session is runtime state (wallpaper folder,
@@ -15,6 +21,20 @@
     programs.dank-material-shell = {
       enable = true;
       systemd.enable = true;
+
+      # Plugin enablement lives in plugin_settings.json, and PluginService
+      # defaults unknown plugins to disabled, so write the file explicitly to
+      # turn the plugin on.
+      managePluginSettings = true;
+      plugins.DankKDEConnect.src = "${
+        pkgs.fetchFromGitHub {
+          owner = "duxlabs-dev";
+          repo = "dux-plugins";
+          rev = "a486ffcf15f81d578710fae31d6129b3a210d3f5";
+          hash = "sha256-9JQCQBKdGr+t1lzYttda/NUXdyGA2oq7CSE/3nHkWdE=";
+        }
+      }/DankKDEConnect";
+
       settings = import ./_settings.nix;
       niri.includes = {
         enable = true;
