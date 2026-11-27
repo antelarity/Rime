@@ -123,7 +123,7 @@ seed() {
 # Repoint the overlay's folder/user links at the palette colour and switch the
 # inherited brightness to match the wallpaper.
 apply() {
-  local colors_file="${XDG_CONFIG_HOME:-$HOME/.config}/colors.json"
+  local colors_file="@paletteFile@"
   [ -r "$colors_file" ] || exit 0
 
   local hex mode theme color

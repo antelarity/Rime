@@ -41,6 +41,15 @@
           description = "Template whose post_hook runs the registered hooks.";
         };
 
+        # Single source for the shared palette file: the cursor template writes
+        # it and every recolor hook (icons, fastfetch) reads it. Consumers take
+        # this option instead of rebuilding the path from xdg.configHome.
+        paletteFile = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.xdg.configHome}/colors.json";
+          description = "Palette file the cursor template writes and hooks read.";
+        };
+
         templates = lib.mkOption {
           type = lib.types.attrsOf (
             lib.types.submodule {
@@ -59,8 +68,8 @@
           default = { };
         };
 
-        # Explicit order beats module merge order: steps that read colors.json
-        # have to run after the cursor template wrote it.
+        # Explicit order beats module merge order: steps that read the palette
+        # file have to run after the template that wrote it.
         hooks = lib.mkOption {
           type = lib.types.listOf (
             lib.types.submodule {
