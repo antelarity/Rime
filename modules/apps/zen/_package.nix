@@ -1,4 +1,8 @@
-{ pkgs, lib, zenPackage }:
+{
+  pkgs,
+  lib,
+  zenPackage,
+}:
 let
   # fx-autoconfig is only a loader here: config.js (installed as mozilla.cfg
   # next to the binary) bootstraps chrome/utils, which loads every

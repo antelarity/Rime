@@ -15,10 +15,11 @@
       # Matugen template: fastfetch parses hex colours into 24-bit SGR itself, so
       # the palette stays in the generated scheme instead of literal escape codes.
       # output/text = on_surface, separator = outline, keys/title = primary.
-      matugenTemplate =
-        pkgs.writeText "matugen-fastfetch.jsonc"
-          (builtins.replaceStrings [ "@configHome@" ] [ config.xdg.configHome ]
-            (builtins.readFile ./fastfetch.jsonc));
+      matugenTemplate = pkgs.writeText "matugen-fastfetch.jsonc" (
+        builtins.replaceStrings [ "@configHome@" ] [ config.xdg.configHome ] (
+          builtins.readFile ./fastfetch.jsonc
+        )
+      );
 
       # Recolour the logo from the primary in colors.json: it lands synchronously,
       # whereas the generated fastfetch config is still stale while hooks run.
@@ -29,8 +30,9 @@
           pkgs.imagemagick
           pkgs.jq
         ];
-        text = builtins.replaceStrings [ "@configHome@" ] [ config.xdg.configHome ]
-          (builtins.readFile ./fastfetch-recolour.sh);
+        text = builtins.replaceStrings [ "@configHome@" ] [ config.xdg.configHome ] (
+          builtins.readFile ./fastfetch-recolour.sh
+        );
       };
     in
     {

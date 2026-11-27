@@ -72,8 +72,9 @@
           pkgs.glib
           pkgs.python3
         ];
-        text = builtins.replaceStrings [ "@bash@" ] [ "${pkgs.bash}/bin/bash" ]
-          (builtins.readFile ./cursor-hook.sh);
+        text = builtins.replaceStrings [ "@bash@" ] [ "${pkgs.bash}/bin/bash" ] (
+          builtins.readFile ./cursor-hook.sh
+        );
       };
     in
     {
