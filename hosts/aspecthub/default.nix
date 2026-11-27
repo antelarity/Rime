@@ -15,6 +15,7 @@ let
     icons
     matugen
     niri
+    shell
     theming
 
     # development

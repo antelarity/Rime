@@ -1,2 +1,2 @@
-/* DMS/Matugen-generated stylesheet. */
-@import url("file://@configHome@/dms/zen.css");
+/* Shell-generated palette, when the installed shell provides one. */
+@shellPaletteImport@

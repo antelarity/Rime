@@ -26,7 +26,7 @@
             "make"
             "git-firefly"
           ];
-          userSettings = import ./_settings.nix { inherit pkgs; };
+          userSettings = import ./_settings.nix { inherit pkgs config; };
         };
 
         # Force the settings symlink.

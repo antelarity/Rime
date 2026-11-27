@@ -25,6 +25,15 @@ Flake-free dendritic NixOS hub: `modules/` (reusable aspects) + `hosts/` (machin
 - `modules/user` — identity and XDG dirs.
 - `hosts/<name>` — one machine; `default.nix` selects aspects.
 
+## Cross-aspect contracts
+
+A few seams are shared on purpose; keep them explicit instead of adding new hardcoded paths or names.
+
+- **Palette:** the `cursor` aspect's Matugen template writes `${xdg.configHome}/colors.json` (`colors.color13` is the primary, `mode` the brightness). Other recolor hooks (`icons`, `fastfetch`) and `jq` read that same file; `theming.matugen.hookTemplate` orders them after the template that writes it. Don't add a second palette file.
+- **Icons:** consumers read the stable `theming.iconTheme.name`; the recolor hook repoints links inside the overlay, never the name.
+- **Cursor:** although it lives in `desktop/theme`, the cursor aspect writes `niri/cursor-theme.kdl` and reads `shell.cursorSize` — it is niri/shell-specific, not shell-agnostic.
+- **llama.cpp:** the Zed wrapper starts/stops `llama-cpp.service` and `llama-cpp-proxy.service` by name; the `llama-cpp` aspect grants polkit for exactly those units. Renaming a unit touches both.
+
 ## Gate
 
     colmena build -f hive.nix

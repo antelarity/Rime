@@ -1,11 +1,12 @@
 { inputs, ... }:
 {
   den.aspects.niri = {
-    nixos = { pkgs, ... }: {
+    nixos = { config, pkgs, ... }: {
       programs.niri.enable = true;
 
-      # DMS runs the session; niri must not spawn a second user service.
-      systemd.user.services.niri.enableDefaultPath = false;
+      # A shell that owns the session starts niri itself; otherwise the
+      # compositor's own user unit is the way in.
+      systemd.user.services.niri.enableDefaultPath = !config.shell.ownsSession;
 
       # niri 26.04 has no built-in Xwayland; it spawns this on demand for any
       # X11 client (and for Sober if it is switched back to its X11 backend).
@@ -21,7 +22,7 @@
       imports = [ inputs.niri.homeModules.niri ];
 
       programs.niri.settings = import ./_niri-settings.nix;
-      # no spawn-at-startup: systemd owns DMS.
+      # no spawn-at-startup: a session-owning shell starts the compositor.
     };
   };
 
