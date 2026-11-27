@@ -21,6 +21,7 @@
           userJs
           ;
         inherit (pkg) fxAutoconfig;
+        shellRestart = config.shell.restart;
       };
     in
     {
@@ -40,7 +41,7 @@
       };
 
       home.activation.zenProfiles = activation.zenProfiles;
-      home.activation.reloadMatugen = activation.reloadMatugen;
+      home.activation.reloadMatugen = lib.mkIf (config.shell.restart != null) activation.reloadMatugen;
 
       # Runs first: the palette is re-read even if cursor matching fails afterwards.
       theming.matugen.hooks = [

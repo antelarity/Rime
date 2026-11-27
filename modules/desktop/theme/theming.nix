@@ -1,11 +1,9 @@
 { ... }:
 {
-  den.aspects.theming.homeManager = { config, pkgs, ... }: {
-    # DMS's Matugen run already writes ~/.config/gtk-{3,4}.0/dank-colors.css and
-    # ~/.local/share/color-schemes/DankMatugen.colors on every wallpaper change,
-    # but it only wires them in when a button in its own settings is pressed.
-    # These declarations do that wiring, so GTK and Qt apps follow the wallpaper
-    # by themselves.
+  den.aspects.theming.homeManager = { config, lib, pkgs, ... }: {
+    # The shell writes its GTK and Qt colour files on every wallpaper change,
+    # but does not necessarily wire them in. These declarations do that wiring,
+    # so GTK and Qt apps follow the wallpaper by themselves.
     gtk = {
       # GTK3 takes its named colours from adw-gtk3, which backports the
       # libadwaita names the Matugen template defines. settings.ini selects it
@@ -16,8 +14,8 @@
       };
 
       # GTK4 ignores gtk-theme-name and reads the same names from user CSS.
-      gtk3.extraCss = ''@import url("dank-colors.css");'';
-      gtk4.extraCss = ''@import url("dank-colors.css");'';
+      gtk3.extraCss = lib.optionalString (config.shell.palette.gtk != null) ''@import url("${config.shell.palette.gtk}");'';
+      gtk4.extraCss = lib.optionalString (config.shell.palette.gtk != null) ''@import url("${config.shell.palette.gtk}");'';
     };
 
     # qt6ct is the Qt6 platform theme plugin; DMS also treats its presence as
@@ -33,13 +31,18 @@
     };
 
     # qt6ct has no non-interactive way to pick a scheme, so name it here. The
-    # path is one of DMS's own Matugen outputs, regenerated per wallpaper.
-    xdg.configFile."qt6ct/qt6ct.conf".text = ''
-      [Appearance]
-      custom_palette=true
-      color_scheme_path=${config.xdg.dataHome}/color-schemes/DankMatugen.colors
-      # Stable name the icons aspect repoints per wallpaper.
-      icon_theme=Papirus-Matugen
-    '';
+    # path is one of the shell's own Matugen outputs, regenerated per wallpaper.
+    xdg.configFile."qt6ct/qt6ct.conf".text =
+      ''
+        [Appearance]
+        custom_palette=true
+      ''
+      + lib.optionalString (config.shell.palette.qt != null) ''
+        color_scheme_path=${config.shell.palette.qt}
+      ''
+      + ''
+        # Stable name the icons aspect repoints per wallpaper.
+        icon_theme=${config.theming.iconTheme.name}
+      '';
   };
 }

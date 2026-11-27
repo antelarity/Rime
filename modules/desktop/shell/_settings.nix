@@ -185,10 +185,9 @@
   motionEffect = 3;
   enableRippleEffects = true;
   reduceMotion = false;
-  # Explicit, so the shell never falls back to probing settings.ini or
-  # GSettings: matugen repoints the Papirus-Matugen link, the name stays put.
-  iconThemeDark = "Papirus-Matugen";
-  iconThemeLight = "Papirus-Matugen";
+  # Icon names come from theming.iconTheme.name (desktop/theme/icons); only the
+  # per-mode probe is pinned here so the shell never reads settings.ini or
+  # GSettings. matugen repoints the overlay's folder links, the name stays put.
   iconThemePerMode = false;
   cursorSettings = {
     theme = "System Default";

@@ -9,13 +9,13 @@
     }:
 
     let
-      # The cursor is wallpaper-owned: DMS runs its Matugen pipeline, our
+      # The cursor is wallpaper-owned: the shell runs its Matugen pipeline, our
       # template maps the generated primary to the closest Material Bibata
-      # palette, and the hook below applies it. DMS's own cursorSettings only
-      # feeds DMS's Qt cursors, so it must not name a theme (see
+      # palette, and the hook below applies it. The shell's cursor settings only
+      # size its own Qt cursors, so they must not name a theme (see
       # desktop/shell/dms.nix). The pipeline the hook joins is assembled in
       # desktop/theme/matugen.nix.
-      dms = config.programs.dank-material-shell.settings;
+      cursorSize = config.shell.cursorSize;
 
       # The palette data (vendored from the pinned upstream revision below) is
       # both the matcher's palette list and the set of themes installed here, so
@@ -85,9 +85,9 @@
       home.file = byCursorRoot ".icons";
       xdg.dataFile = byCursorRoot "icons";
 
-      # DMS sizes its own cursors from the same setting and passes it to
+      # The shell sizes its own cursors from the same setting and passes it to
       # children; the hook reuses it, so cursor size keeps a single source.
-      home.sessionVariables.XCURSOR_SIZE = toString dms.cursorSettings.size;
+      home.sessionVariables.XCURSOR_SIZE = toString cursorSize;
 
       # niri fails to load its config when an include is missing, and this file
       # only appears on the first Matugen run, so seed a size-only version
@@ -97,7 +97,7 @@
         cursor_theme_file="${config.xdg.configHome}/niri/cursor-theme.kdl"
         if [[ ! -e "$cursor_theme_file" ]]; then
           run mkdir -p "$(dirname "$cursor_theme_file")"
-          printf 'cursor {\n    xcursor-size %s\n}\n' "${toString dms.cursorSettings.size}" |
+          printf 'cursor {\n    xcursor-size %s\n}\n' "${toString cursorSize}" |
             run tee "$cursor_theme_file" >/dev/null
         fi
       '';

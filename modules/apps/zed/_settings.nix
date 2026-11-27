@@ -1,10 +1,11 @@
-{ pkgs }:
+{ pkgs, config }:
 {
-  # theme comes from DMS/Matugen (dank-zed-theme.json)
+  # Theme names are the shell's contract (desktop/shell.nix); stock Zed themes
+  # are the fallback when no shell provides a palette.
   theme = {
     mode = "dark";
-    dark = "DankShell Dark";
-    light = "DankShell Light";
+    dark = config.shell.zedTheme.dark;
+    light = config.shell.zedTheme.light;
   };
   buffer_font_family = "Fira Code";
 
