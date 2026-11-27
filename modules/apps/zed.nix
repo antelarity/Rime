@@ -43,6 +43,7 @@
             "toml"
             "elixir"
             "make"
+            "git-firefly"
           ];
           userSettings = {
             # theme comes from DMS/Matugen (dank-zed-theme.json)
@@ -106,32 +107,57 @@
             };
 
             # A negative threshold compacts once fewer than that many tokens
-            # remain in the 24576 window. Leaving 10000 tokens gives the
+            # remain in the active model's window. Leaving 10000 tokens gives the
             # summarization request room to fit and absorbs the gap between
-            # Zed's token count and the server's, so a long thread keeps
-            # compacting instead of overrunning the ctx-size.
+            # Zed's token count and the provider's, so a long thread keeps
+            # compacting instead of overrunning the context size.
             #
-            # No compaction_model: compaction uses the thread's current model (the
-            # local Qwen), so the thread summarizes itself and needs no remote
-            # provider to keep running.
+            # No compaction_model: compaction uses the thread's current model, so
+            # the thread summarizes itself and needs no extra provider.
             agent = {
               auto_compact = {
                 enabled = true;
                 threshold = -10000;
               };
+              # DeepSeek V4.1 Flash remains selectable through the polza provider
+              # below; the local llama.cpp model is still available as an
+              # alternative.
               default_model = {
-                provider = "llama.cpp";
-                model = "qwen3.6-35b-a3b";
+                provider = "polza";
+                model = "deepseek/deepseek-v4.1-flash";
               };
+
+              # Blanket auto-approval: every tool call runs without a prompt.
+              # Deletions are deliberately excluded — they fall through to
+              # "confirm" so removal of files/dirs still needs a human click.
+              tool_permissions = {
+                default = "allow";
+                tools = {
+                  delete_path.default = "confirm";
+                  terminal = {
+                    default = "allow";
+                    always_confirm = [
+                      { pattern = "\\brm\\b"; }
+                      { pattern = "\\brmdir\\b"; }
+                      { pattern = "\\bunlink\\b"; }
+                      { pattern = "\\bshred\\b"; }
+                      { pattern = "\\btruncate\\b"; }
+                      { pattern = "\\bfind\\b.*-delete\\b"; }
+                      { pattern = "\\bgit\\s+(rm|clean)\\b"; }
+                    ];
+                  };
+                };
+              };
+
+              # No bwrap confinement and no host/write-path prompts for
+              # terminal commands. rm -rf /, ~, . and .. stay blocked by
+              # Zed's built-in rules, which no setting can override.
+              sandbox_permissions.allow_unsandboxed = true;
             };
 
+            # fetch, filesystem, and git MCP servers were removed as redundant
+            # with Zed's built-in tools; web-search is the only one left.
             context_servers = {
-              fetch.command = "${pkgs.mcp-server-fetch}/bin/mcp-server-fetch";
-              filesystem = {
-                command = "${pkgs.mcp-server-filesystem}/bin/mcp-server-filesystem";
-                args = [ config.home.homeDirectory ];
-              };
-              git.command = "${pkgs.mcp-server-git}/bin/mcp-server-git";
               web-search = {
                 command = "${pkgs.uv}/bin/uvx";
                 args = [ "duckduckgo-mcp-server" ];
