@@ -49,13 +49,13 @@ run by `.githooks/pre-commit`) covers changed files in seconds.
 
 ## Known deviations (do not "fix")
 
-- `with-inputs.nix` injects a commit revision for `niri-stable` (npins resolves to an annotated tag; `niri-flake` needs the commit). Removing breaks eval.
+- `npins/inputs.nix` injects a commit revision for `niri-stable` (npins resolves to an annotated tag; `niri-flake` needs the commit). Removing breaks eval.
 - `aspecthub` sets `deployment.targetHost = null` — apply it with `colmena apply-local -f hive.nix` (not `colmena apply`). Bootstrap only.
 
 ## Working style
 
 - Edit first, build second. Repo is git-tracked; wrong edits are cheap.
-- Read ≤3 files, only what the task needs. Search with `command grep -nE` instead of reading whole files. Don't open `modules/den.nix`, `hive.nix`, `default.nix`, or `with-inputs.nix` "for context."
+- Read ≤3 files, only what the task needs. Search with `command grep -nE` instead of reading whole files. Don't open `modules/den.nix`, `hive.nix`, `default.nix`, or `npins/inputs.nix` "for context."
 - Trust the handoff — don't re-read to confirm it. Don't re-run the build if your edits didn't affect evaluation.
 - Missing path → ask the operator; don't explore.
 - One log line per action. Minimal diffs. Don't echo the handoff or duplicate command output.

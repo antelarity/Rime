@@ -1,7 +1,7 @@
 # Entry point: evaluate the aspect tree with Den under lib.evalModules.
-# with-inputs supplies a flake-compatible input set; hive.nix consumes the result.
+# npins/inputs.nix supplies a flake-compatible input set; hive.nix consumes the result.
 let
-  with-inputs = import ./with-inputs.nix;
+  inputs = import ./npins/inputs.nix;
 
   outputs =
     inputs:
@@ -21,4 +21,4 @@ let
     }).config;
 
 in
-with-inputs outputs
+inputs outputs
