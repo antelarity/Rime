@@ -1,25 +1,35 @@
-# DMS commits its palette before the template pass, so this hook always
-# sees the colours it was triggered for. Missing palette means DMS has
-# not run yet: stay a silent no-op and keep the seeded variant.
-colors="${XDG_CACHE_HOME:-$HOME/.cache}/dms/dms-colors.json"
+# Matugen renders the cursor template's colors.json before the post-hook chain
+# runs, so this hook always sees the palette it was triggered for. A missing
+# palette means Matugen has not run yet: stay a silent no-op and keep the seeded
+# variant.
+colors="${XDG_CONFIG_HOME:-$HOME/.config}/colors.json"
 [ -r "$colors" ] || exit 0
 
-variant="$(python3 "@pickVariant@" "$colors")" || exit 0
-[ -n "$variant" ] || exit 0
+selection="$(python3 "@pickVariant@" "$colors")" || exit 0
+[ -n "$selection" ] || exit 0
+mode="${selection%% *}"
+color="${selection##* }"
 
-target="@telaIcons@/$variant"
-[ -d "$target" ] || exit 0
+case "$mode" in
+  light) theme="Papirus-Light" ;;
+  *) mode="dark"; theme="Papirus-Dark" ;;
+esac
 
+# Repoint the farm's folder/user base links at the matched colour, then point
+# the stable name at that brightness. The farm is built during activation.
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 for root in "$data_home/icons" "$HOME/.icons"; do
-  link="$root/Tela-Matugen"
-  # Same artwork twice in a row: nothing to do.
-  if [ -L "$link" ] && [ "$(readlink "$link")" = "$target" ]; then
+  overlay="$root/Papirus-Matugen-$mode"
+  [ -d "$overlay" ] || continue
+  python3 "@retint@" "$overlay" "@papirusIcons@/$theme" "$color" || continue
+
+  link="$root/Papirus-Matugen"
+  # Same farm twice in a row: nothing to do.
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$overlay" ]; then
     continue
   fi
-  mkdir -p "$root"
-  # Replace atomically: readers see either the old or the new variant.
   tmp="$link.tmp.$$"
-  ln -sfn "$target" "$tmp"
+  # Replace atomically: readers see either the old or the new brightness.
+  ln -sfn "$overlay" "$tmp"
   mv -Tf "$tmp" "$link"
 done

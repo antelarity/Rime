@@ -4,6 +4,7 @@ let
   # Reusable aspects grouped by category; safe on both host and user.
   reuse = with den.aspects; [
     # apps
+    libreoffice
     zed
     zen
 
