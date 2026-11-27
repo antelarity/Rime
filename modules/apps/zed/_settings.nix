@@ -89,14 +89,22 @@
     };
 
     # Blanket auto-approval: every tool call runs without a prompt.
-    # Deletions are deliberately excluded — they fall through to
-    # "confirm" so removal of files/dirs still needs a human click.
+    # Only genuinely destructive operations are held for a human click —
+    # file/dir removal and history-rewriting git commands. Everything
+    # else runs unattended, including notify-send and pkexec (polkit
+    # still prompts the operator for the root password). sudo stays on
+    # confirm so a stray call cannot block a detached shell on a password
+    # prompt; AGENTS.md bans it in favour of pkexec.
     tool_permissions = {
       default = "allow";
       tools = {
         delete_path.default = "confirm";
         terminal = {
           default = "allow";
+          always_allow = [
+            { pattern = "^\\s*notify-send\\b"; }
+            { pattern = "^\\s*pkexec\\b"; }
+          ];
           always_confirm = [
             { pattern = "\\brm\\b"; }
             { pattern = "\\brmdir\\b"; }
@@ -107,9 +115,7 @@
             { pattern = "\\bgit\\s+(rm|clean)\\b"; }
             { pattern = "\\bgit\\s+reset\\s+--hard\\b"; }
             { pattern = "\\bgit\\s+push\\b.*(--force|-f)\\b"; }
-            { pattern = "\\bsudo\\b"; }
-            { pattern = "\\bnixos-rebuild\\b"; }
-            { pattern = "\\bcolmena\\s+apply\\b"; }
+            { pattern = "^\\s*sudo\\b"; }
             { pattern = "\\bdd\\b"; }
             { pattern = "\\bmkfs(\\.[a-z0-9]+)?\\b"; }
           ];
@@ -117,9 +123,10 @@
       };
     };
 
-    # No bwrap confinement and no host/write-path prompts for
-    # terminal commands. rm -rf /, ~, . and .. stay blocked by
-    # Zed's built-in rules, which no setting can override.
+    # Sandbox off entirely for agent terminal commands. This is what lets
+    # notify-send reach the session bus and pkexec reach polkit without an
+    # escalation prompt. rm -rf /, ~, . and .. stay blocked by Zed's
+    # built-in rules, which no setting can override.
     sandbox_permissions.allow_unsandboxed = true;
   };
 

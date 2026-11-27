@@ -46,6 +46,9 @@ run by `.githooks/pre-commit`) covers changed files in seconds.
 5. **Host-specific config** (host/user names, `deployment.*`, hardware) never lives in `modules/`.
 6. **No general Nix helpers** (`nh`, etc.). Colmena is the interface.
 7. **Never commit** unless explicitly instructed.
+8. **Never use `sudo`.** Root work goes through `pkexec <command>`; polkit prompts
+   the operator for the password. A detached shell must never block on an
+   interactive `sudo` password prompt.
 
 ## Known deviations (do not "fix")
 
@@ -68,9 +71,10 @@ heard:
   If the command cannot find the session bus, prefix it with
   `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/<uid>/bus`, where `<uid>` is the
   operator's `id -u`.
-- **Root via `pkexec`.** For anything that needs root, run `pkexec <command>` and
-  let the operator authenticate the polkit prompt by hand. Do not block a
-  background shell on an interactive `sudo` password prompt.
+- **Root via `pkexec`, never `sudo`.** For anything that needs root, run
+  `pkexec <command>` and let the operator authenticate the polkit prompt by
+  hand. `sudo` is banned (hard rule 8): it would block a detached shell on a
+  password prompt that no one sees.
 
 ## Working style
 
