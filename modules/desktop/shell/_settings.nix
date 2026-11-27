@@ -176,6 +176,10 @@
   popoutAnimationDuration = 500;
   modalAnimationDuration = 500;
   notificationAnimationDuration = 600;
+  # "Over fullscreen": put popups on the overlay layer, which niri composits
+  # above fullscreen windows. On the default top layer they are hidden behind
+  # a fullscreen app.
+  notificationOverlayEnabled = true;
   syncComponentAnimationSpeeds = false;
   springBounce = 0;
   motionEffect = 3;
