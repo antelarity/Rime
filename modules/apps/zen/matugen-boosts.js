@@ -6,7 +6,7 @@
   // the script.
   const LOG = "[matugen-boosts]";
   const COLORS = "@configHome@/colors.json";
-  const ZEN_CSS = "@configHome@/dms/zen.css";
+  const ZEN_CSS = "@shellZenCss@";
   const LOGFILE = "@cacheHome@/matugen-boosts.log";
   const SOCK = "@cacheHome@/matugen-boosts-zen.sock";
   // Only used when the socket cannot be bound; the normal path is the event.

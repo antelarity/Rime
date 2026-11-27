@@ -5,6 +5,7 @@
   matugenBoosts,
   userJs,
   fxAutoconfig,
+  shellRestart,
 }:
 {
   # Zen names every profile directory per install ("<salt>.Default Profile") and
@@ -86,10 +87,12 @@
     done
   '';
 
-  # Restarting DMS re-runs its Matugen pass, which rewrites dms/zen.css, so the
-  # new palette is on screen right after `colmena apply`. A missing unit (first
-  # install, no user session) must not fail the activation.
-  reloadMatugen = lib.hm.dag.entryAfter [ "zenProfiles" ] ''
-    run systemctl --user restart dms.service || true
-  '';
+  # Restarting the shell re-runs its Matugen pass, which rewrites the palette
+  # Zen imports, so the new colours are on screen right after `colmena apply`.
+  # A missing unit (first install, no user session) must not fail activation.
+  reloadMatugen = lib.hm.dag.entryAfter [ "zenProfiles" ] (
+    lib.optionalString (shellRestart != null) ''
+      run ${shellRestart} || true
+    ''
+  );
 }

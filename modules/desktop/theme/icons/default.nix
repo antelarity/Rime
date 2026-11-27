@@ -1,14 +1,13 @@
 { ... }:
 {
-  # Papirus ships one theme per brightness (Papirus-Dark / Papirus-Light) whose
-  # folder and home icons are symlinks to a coloured variant, defaulting to blue.
-  # The store theme is read-only, so a writeable symlink farm of each brightness
-  # is laid down in the user's icon dirs during activation. A Matugen hook then
-  # repoints the farm's base links at the folder colour nearest the palette's
-  # primary, and the stable "Papirus-Matugen" name follows the chosen
-  # brightness. GTK reads the name from settings.ini, and DMS and qt6ct are told
-  # to use it too, so the whole desktop follows the wallpaper without per-app
-  # configuration. Only folder/user icons are tinted; Papirus has no full-theme
+  # Papirus ships one theme per brightness (Papirus-Dark / Papirus-Light) and
+  # one real file per folder/user colour. Instead of copying the whole theme
+  # into a writable farm (300k+ entries, no icon-theme.cache, ~15s per icon
+  # lookup), this lays down a tiny overlay theme that inherits Papirus and only
+  # overrides the folder links. GTK, the shell, and qt6ct all read the stable
+  # name (theming.iconTheme.name); a Matugen hook repoints the links at the
+  # colour nearest the palette's primary each wallpaper, exactly like the
+  # cursor aspect. Only folder/home icons are tinted; Papirus has no full-theme
   # recolour.
   den.aspects.icons.homeManager =
     {
@@ -21,74 +20,72 @@
       papirus = pkgs.papirus-icon-theme;
       papirusIcons = "${papirus}/share/icons";
 
-      pickVariant = pkgs.writeText "papirus-variant.py" (builtins.readFile ./icons-pick-variant.py);
-      retint = pkgs.writeText "papirus-retint.py" (builtins.readFile ./icons-retint.py);
-
-      # Builds the writable symlink farm; used from activation, where the home
-      # profile's PATH is not yet present, so it carries its own interpreter.
-      farmBuilder = pkgs.writeShellApplication {
-        name = "papirus-farm";
-        runtimeInputs = [ pkgs.python3 ];
-        text = ''python3 ${./icons-farm.py} "$1" "$2"'';
-      };
-
+      # One tool owns both phases: `seed` builds the overlay during activation,
+      # and the bare invocation (what Matugen runs each wallpaper) repoints it.
       papirusHook = pkgs.writeShellApplication {
         name = "papirus-matugen";
         runtimeInputs = [
           pkgs.coreutils
-          pkgs.python3
+          pkgs.gnused
+          pkgs.jq
+          pkgs.gawk
         ];
-        text =
-          builtins.replaceStrings
-            [ "@pickVariant@" "@retint@" "@papirusIcons@" ]
-            [ "${pickVariant}" "${retint}" "${papirusIcons}" ]
-            (builtins.readFile ./icons-hook.sh);
+        text = builtins.replaceStrings
+          [ "@papirusIcons@" "@iconName@" ]
+          [ papirusIcons config.theming.iconTheme.name ]
+          (builtins.readFile ./icons-hook.sh);
       };
     in
     {
-      # gsettings-desktop-schemas makes org.gnome.desktop.interface resolvable:
-      # without it `gsettings` reports "No schemas installed" and any GNOME-aware
-      # app falls back to its built-in default instead of the Matugen theme.
-      home.packages = [
-        papirus
-        pkgs.gsettings-desktop-schemas
-      ];
+      options.theming.iconTheme.name = lib.mkOption {
+        type = lib.types.str;
+        default = "Papirus-Matugen";
+        description = ''
+          Stable icon-theme name the Matugen hook recolours per wallpaper. GTK,
+          the shell, and qt6ct all read this instead of a literal.
+        '';
+      };
 
-      gtk.iconTheme.name = "Papirus-Matugen";
+      config = {
+        # gsettings-desktop-schemas makes org.gnome.desktop.interface resolvable:
+        # without it `gsettings` reports "No schemas installed" and any GNOME-aware
+        # app falls back to its built-in default instead of the Matugen theme.
+        home.packages = [
+          papirus
+          pkgs.gsettings-desktop-schemas
+        ];
 
-      # Build a symlink farm per brightness so the folder links can be rewritten
-      # later. Matugen has not run yet on a fresh install, and settings.ini must
-      # never name a missing theme, so seed the stable name to the dark farm; the
-      # hook swaps it for the matched brightness on the first palette.
-      home.activation.papirusIconSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        for root in "${config.xdg.dataHome}/icons" "$HOME/.icons"; do
-          for mode in dark light; do
-            case "$mode" in
-              dark) src="${papirusIcons}/Papirus-Dark" ;;
-              *) src="${papirusIcons}/Papirus-Light" ;;
-            esac
-            ov="$root/Papirus-Matugen-$mode"
-            # (Re)build only when missing or the source store path moved.
-            if [ ! -f "$ov/.source" ] || [ "$(cat "$ov/.source")" != "$src" ]; then
-              run ${farmBuilder}/bin/papirus-farm "$src" "$ov"
-              printf '%s\n' "$src" > "$ov/.source"
-            fi
-          done
-          link="$root/Papirus-Matugen"
-          if [ ! -L "$link" ] || [ ! -e "$link" ]; then
-            run ln -sfn "$root/Papirus-Matugen-dark" "$link"
+        gtk.iconTheme.name = config.theming.iconTheme.name;
+
+        # The overlay is a real directory (not a link) so its index.theme can be
+        # rewritten in place. It inherits Papirus, keeping Papirus's
+        # icon-theme.cache valid, and only the folder links are ours to repoint.
+        # Matugen has not run yet on a fresh install, so seed it to dark/blue;
+        # rebuild only when the Papirus store path moves. `-L` re-seeds over the
+        # old implementation's symlink (a 300k-file farm, the 15s regression).
+        home.activation.papirusIconSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          ov="${config.xdg.dataHome}/icons/${config.theming.iconTheme.name}"
+          src="${papirusIcons}/Papirus"
+          if [ -L "$ov" ] || [ ! -f "$ov/.source" ] || [ "$(cat "$ov/.source")" != "$src" ]; then
+            run ${papirusHook}/bin/papirus-matugen seed "$ov"
           fi
-        done
-      '';
+          # Farms left behind by the old implementation; safe, known names.
+          run rm -rf \
+            "${config.xdg.dataHome}/icons/${config.theming.iconTheme.name}-dark" \
+            "${config.xdg.dataHome}/icons/${config.theming.iconTheme.name}-light" \
+            "$HOME/.icons/${config.theming.iconTheme.name}" \
+            "$HOME/.icons/${config.theming.iconTheme.name}-dark" \
+            "$HOME/.icons/${config.theming.iconTheme.name}-light"
+        '';
 
-      # Anchored on the cursor template like every other hook; order 30 keeps it
-      # behind the browser (10) and cursor (20) steps so a failure there cannot
-      # leave the icon links stale.
-      theming.matugen.hooks = [
-        {
-          order = 30;
-          package = papirusHook;
-        }
-      ];
+        # Order 30 keeps it behind the cursor (20) step whose template writes the
+        # colors.json this hook reads.
+        theming.matugen.hooks = [
+          {
+            order = 30;
+            package = papirusHook;
+          }
+        ];
+      };
     };
 }
