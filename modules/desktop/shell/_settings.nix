@@ -183,7 +183,7 @@
   syncComponentAnimationSpeeds = false;
   springBounce = 0;
   motionEffect = 3;
-  enableRippleEffects = true;
+  enableRippleEffects = false;
   reduceMotion = false;
   # Icon names come from theming.iconTheme.name (desktop/theme/icons); only the
   # per-mode probe is pinned here so the shell never reads settings.ini or
