@@ -111,6 +111,17 @@ in
       # on this machine with `sudo nixos-facter -o hosts/aspecthub/facter.json`.
       hardware.facter.reportPath = ./facter.json;
 
+      # facter.json was generated inside a container, so it records
+      # `"virtualisation": "container_other"` — a value NixOS does not know.
+      # NixOS enables `enableRedistributableFirmware` and CPU microcode only
+      # when facter reports bare metal (`virtualisation.none`), so this report
+      # silently skips both. Without linux-firmware the RTL8192EE card cannot
+      # load rtlwifi/rtl8192eefw.bin, no wlan0 appears, and NetworkManager
+      # finds no wifi networks at boot. Set both explicitly here; regenerate
+      # facter.json on the machine itself to correct the report.
+      hardware.enableRedistributableFirmware = true;
+      hardware.cpu.intel.updateMicrocode = true;
+
       boot.loader.limine.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;
       boot.kernelParams = [

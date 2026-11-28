@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   den.aspects.zed = {
     nixos = { ... }: {
@@ -26,7 +26,7 @@
             "make"
             "git-firefly"
           ];
-          userSettings = import ./_settings.nix { inherit pkgs config; };
+          userSettings = import ./_settings.nix { inherit pkgs config inputs; };
         };
 
         # Force the settings symlink.

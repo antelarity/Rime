@@ -1,4 +1,8 @@
-{ pkgs, config }:
+{
+  pkgs,
+  config,
+  inputs,
+}:
 {
   # Theme names are the shell's contract (desktop/shell.nix); stock Zed themes
   # are the fallback when no shell provides a palette.
@@ -11,7 +15,24 @@
 
   # The nix extension ships both nil and nixd; point nixd at its own
   # slot and turn nil off so only one server owns the buffer.
-  lsp.nixd.binary.path = "${pkgs.nixd}/bin/nixd";
+  lsp.nixd = {
+    binary.path = "${pkgs.nixd}/bin/nixd";
+
+    # nixd completion/definition is only as good as the expressions it is
+    # pointed at. Both use the host's own pkgs pin, never a channel, so what
+    # the editor offers matches what the machine actually builds.
+    initialization_options = {
+      nixpkgs.expr = "import ${pkgs.path} { }";
+      options = {
+        nixos.expr = "(import ${pkgs.path}/nixos { configuration = { }; }).options";
+        # The HM module set insists on home.stateVersion/username/homeDirectory
+        # being set before it yields an options tree; only the tree is read.
+        "home-manager".expr =
+          "(import ${inputs.home-manager}/modules { configuration = { home.stateVersion = \"25.05\"; home.username = \"user\"; home.homeDirectory = \"/home/user\"; }; pkgs = import ${pkgs.path} { }; }).options";
+      };
+      formatting.command = [ "nixfmt" ];
+    };
+  };
   languages.Nix.language_servers = [
     "nixd"
     "!nil"
