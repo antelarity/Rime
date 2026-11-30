@@ -72,10 +72,11 @@
           pkgs.glib
           pkgs.python3
         ];
-        text = builtins.replaceStrings
-          [ "@bash@" "@paletteFile@" ]
-          [ "${pkgs.bash}/bin/bash" config.theming.matugen.paletteFile ]
-          (builtins.readFile ./cursor-hook.sh);
+        text =
+          builtins.replaceStrings
+            [ "@bash@" "@paletteFile@" ]
+            [ "${pkgs.bash}/bin/bash" config.theming.matugen.paletteFile ]
+            (builtins.readFile ./cursor-hook.sh);
       };
     in
     {
