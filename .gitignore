@@ -9,6 +9,3 @@ result-*
 .DS_Store
 *.swp
 *~
-
-# Personal notes (not part of the repo)
-NIX-LEARNING.md
