@@ -1,11 +1,7 @@
 { inputs, ... }:
 {
   den.aspects.zed = {
-    nixos = { ... }: {
-      # Same endpoint as the language_models block below; tools that only read
-      # the base URL from the environment get it from here.
-      environment.sessionVariables.POLZA_BASE_URL = "https://polza.ai/api/v1";
-    };
+    nixos.environment.sessionVariables.POLZA_BASE_URL = "https://polza.ai/api/v1";
 
     homeManager =
       {
@@ -14,15 +10,18 @@
         lib,
         ...
       }:
-
-      let
-        zedWithKeys = import ./_package.nix { inherit pkgs config; };
-      in
       {
         programs.zed-editor = {
           enable = true;
-          package = zedWithKeys;
-          # Declarative, read-only settings.json (no runtime jq merge).
+          package = pkgs.symlinkJoin {
+            name = "zed-editor-polza";
+            paths = [ pkgs.zed-editor ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              wrapProgram $out/bin/zeditor \
+                --run 'export POLZA_API_KEY="$(cat ${config.sops.secrets."polza_api_key".path} 2>/dev/null)"'
+            '';
+          };
           mutableUserSettings = false;
           extensions = [
             "nix"
@@ -41,7 +40,6 @@
           };
         };
 
-        # Force the settings symlink.
         xdg.configFile."zed/settings.json".force = true;
       };
   };
