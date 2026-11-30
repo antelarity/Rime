@@ -40,7 +40,7 @@ A few seams are shared on purpose; keep them explicit instead of adding new hard
 
 Builds all hosts locally. Must end with `All done!`. Apply via `colmena apply -f hive.nix --on <machine>` over the Rayfish mesh.
 
-Local-only hosts (`deployment.targetHost = null`, e.g. `aspecthub`) are applied with `colmena apply-local -f hive.nix` — `colmena apply` skips them and reports `All done!` without doing anything.
+Local-only hosts (`deployment.targetHost = null`, e.g. `rime`) are applied with `colmena apply-local -f hive.nix` — `colmena apply` skips them and reports `All done!` without doing anything.
 
 Fast loop: `colmena build -f hive.nix --on <machine>` scopes evaluation to one
 host. Parse-only: `nix-instantiate --parse <file>`. `./scripts/check.sh` (also
@@ -62,7 +62,7 @@ run by `.githooks/pre-commit`) covers changed files in seconds.
 ## Known deviations (do not "fix")
 
 - `npins/inputs.nix` injects `rev`/`shortRev` and a fixed `lastModifiedDate` for `niri-stable` (npins resolves it to an annotated tag, but `niri-flake` keys stable versions by the underlying commit). Removing breaks eval.
-- `aspecthub` sets `deployment.targetHost = null` — apply it with `colmena apply-local -f hive.nix` (not `colmena apply`). Bootstrap only.
+- `rime` sets `deployment.targetHost = null` — apply it with `colmena apply-local -f hive.nix` (not `colmena apply`). Bootstrap only.
 
 ## Running in the background
 
@@ -73,7 +73,7 @@ heard:
   operator's confirmation and was not auto-accepted, a failure, a decision only
   the operator can make, a long build finishing — send a desktop notification:
 
-      notify-send "AspectHub agent" "<one line about what happened>"
+      notify-send "Rime agent" "<one line about what happened>"
 
   `notify-send` comes from `modules/tools/libnotify.nix` and is rendered by the
   DMS notification daemon. Spam is fine; it is how the operator follows along.
