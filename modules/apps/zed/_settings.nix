@@ -32,7 +32,7 @@
 
   # Zed ignores api_key in settings.json; wrapper exports POLZA_API_KEY
   language_models.openai_compatible.polza = {
-    api_url = "https://polza.ai";
+    api_url = "https://polza.ai/api/v1";
     available_models = [
       {
         name = "deepseek/deepseek-v4.1-flash";
@@ -52,21 +52,6 @@
     ];
   };
 
-  # Native provider streams properly; wrapper exports a dummy key to satisfy Zed
-  language_models."llama.cpp" = {
-    api_url = "http://127.0.0.1:8080";
-    auto_discover = false;
-    context_window = 24576;
-    available_models = [
-      {
-        name = "qwen3.6-35b-a3b";
-        display_name = "Qwen3.6 35B A3B (local)";
-        max_tokens = 24576;
-        supports_tools = true;
-      }
-    ];
-  };
-
   agent = {
     auto_compact.enabled = false;
     default_model = {
@@ -74,23 +59,19 @@
       model = "deepseek/deepseek-v4.1-flash";
     };
     tool_permissions.default = "allow";
-    terminal.max_output_bytes = 8192; # Caps command output at 8 KB
+    terminal.max_output_bytes = 8192;
     # Required so notify-send and pkexec can reach the session bus / polkit
     sandbox_permissions.allow_unsandboxed = true;
   };
 
   context_servers = {
     nixos.command = lib.getExe pkgs.mcp-nixos;
-    context7.url = "https://context7.com";
+    context7.url = "https://mcp.context7.com/mcp";
   };
 
-  # Disable background edit predictions (saves tokens/requests on every keystroke)
   features.edit_prediction_provider = "none";
-
-  # Disable telemetry and background extension auto-updates
   telemetry = {
     diagnostics = false;
     metrics = false;
   };
-  auto_update_extensions = false;
 }
