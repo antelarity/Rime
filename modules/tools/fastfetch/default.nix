@@ -30,10 +30,11 @@
           pkgs.imagemagick
           pkgs.jq
         ];
-        text = builtins.replaceStrings
-          [ "@configHome@" "@paletteFile@" ]
-          [ config.xdg.configHome config.theming.matugen.paletteFile ]
-          (builtins.readFile ./fastfetch-recolour.sh);
+        text =
+          builtins.replaceStrings
+            [ "@configHome@" "@paletteFile@" ]
+            [ config.xdg.configHome config.theming.matugen.paletteFile ]
+            (builtins.readFile ./fastfetch-recolour.sh);
       };
     in
     {

@@ -6,13 +6,15 @@ let
   # Where the installed shell keeps its wallpaper palette. Null when no shell
   # provides one: the import line disappears and Zen keeps its own colours.
   palette = config.shell.palette.zen;
-  paletteImport =
-    if palette == null then "" else ''@import url("file://${palette}");'';
+  paletteImport = if palette == null then "" else ''@import url("file://${palette}");'';
 
-  substitutePalette = builtins.replaceStrings [ "@configHome@" "@shellPaletteImport@" ] [
-    configHome
-    paletteImport
-  ];
+  substitutePalette =
+    builtins.replaceStrings
+      [ "@configHome@" "@shellPaletteImport@" ]
+      [
+        configHome
+        paletteImport
+      ];
 
   # Zen tints pages itself: a Boost carries HSL knobs (dotAngleDeg/saturation/
   # brightness) that its own colour-boost engine applies per domain. The script
@@ -21,7 +23,11 @@ let
   matugenBoosts = pkgs.writeText "matugen-boosts.uc.js" (
     builtins.replaceStrings
       [ "@configHome@" "@cacheHome@" "@shellZenCss@" ]
-      [ configHome cacheHome (if palette == null then "" else palette) ]
+      [
+        configHome
+        cacheHome
+        (if palette == null then "" else palette)
+      ]
       (builtins.readFile ./matugen-boosts.js)
   );
 
