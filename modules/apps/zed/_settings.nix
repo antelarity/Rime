@@ -74,6 +74,7 @@
       model = "deepseek/deepseek-v4.1-flash";
     };
     tool_permissions.default = "allow";
+    terminal.max_output_bytes = 8192; # Caps command output at 8 KB
     # Required so notify-send and pkexec can reach the session bus / polkit
     sandbox_permissions.allow_unsandboxed = true;
   };
@@ -82,4 +83,14 @@
     nixos.command = lib.getExe pkgs.mcp-nixos;
     context7.url = "https://context7.com";
   };
+
+  # Disable background edit predictions (saves tokens/requests on every keystroke)
+  features.edit_prediction_provider = "none";
+
+  # Disable telemetry and background extension auto-updates
+  telemetry = {
+    diagnostics = false;
+    metrics = false;
+  };
+  auto_update_extensions = false;
 }
