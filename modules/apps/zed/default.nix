@@ -8,7 +8,7 @@
     };
 
     homeManager =
-      { pkgs, config, ... }:
+      { pkgs, config, lib, ... }:
 
       let
         zedWithKeys = import ./_package.nix { inherit pkgs config; };
@@ -26,7 +26,7 @@
             "make"
             "git-firefly"
           ];
-          userSettings = import ./_settings.nix { inherit pkgs config inputs; };
+          userSettings = import ./_settings.nix { inherit pkgs config lib inputs; };
         };
 
         # Force the settings symlink.
