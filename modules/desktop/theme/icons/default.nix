@@ -30,10 +30,11 @@
           pkgs.jq
           pkgs.gawk
         ];
-        text = builtins.replaceStrings
-          [ "@papirusIcons@" "@iconName@" "@paletteFile@" ]
-          [ papirusIcons config.theming.iconTheme.name config.theming.matugen.paletteFile ]
-          (builtins.readFile ./icons-hook.sh);
+        text =
+          builtins.replaceStrings
+            [ "@papirusIcons@" "@iconName@" "@paletteFile@" ]
+            [ papirusIcons config.theming.iconTheme.name config.theming.matugen.paletteFile ]
+            (builtins.readFile ./icons-hook.sh);
       };
     in
     {

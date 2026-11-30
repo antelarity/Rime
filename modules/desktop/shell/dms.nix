@@ -5,7 +5,8 @@
       shell.ownsSession = true;
     };
 
-    homeManager = { config, pkgs, ... }:
+    homeManager =
+      { config, pkgs, ... }:
       let
         settings = import ./_settings.nix;
       in
