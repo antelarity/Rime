@@ -6,4 +6,4 @@
 - **Root:** `pkexec <cmd>` only. Never `sudo` (hangs detached shells).
 - **Stop & Notify:** On any blocker, ambiguity, multiple choices, or prompt deviation, **stop immediately**, do not guess, and run: `notify-send "Rime agent" "<1-line summary>"`.
 - **Fearless Nix:** Repo is git-tracked and Nix generations are atomic/rollback-safe. You cannot brick the system—edit directly and test fast (`colmena build --on <host>`).
-- **Token Budget:** You are strictly token-limited. Prefix shell commands (`git`, `rg`, `ls`, `find`, `json`) with `rtk`, use `ast-grep` for Nix searches, and pipe large logs/diffs to `qwen-ask "<task>"` to summarize locally. Never read whole files or dump full logs; reply in terse bullets.
+- **Token Budget:** You are strictly token-limited. Batch tool calls in parallel, keep reasoning brief, and reply in terse bullets. Prefix shell commands (`git`, `rg`, `ls`, `find`, `json`) with `rtk`, use `ast-grep` for Nix searches, and pipe bulky outputs/logs/diffs (`<20k` tokens) to `qwen-ask "<task>"` to summarize for free instead of dumping them into context. Use narrow MCP queries only when `nixd` diagnostics aren't enough.
