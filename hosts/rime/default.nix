@@ -91,6 +91,8 @@ let
     unimatrix
     wl-clipboard
     rtk
+    ast-grep
+    qwen-ask
 
     # user
     xdg

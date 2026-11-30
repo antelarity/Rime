@@ -7,7 +7,7 @@ let
 
   # Discover hosts/*/default.nix; the directory name is the node name.
   hostFiles = ((inputs.import-tree.addPath ./hosts).match ".*/default\\.nix").files;
-  nameOf = p: builtins.baseNameOf (builtins.dirOf p);
+  nameOf = p: baseNameOf (dirOf p);
 
   nodes = builtins.listToAttrs (
     map (
