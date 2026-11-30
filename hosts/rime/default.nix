@@ -97,10 +97,10 @@ let
 in
 {
   # Host and user bind to aspects of the same name.
-  den.hosts.x86_64-linux.aspecthub.users.nixidev.classes = [ "homeManager" ];
+  den.hosts.x86_64-linux.rime.users.antelarity.classes = [ "homeManager" ];
 
   # Boot, hardware, and transport.
-  den.aspects.aspecthub = {
+  den.aspects.rime = {
     includes = reuse ++ [
       den.aspects.home-manager
       den.aspects.rayfish
@@ -108,7 +108,7 @@ in
 
     nixos = {
       # nixos-facter report replaces a hand-maintained hardware.nix; regenerate
-      # on this machine with `sudo nixos-facter -o hosts/aspecthub/facter.json`.
+      # on this machine with `sudo nixos-facter -o hosts/rime/facter.json`.
       hardware.facter.reportPath = ./facter.json;
 
       # facter.json was generated inside a container, so it records
@@ -176,7 +176,7 @@ in
   };
 
   # User content (home-manager) comes from the same aspects.
-  den.aspects.nixidev.includes = reuse;
+  den.aspects.antelarity.includes = reuse;
 
   # This host's encrypted secrets (modules/security/secrets.nix).
   secretsFile = ./secrets.yaml;

@@ -15,15 +15,15 @@
       };
     };
     default = {
-      name = "nixidev";
-      home = "/home/nixidev";
+      name = "antelarity";
+      home = "/home/antelarity";
     };
   };
 
   # The user aspect is named after the user: den.hosts.<system>.<host>.users.<user>
   # resolves this. Den's batteries provide the normal-user entry, groups, and
   # zsh shell.
-  config.den.aspects.nixidev = {
+  config.den.aspects.antelarity = {
     includes = [
       den.batteries.define-user
       den.batteries.primary-user
