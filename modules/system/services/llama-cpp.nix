@@ -13,18 +13,17 @@
           hf-repo = "unsloth/Qwen3.6-35B-A3B-GGUF:Q4_K_M";
           alias = "qwen3.6-35b-a3b";
 
-          # 1 slot + no vision projector + 31 CPU MoE layers leaves ~500 MiB VRAM headroom on 8 GiB GPU
           parallel = 1;
           no-mmproj = true;
+          no-warmup = true;
           n-gpu-layers = 99;
-          n-cpu-moe = 31;
+          n-cpu-moe = 32;
           ctx-size = 24576;
           batch-size = 1024;
           ubatch-size = 512;
           flash-attn = "on";
           cache-type-k = "q8_0";
           cache-type-v = "q8_0";
-          load-mode = "none";
           threads = 6;
           reasoning-budget = 0;
           sleep-idle-seconds = 300;
@@ -41,6 +40,8 @@
               "video"
               "render"
             ];
+            TimeoutStartSec = 90;
+            TimeoutStopSec = 10;
             ExecStartPost = "${pkgs.bash}/bin/bash -c 'u=http://127.0.0.1; until ${pkgs.curl}/bin/curl -sf \"$u:8081/health\" >/dev/null; do kill -0 \"$MAINPID\" 2>/dev/null || exit 1; sleep 0.2; done'";
           };
         };
