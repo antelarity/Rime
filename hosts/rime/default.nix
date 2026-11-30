@@ -90,6 +90,7 @@ let
     terminal-rain-lightning
     unimatrix
     wl-clipboard
+    rtk
 
     # user
     xdg
