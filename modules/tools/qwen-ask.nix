@@ -34,17 +34,20 @@
 
             jq -n --arg c "$content" '{
               model: "qwen3.6-35b-a3b",
-              messages: [{ role: "user", content: $c }],
+              messages: [
+                { role: "system", content: "Terse CLI worker. Output only the requested result—no greetings, filler, or sign-offs." },
+                { role: "user", content: $c }
+              ],
               temperature: 0.2
             }' | curl -fsS \
-              --retry 10 \
+              --retry 25 \
               --retry-delay 1 \
-              --retry-connrefused \
+              --retry-all-errors \
               --connect-timeout 5 \
               --max-time 120 \
               "$proto://$host:$port/$path" \
               -H "Content-Type: application/json" \
-              -d @- | jq -er '.choices[0].message.content'
+              -d @- | jq -er '.choices | first | .message.content'
           '';
         })
       ];
