@@ -49,8 +49,8 @@
           # per-mode flag stays in the shell settings so it never probes
           # settings.ini or GSettings.
           settings = settings // {
-            iconThemeDark = config.theming.iconTheme.name;
-            iconThemeLight = config.theming.iconTheme.name;
+            iconThemeDark = config.rime.theme.icons.dark;
+            iconThemeLight = config.rime.theme.icons.light;
           };
           niri.includes = {
             enable = true;

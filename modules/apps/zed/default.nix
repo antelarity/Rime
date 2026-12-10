@@ -11,6 +11,8 @@
         ...
       }:
       {
+        imports = [ ./_themes.nix ];
+
         programs.zed-editor = {
           enable = true;
           package = pkgs.symlinkJoin {
@@ -22,7 +24,6 @@
                 --run 'export POLZA_API_KEY="$(cat ${config.sops.secrets."polza_api_key".path} 2>/dev/null)"'
             '';
           };
-          mutableUserSettings = false;
           extensions = [
             "nix"
             "toml"
@@ -39,8 +40,6 @@
               ;
           };
         };
-
-        xdg.configFile."zed/settings.json".force = true;
       };
   };
 }

@@ -20,13 +20,6 @@
           package = pkgs.adw-gtk3;
         };
 
-        # GTK4 ignores gtk-theme-name and reads the same names from user CSS.
-        gtk3.extraCss = lib.optionalString (
-          config.shell.palette.gtk != null
-        ) ''@import url("${config.shell.palette.gtk}");'';
-        gtk4.extraCss = lib.optionalString (
-          config.shell.palette.gtk != null
-        ) ''@import url("${config.shell.palette.gtk}");'';
       };
 
       # qt6ct is the Qt6 platform theme plugin; DMS also treats its presence as
@@ -41,18 +34,12 @@
         QT_PLUGIN_PATH = "${pkgs.qt6Packages.qt6ct}/${pkgs.qt6.qtbase.qtPluginPrefix}";
       };
 
-      # qt6ct has no non-interactive way to pick a scheme, so name it here. The
-      # path is one of the shell's own Matugen outputs, regenerated per wallpaper.
+      # Qt6 follows the xdg-desktop-portal color-scheme, which rime-theme-apply
+      # flips via gsettings, so no per-wallpaper palette write is needed.
       xdg.configFile."qt6ct/qt6ct.conf".text = ''
         [Appearance]
-        custom_palette=true
-      ''
-      + lib.optionalString (config.shell.palette.qt != null) ''
-        color_scheme_path=${config.shell.palette.qt}
-      ''
-      + ''
-        # Stable name the icons aspect repoints per wallpaper.
-        icon_theme=${config.theming.iconTheme.name}
+        style=Fusion
+        custom_palette=false
       '';
     };
 }
