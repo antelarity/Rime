@@ -12,56 +12,35 @@
         hash = "sha256-xZ9XcH7rtLaTOQABKtg0ltTXJLn+Y/P5wZZ0t34EIh0=";
       };
 
-      # Matugen template: fastfetch parses hex colours into 24-bit SGR itself, so
-      # the palette stays in the generated scheme instead of literal escape codes.
-      # output/text = on_surface, separator = outline, keys/title = primary.
-      matugenTemplate = pkgs.writeText "matugen-fastfetch.jsonc" (
-        builtins.replaceStrings [ "@configHome@" ] [ config.xdg.configHome ] (
-          builtins.readFile ./fastfetch.jsonc
-        )
-      );
-
-      # Recolour the logo from the primary in colors.json: it lands synchronously,
-      # whereas the generated fastfetch config is still stale while hooks run.
-      recolourLogo = pkgs.writeShellApplication {
-        name = "matugen-fastfetch";
-        runtimeInputs = [
-          pkgs.coreutils
-          pkgs.imagemagick
-          pkgs.jq
-        ];
-        text =
-          builtins.replaceStrings
-            [ "@configHome@" "@paletteFile@" ]
-            [ config.xdg.configHome config.theming.matugen.paletteFile ]
-            (builtins.readFile ./fastfetch-recolour.sh);
-      };
+      # fastfetch parses hex colours into 24-bit SGR itself, so the palette
+      # stays as hex values instead of literal escape codes. Only the colour
+      # fields are substituted; logo/modules/separator are preserved verbatim.
+      render =
+        colors:
+        builtins.replaceStrings
+          [ "@configHome@" "@keys@" "@title@" "@separator@" ]
+          [ config.xdg.configHome colors.keys colors.title colors.separator ]
+          (builtins.readFile ./fastfetch.jsonc);
     in
     {
-      # fastfetch's config is wallpaper-owned: Matugen renders the template below
-      # into ~/.config/fastfetch/config.jsonc on every palette change, so that path
-      # must not be a home-manager file. Only the package is declared.
       home.packages = [ pkgs.fastfetch ];
 
-      # The fastfetch hook reads this as the recolour source; the generated PNG next to
-      # it is Matugen-owned and therefore never a home-manager file.
+      # The vendored webp the logo references; never generated/owned elsewhere.
       home.file.".config/fastfetch/images/nixos-logo.webp".source = logo;
 
-      xdg.configFile."matugen/templates/fastfetch.jsonc".source = matugenTemplate;
+      # fastfetch has no live reload; it reads the config on next launch. A
+      # symlink, not a store copy, so the next launch after a theme switch reads
+      # the freshly written state file without a rebuild.
+      xdg.configFile."fastfetch/config.jsonc".source =
+        config.lib.file.mkOutOfStoreSymlink "${config.xdg.stateHome}/rime/active/fastfetch.conf";
 
-      # Rendered after the cursor template, whose colors.json carries the primary
-      # the logo is recoloured with.
-      theming.matugen = {
-        templates.fastfetch = {
-          input = "${config.xdg.configHome}/matugen/templates/fastfetch.jsonc";
-          output = "${config.xdg.configHome}/fastfetch/config.jsonc";
-        };
-        hooks = [
-          {
-            order = 30;
-            package = recolourLogo;
-          }
-        ];
+      # Register the rendered configs so rime-theme-apply writes them to
+      # $XDG_STATE_HOME/rime/active/fastfetch.conf for the symlink above.
+      rime.theme.apps.fastfetch = {
+        write = "mkOutOfStoreSymlink";
+        dark = render config.rime.theme.palette.dark.fastfetch;
+        light = render config.rime.theme.palette.light.fastfetch;
+        reload = "";
       };
     };
 }

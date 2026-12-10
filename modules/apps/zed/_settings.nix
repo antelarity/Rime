@@ -6,9 +6,9 @@
 }:
 {
   theme = {
-    mode = "dark";
-    dark = config.shell.zedTheme.dark;
-    light = config.shell.zedTheme.light;
+    mode = "system";
+    light = "Rime Light";
+    dark = "Rime Dark";
   };
   buffer_font_family = "Fira Code";
 

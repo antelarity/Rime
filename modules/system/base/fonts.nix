@@ -6,6 +6,13 @@
       nerd-fonts.symbols-only
       material-symbols
       inter
+      (pkgs.google-fonts.override {
+        fonts = [
+          "Doto"
+          "Space Grotesk"
+          "Space Mono"
+        ];
+      })
     ];
     fonts.fontconfig.defaultFonts = {
       sansSerif = [ "Inter" ];

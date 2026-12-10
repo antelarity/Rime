@@ -16,7 +16,7 @@
       };
     };
 
-    homeManager = { lib, ... }: {
+    homeManager = { config, lib, ... }: {
       options.shell = {
         restart = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
@@ -76,6 +76,14 @@
             description = "Zed theme name for the shell's light palette.";
           };
         };
+      };
+
+      # Default the shell's palette seams from the rime-theme palette. DMS/DUX
+      # still set these at normal priority; this only supplies a fallback so
+      # the shell contract and rime.theme agree.
+      config = {
+        shell.zedTheme.dark = lib.mkDefault config.rime.theme.palette.dark.zed.name;
+        shell.zedTheme.light = lib.mkDefault config.rime.theme.palette.light.zed.name;
       };
     };
   };

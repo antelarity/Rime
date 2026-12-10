@@ -12,9 +12,8 @@ let
     cursor
     dms
     dux
-    icons
-    matugen
     niri
+    rime-theme
     shell
     theming
 
