@@ -301,8 +301,6 @@ let
 	'';
 in
 {
-	stylix.targets.hyprland.enable = false;
-
 	# Units of the session, as the shell is: one that falls is started again. nm-applet answers
 	# NetworkManager when a network asks for what the shell doesn't (802.1X, a VPN).
 	systemd.user.services = lib.mapAttrs (name: command:

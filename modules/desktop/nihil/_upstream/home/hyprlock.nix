@@ -303,8 +303,6 @@ let
 	];
 in
 {
-	stylix.targets.hyprlock.enable = false;
-
 	home.packages = [ lockGlass ];
 
 	xdg.dataFile."nihil/hyprlock-plain.conf".source = plainLook;
