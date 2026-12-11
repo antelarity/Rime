@@ -31,7 +31,7 @@ in
           "plymouth-quit-wait.service"
         ];
         serviceConfig = {
-          ExecStart = "${autologin_on_7}/bin/autologin ${identity.name} ${config.programs.niri.package}/bin/niri-session";
+          ExecStart = "${autologin_on_7}/bin/autologin ${identity.name} ${config.programs.hyprland.package}/bin/Hyprland";
           Type = "simple";
           IgnoreSIGPIPE = "no";
           SendSIGHUP = "yes";
