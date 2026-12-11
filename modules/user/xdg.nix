@@ -1,8 +1,7 @@
 { ... }:
 {
   den.aspects.xdg.homeManager = { config, pkgs, ... }: {
-    # gtk.enable only: the cursor theme comes from rime.theme.cursor via
-    # desktop/theme/cursor/, so nothing here pins it.
+    # GTK and the cursor theme are set by the nihil aspect.
     gtk.enable = true;
 
     # user-dirs.dirs gives every tool a $XDG_PICTURES_DIR. Screenshot tools

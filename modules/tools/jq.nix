@@ -1,7 +1,7 @@
 { ... }:
 {
   den.aspects.jq.homeManager = { pkgs, ... }: {
-    # rime-theme-apply reads its app registry with jq.
+    # jq for scripting and JSON.
     home.packages = [ pkgs.jq ];
   };
 }
