@@ -10,12 +10,8 @@ let
 
     # desktop
     cursor
-    dms
-    dux
     nihil
-    niri
     rime-theme
-    shell
     theming
 
     # development

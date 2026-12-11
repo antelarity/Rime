@@ -6,7 +6,13 @@ let
 	t = nihil.tokens;
 	quickshell = pkgs.quickshell;
 	profile = "${config.home.profileDirectory}/bin";
-	iconTheme = config.gtk.iconTheme.name;
+	# Upstream sets gtk.iconTheme in home/gtk.nix; Rime's theming owns GTK, so
+	# fall back when it is unset rather than assuming a set.
+	iconTheme =
+		if config.gtk.iconTheme == null || config.gtk.iconTheme.name == null then
+			"Adwaita"
+		else
+			config.gtk.iconTheme.name;
 	# The calendars subscribed to in Preferences, read into what the shell shows (home/calendar).
 	calendar = import ./calendar { inherit pkgs; };
 

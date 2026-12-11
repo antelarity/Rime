@@ -12,14 +12,11 @@
         ./users.nix
         ./packages.nix
         ./hyprland.nix
-        ./regreet.nix
-        ./greeter.nix
         ./desktop.nix
         ./storage.nix
         ./nix.nix
         ./plymouth.nix
         ./boot-sound.nix
-        ./stylix.nix
         ./direnv.nix
         ./nihil.nix
         ./nihil-cli.nix
