@@ -8,13 +8,13 @@
       ...
     }:
     {
-      # The shell writes its GTK and Qt colour files on every wallpaper change,
-      # but does not necessarily wire them in. These declarations do that wiring,
-      # so GTK and Qt apps follow the wallpaper by themselves.
+      # rime-theme-apply flips the xdg-desktop-portal colour-scheme and rewrites
+      # the app colour files. These declarations wire GTK and Qt into that system
+      # so native apps follow the active mode.
       gtk = {
         # GTK3 takes its named colours from adw-gtk3, which backports the
-        # libadwaita names the Matugen template defines. settings.ini selects it
-        # because no dconf daemon runs here for gsettings writes to persist.
+        # libadwaita named colours. settings.ini selects it because no dconf
+        # daemon runs here for gsettings writes to persist.
         theme = {
           name = "adw-gtk3";
           package = pkgs.adw-gtk3;
@@ -22,8 +22,7 @@
 
       };
 
-      # qt6ct is the Qt6 platform theme plugin; DMS also treats its presence as
-      # the signal that Qt apps want theming at all.
+      # qt6ct is the Qt6 platform theme plugin that applies the colour scheme.
       home.packages = [ pkgs.qt6Packages.qt6ct ];
 
       home.sessionVariables = {

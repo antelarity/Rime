@@ -1,11 +1,5 @@
-dank-qml-common	github:duxlabs-dev/dux-qml-common
 den	github:denful/den
 disko	github:nix-community/disko
-dms	github:duxlabs-dev/dux-shell/stable
-dux-calendar	github:duxlabs-dev/dux-calendar
-dux-files	github:duxlabs-dev/dux-files
-dux-qt-base	github:duxlabs-dev/dux-qt-base
-dux-search	github:duxlabs-dev/dux-search
 flake-compat	github:NixOS/flake-compat
 flake-file	github:denful/flake-file
 home-manager	github:nix-community/home-manager/master
