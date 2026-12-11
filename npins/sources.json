@@ -1,18 +1,5 @@
 {
   "pins": {
-    "dank-qml-common": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "duxlabs-dev",
-        "repo": "dux-qml-common"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "cfd1daa02e437ea9b18db50873d3796f7861f93b",
-      "url": "https://github.com/duxlabs-dev/dux-qml-common/archive/cfd1daa02e437ea9b18db50873d3796f7861f93b.tar.gz",
-      "hash": "sha256-VtvfFyMBL+Zqi4iX6xgEZkxEpA7yekxvEHhSJKT5zxU="
-    },
     "den": {
       "type": "Git",
       "repository": {
@@ -41,71 +28,6 @@
       "revision": "56ef5e72fec74b993ad0973b2dfa4eadeb48ba41",
       "url": "https://api.github.com/repos/nix-community/disko/tarball/refs/tags/v1.13.0",
       "hash": "sha256-CNzzBsRhq7gg4BMBuTDObiWDH/rFYHEuDRVOwCcwXw4="
-    },
-    "dms": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "duxlabs-dev",
-        "repo": "dux-shell"
-      },
-      "branch": "stable",
-      "submodules": false,
-      "revision": "43255a46ea01e9d0de1fe8ce9897c0d71566b2a8",
-      "url": "https://github.com/duxlabs-dev/dux-shell/archive/43255a46ea01e9d0de1fe8ce9897c0d71566b2a8.tar.gz",
-      "hash": "sha256-D8Ps69xp345EKBDqgznn5kDeb2UEOtNX5+wChMKGBDo="
-    },
-    "dux-calendar": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "duxlabs-dev",
-        "repo": "dux-calendar"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "dfbed6979f61186876140270aa78b164c9a01aa7",
-      "url": "https://github.com/duxlabs-dev/dux-calendar/archive/dfbed6979f61186876140270aa78b164c9a01aa7.tar.gz",
-      "hash": "sha256-FMhDSkWikcFSa4ceIZHQOePr+7dYfgKOGVld4cGf9pU="
-    },
-    "dux-files": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "duxlabs-dev",
-        "repo": "dux-files"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "2a6305ac2c139aa16e7f75e3c500436664c26f60",
-      "url": "https://github.com/duxlabs-dev/dux-files/archive/2a6305ac2c139aa16e7f75e3c500436664c26f60.tar.gz",
-      "hash": "sha256-44/iX2CoieiESb2+wHKcsLldRr+ieYH/3mxkFNcWR7c="
-    },
-    "dux-qt-base": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "duxlabs-dev",
-        "repo": "dux-qt-base"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "3a8054f83cea41dd8d8e742af388ed898520a43a",
-      "url": "https://github.com/duxlabs-dev/dux-qt-base/archive/3a8054f83cea41dd8d8e742af388ed898520a43a.tar.gz",
-      "hash": "sha256-Xie/ePtpGW/uM+9X0gQKc5JcAfvT+TxVRnobxhzf9rc="
-    },
-    "dux-search": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "duxlabs-dev",
-        "repo": "dux-search"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "a25a7be5626ef4776a1600b1013583cff5ed71f9",
-      "url": "https://github.com/duxlabs-dev/dux-search/archive/a25a7be5626ef4776a1600b1013583cff5ed71f9.tar.gz",
-      "hash": "sha256-gZENm8lqgHN4UIg7pceXZEvYRy4UkbnW5cdsz2l1f3E="
     },
     "flake-compat": {
       "type": "GitRelease",

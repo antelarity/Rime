@@ -1,15 +1,14 @@
 { ... }:
 {
   den.aspects.xdg.homeManager = { config, pkgs, ... }: {
-    # gtk.enable only: the cursor theme is wallpaper-owned and set through
-    # gsettings by the Matugen hook, so nothing here pins it
-    # (desktop/theme/cursor/).
+    # gtk.enable only: the cursor theme comes from rime.theme.cursor via
+    # desktop/theme/cursor/, so nothing here pins it.
     gtk.enable = true;
 
-    # user-dirs.dirs gives every tool a $XDG_PICTURES_DIR. DMS builds its
-    # screenshot path as <PicturesLocation>/Screenshots (NiriService.qml), and
-    # a missing user-dirs.dirs leaves that location empty, so screenshots
-    # would not land in ~/Pictures/Screenshots.
+    # user-dirs.dirs gives every tool a $XDG_PICTURES_DIR. Screenshot tools
+    # build their save path as <PicturesLocation>/Screenshots, and a missing
+    # user-dirs.dirs leaves that location empty, so screenshots would not land
+    # in ~/Pictures/Screenshots.
     xdg.enable = true;
     xdg.userDirs = {
       enable = true;

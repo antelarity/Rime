@@ -1,7 +1,7 @@
 { ... }:
 {
   den.aspects.jq.homeManager = { pkgs, ... }: {
-    # The cursor hook reads Matugen's colors.json with jq.
+    # rime-theme-apply reads its app registry with jq.
     home.packages = [ pkgs.jq ];
   };
 }
