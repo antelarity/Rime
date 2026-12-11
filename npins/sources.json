@@ -288,6 +288,19 @@
       "url": "https://github.com/Mic92/sops-nix/archive/d5abe5e53200ad48254e8e6bd95e6cef94e66577.tar.gz",
       "hash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY="
     },
+    "stylix": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "stylix"
+      },
+      "branch": "release-26.05",
+      "submodules": false,
+      "revision": "dfb8f93ee16d817811363b26c64d9e59bec03c5b",
+      "url": "https://github.com/nix-community/stylix/archive/dfb8f93ee16d817811363b26c64d9e59bec03c5b.tar.gz",
+      "hash": "sha256-/odhJRZ0iueFk7Ik25/KTZJlgjtNPdzZPdG7KO2FWhM="
+    },
     "with-inputs": {
       "type": "Git",
       "repository": {

@@ -17,6 +17,15 @@
       package = config.boot.kernelPackages.nvidiaPackages.stable;
     };
 
+    # Load the NVIDIA modules in initrd so Hyprland has a modeset DRM device
+    # before the session starts; nvidia_drm.modeset=1 is set in kernelParams.
+    boot.initrd.kernelModules = [
+      "nvidia"
+      "nvidia_modeset"
+      "nvidia_uvm"
+      "nvidia_drm"
+    ];
+
     # Driver/renderer selection for the compositor and its clients. The login
     # shell needs these too, so they are session-wide rather than niri-local.
     environment.sessionVariables = {

@@ -9,6 +9,7 @@
   niri.inputs.nixpkgs.follows = "nixpkgs";
   proxy-suite.inputs.nixpkgs.follows = "nixpkgs";
   sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+  stylix.inputs.nixpkgs.follows = "nixpkgs";
   zen-browser.inputs = {
     home-manager.follows = "home-manager";
     nixpkgs.follows = "nixpkgs";

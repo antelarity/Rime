@@ -29,7 +29,7 @@
         # here seeds it, pins keys in it, or rewrites files DMS generates, so
         # the config/state split stays clean.
         programs.dank-material-shell = {
-          enable = true;
+          enable = false;
           systemd.enable = true;
 
           # Plugin enablement lives in plugin_settings.json, and PluginService

@@ -12,6 +12,7 @@ let
     cursor
     dms
     dux
+    nihil
     niri
     rime-theme
     shell
