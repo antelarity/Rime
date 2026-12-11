@@ -5,12 +5,7 @@
   inputs,
 }:
 {
-  theme = {
-    mode = "system";
-    light = "Rime Light";
-    dark = "Rime Dark";
-  };
-  buffer_font_family = "Fira Code";
+  theme = "One Dark";
 
   lsp.nixd = {
     binary.path = lib.getExe pkgs.nixd;

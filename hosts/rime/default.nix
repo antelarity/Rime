@@ -9,10 +9,7 @@ let
     zen
 
     # desktop
-    cursor
     nihil
-    rime-theme
-    theming
 
     # development
     android-tools
@@ -65,7 +62,6 @@ let
 
     # terminal
     fzf
-    kitty
     micro
     starship
     zoxide
@@ -74,11 +70,9 @@ let
     # tools
     bat
     btop
-    cava
     cliphist
     core-utils
     eza
-    fastfetch
     imagemagick
     jq
     libnotify

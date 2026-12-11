@@ -76,6 +76,29 @@
           };
           bootSound = false;
           clipboard = 8;
+
+          # NIHIL's default Terminal program is bound "SUPER + Super_L": a
+          # modifier as the key, so Hyprland fires it on SUPER-down and every
+          # SUPER chord launches kitty. Program keys are not bind actions, so
+          # override the program list itself with Lua-safe combos.
+          programs = [
+            {
+              name = "Terminal";
+              exec = "kitty";
+              keys = "SUPER + Return";
+            }
+            {
+              name = "Files";
+              exec = "thunar";
+              keys = "SUPER + E";
+            }
+            {
+              name = "Zen";
+              exec = "zen-beta";
+              keys = "SUPER + B";
+            }
+          ];
+          binds.screenshot = "SUPER + SHIFT + S";
         };
 
         # Den states the description through identity.name; keep one value.
@@ -92,7 +115,33 @@
           ./_upstream/home/hyprland.nix
           ./_upstream/home/hyprlock.nix
           ./_upstream/home/clipboard.nix
+          # Nihil's own theming, no stylix: kitty and fastfetch already read
+          # osConfig.nihil.tokens; zen.nix is patched to do the same.
+          ./_upstream/home/kitty.nix
+          ./_upstream/home/fastfetch.nix
+          ./_upstream/home/zen.nix
         ];
+
+        # GTK, icon and cursor theming now live here instead of rime-theme.
+        gtk = {
+          enable = true;
+          theme = {
+            name = "adw-gtk3-dark";
+            package = pkgs.adw-gtk3;
+          };
+          iconTheme = {
+            name = "Papirus-Dark";
+            package = pkgs.papirus-icon-theme;
+          };
+        };
+        home.pointerCursor = {
+          name = "Bibata-Material-Noir";
+          size = 24;
+          package = import ./_cursor-package.nix { inherit pkgs lib; };
+          gtk.enable = true;
+          x11.enable = true;
+        };
+        home.sessionVariables.XCURSOR_SIZE = "24";
 
         # Rime's autologin starts Hyprland directly (no UWSM), so Home Manager
         # must start hyprland-session.target on hyprland.start; upstream turns

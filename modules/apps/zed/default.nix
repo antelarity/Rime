@@ -11,8 +11,6 @@
         ...
       }:
       {
-        imports = [ ./_themes.nix ];
-
         programs.zed-editor = {
           enable = true;
           package = pkgs.symlinkJoin {
