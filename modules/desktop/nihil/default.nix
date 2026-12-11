@@ -7,8 +7,9 @@
 # modules that build the Quickshell shell. Rime keeps boot (limine), login
 # (autologin), sops, facter, audio, network and theming.
 #
-# Stylix is intentionally not imported: the shell paints itself from
-# theme/nihil.nix, and Rime's rime-theme owns GTK/Qt/terminal theming.
+# Nihil owns every themed surface: the shell and kitty/fastfetch/zen/
+# hyprlock/wallpaper read nihil.tokens, and GTK, icons and the cursor are
+# configured below. No stylix and no rime.theme.
 { ... }:
 {
   den.aspects.nihil = {
@@ -114,6 +115,7 @@
           ./_upstream/home/scripts.nix
           ./_upstream/home/hyprland.nix
           ./_upstream/home/hyprlock.nix
+          ./_upstream/home/hypridle.nix
           ./_upstream/home/clipboard.nix
           # Nihil's own theming, no stylix: kitty and fastfetch already read
           # osConfig.nihil.tokens; zen.nix is patched to do the same.
