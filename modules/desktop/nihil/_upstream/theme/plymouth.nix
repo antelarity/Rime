@@ -3,14 +3,26 @@
 # passphrase: what the disk's password is called, in the system's language (theme/i18n.nix). It's
 # shown instead of what asks for it: systemd-cryptsetup's words are English, whatever the language.
 # failed: what a password that didn't open the disk is said as, with $ATTEMPTS for how many times.
-{ pkgs, waitForSound ? false, passphrase ? "Disk passphrase", failed ? "Failed ($ATTEMPTS)" }:
+{
+  pkgs,
+  waitForSound ? false,
+  passphrase ? "Disk passphrase",
+  failed ? "Failed ($ATTEMPTS)",
+}:
 let
   python = pkgs.python3.withPackages (ps: [ ps.pillow ]);
   t = import ./nihil.nix;
 
   # A colour as the script takes it: red, green and blue, from 0 to 1.
-  rgb = hex: builtins.concatStringsSep ", "
-    (map (i: toString (pkgs.lib.fromHexString (builtins.substring i 2 hex) / 255.0)) [ 0 2 4 ]);
+  rgb =
+    hex:
+    builtins.concatStringsSep ", " (
+      map (i: toString (pkgs.lib.fromHexString (builtins.substring i 2 hex) / 255.0)) [
+        0
+        2
+        4
+      ]
+    );
   ink = rgb t.palette.ink;
   muted = rgb t.palette.muted;
 
@@ -21,9 +33,11 @@ let
 
   # The words around the count, for the script to put it in between.
   around = builtins.filter builtins.isString (builtins.split "\\$ATTEMPTS" failed);
-  failure = if builtins.length around > 1
-    then "${builtins.toJSON (builtins.head around)} + failures + ${builtins.toJSON (builtins.elemAt around 1)}"
-    else builtins.toJSON failed;
+  failure =
+    if builtins.length around > 1 then
+      "${builtins.toJSON (builtins.head around)} + failures + ${builtins.toJSON (builtins.elemAt around 1)}"
+    else
+      builtins.toJSON failed;
 
   intro = 36;
   loop = 60;

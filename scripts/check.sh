@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fast pre-gate: parse changed Nix files and format-check when nixfmt is
-# available. The full gate is still `colmena build -f hive.nix`.
+# available. The full gate is still `colmena build --on rime`.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

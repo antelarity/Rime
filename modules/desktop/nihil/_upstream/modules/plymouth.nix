@@ -1,6 +1,11 @@
 # plymouth.nix by poligle
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   splashSeconds = "4.5";
   waitForSound = config.nihil.bootSound;
@@ -32,17 +37,13 @@ let
   '';
 in
 {
-  boot = 
-  {
-    plymouth =
-    {
+  boot = {
+    plymouth = {
       enable = lib.mkDefault true;
 
       theme = lib.mkDefault "nihil";
-      themePackages =
-      [
-        (import ../theme/plymouth.nix
-        {
+      themePackages = [
+        (import ../theme/plymouth.nix {
           inherit pkgs waitForSound;
           passphrase = config.nihil.strings.diskPassphrase;
           failed = config.nihil.strings.authFailed;
@@ -54,8 +55,7 @@ in
 
     consoleLogLevel = lib.mkDefault 3;
     initrd.verbose = lib.mkDefault false;
-    kernelParams = 
-    [
+    kernelParams = [
       "quiet"
       "splash"
       "udev.log_level=3"
@@ -64,13 +64,11 @@ in
     ];
   };
 
-
-  systemd.services = lib.genAttrs [ "plymouth-poweroff" "plymouth-reboot" "plymouth-halt" "plymouth-kexec" ] (_:
-  {
-    serviceConfig.ExecStartPost = [ "-${pkgs.coreutils}/bin/sleep ${splashSeconds}" ];
-  })
-  //
-  {
-    plymouth-quit.serviceConfig.ExecStartPre = [ "${splashWait}" ];
-  };
+  systemd.services =
+    lib.genAttrs [ "plymouth-poweroff" "plymouth-reboot" "plymouth-halt" "plymouth-kexec" ] (_: {
+      serviceConfig.ExecStartPost = [ "-${pkgs.coreutils}/bin/sleep ${splashSeconds}" ];
+    })
+    // {
+      plymouth-quit.serviceConfig.ExecStartPre = [ "${splashWait}" ];
+    };
 }

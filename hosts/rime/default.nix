@@ -89,8 +89,10 @@ let
   ];
 in
 {
-  # Host and user bind to aspects of the same name.
-  den.hosts.x86_64-linux.rime.users.antelarity.classes = [ "homeManager" ];
+  # Host and user bind to aspects of the same name. The user aspect supplies
+  # define-user / primary-user / user-shell; den.schema.user.classes defaults
+  # the user to the homeManager class.
+  den.hosts.x86_64-linux.rime.users.antelarity = { };
 
   # Boot, hardware, and transport.
   den.aspects.rime = {
@@ -100,8 +102,9 @@ in
     ];
 
     nixos = {
-      # nixos-facter report replaces a hand-maintained hardware.nix; regenerate
-      # on this machine with `sudo nixos-facter -o hosts/rime/facter.json`.
+      # nixos-facter (upstreamed into nixpkgs) replaces a hand-maintained
+      # hardware.nix; regenerate on this machine with
+      # `sudo nixos-facter -o hosts/rime/facter.json`.
       hardware.facter.reportPath = ./facter.json;
 
       # facter.json was generated inside a container, so it records

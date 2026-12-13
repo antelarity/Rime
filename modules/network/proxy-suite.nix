@@ -7,9 +7,4 @@
     # configure their program.
     services.proxy-suite.enable = true;
   };
-
-  flake-file.inputs.proxy-suite = {
-    url = "github:FUFSoB/proxy-suite-flake";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
 }

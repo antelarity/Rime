@@ -11,10 +11,4 @@
       overwriteBackup = true;
     };
   };
-
-  # This aspect consumes inputs.home-manager, so it declares the pin here.
-  flake-file.inputs.home-manager = {
-    url = "github:nix-community/home-manager/master";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
 }
