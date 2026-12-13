@@ -22,6 +22,21 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Nihil is consumed as a flake input rather than vendored; only its module
+    # files are imported, so its inputs follow ours to avoid duplicate pins.
+    nihil = {
+      url = "github:poligle/Nihil-Shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.stylix.follows = "stylix";
+      inputs.zen-browser.follows = "zen-browser";
+    };
+
+    stylix = {
+      url = "github:nix-community/stylix/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -69,7 +84,14 @@
       hostModules = ((inputs.import-tree.addPath ./hosts).match ".*/default\\.nix").files;
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      # The dendritic aspect tree, plus each host's default.nix.
-      imports = [ (inputs.import-tree ./modules) ] ++ hostModules;
+      # Root wiring (den defaults, the Colmena hive, the user identity) is
+      # explicit; features/ is the dendritic aspect tree, plus each host's
+      # default.nix from hosts/.
+      imports = [
+        ./den.nix
+        ./hive.nix
+        ./users/antelarity.nix
+        (inputs.import-tree ./features)
+      ] ++ hostModules;
     };
 }

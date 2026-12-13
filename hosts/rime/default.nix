@@ -1,12 +1,11 @@
 # Host opt-ins: user, aspects, hardware, boot, and deployment.
-{ den, ... }:
+{ den, lib, ... }:
 let
   # Reusable aspects grouped by category; safe on both host and user.
   reuse = with den.aspects; [
     # apps
     libreoffice
     zed
-    zen
 
     # desktop
     nihil
@@ -24,7 +23,6 @@ let
     # gaming
     bottles
     pineconemc
-    protonup-qt
     sober
     vinegar
 
@@ -57,9 +55,6 @@ let
     performance
     storage
 
-    # system (services)
-    llama-cpp
-
     # terminal
     fzf
     micro
@@ -82,9 +77,9 @@ let
     wl-clipboard
     rtk
     ast-grep
-    qwen-ask
+    qwen
 
-    # user
+    # core
     xdg
   ];
 in
@@ -102,6 +97,31 @@ in
     ];
 
     nixos = {
+      # Host-specific Nihil settings; feature defaults live in
+      # features/desktop/nihil.nix and user settings in users/antelarity.nix.
+      nihil.settings = lib.mkMerge [
+        {
+          host.name = "rime";
+          keyboard.layout = "us,ru";
+
+          # Real connector from /sys/class/drm and `hyprctl monitors`:
+          # HDMI-A-1, Dell E190S, 1280x1024@60.
+          outputs."HDMI-A-1" = {
+            width = 1280;
+            height = 1024;
+            bar = true;
+            pitch = 9;
+            mode = "preferred";
+            position = "auto";
+            scale = 1;
+            transform = 0;
+          };
+          primaryOutput = "HDMI-A-1";
+          wallpaper = "night";
+          bootSound = false;
+        }
+      ];
+
       # nixos-facter (upstreamed into nixpkgs) replaces a hand-maintained
       # hardware.nix; regenerate on this machine with
       # `sudo nixos-facter -o hosts/rime/facter.json`.
@@ -174,6 +194,6 @@ in
   # User content (home-manager) comes from the same aspects.
   den.aspects.antelarity.includes = reuse;
 
-  # This host's encrypted secrets (modules/security/secrets.nix).
+  # This host's encrypted secrets (features/security/secrets.nix).
   secretsFile = ./secrets.yaml;
 }
