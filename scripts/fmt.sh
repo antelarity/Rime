@@ -7,8 +7,7 @@ cd "$(dirname "$0")/.."
 nixfmt_bin="$(command -v nixfmt || true)"
 if [[ -z "$nixfmt_bin" ]]; then
   nixfmt_bin="$(
-    nix-build --no-out-link --expr \
-      'with import (import ./npins).nixpkgs { }; nixfmt'
+    nix build --no-link --print-out-paths --inputs-from . "nixpkgs#nixfmt"
   )/bin/nixfmt"
 fi
 

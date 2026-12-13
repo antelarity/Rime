@@ -1,20 +1,13 @@
-# Global Den wiring and defaults. Host/user-specific declarations live in hosts/.
-{ inputs, den, ... }:
+# Global Den wiring and defaults. Host/user declarations live in hosts/.
 {
-  # Den itself, plus flake-file's npins writer (declares and writes the pins).
-  imports = [
-    inputs.den.flakeModule
-    inputs.flake-file.flakeModules.npins
-  ];
-
-  # Framework inputs; write-npins prunes undeclared pins.
-  flake-file.inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    den.url = "github:denful/den";
-    import-tree.url = "github:denful/import-tree";
-    flake-file.url = "github:denful/flake-file";
-    with-inputs.url = "github:denful/with-inputs";
-  };
+  inputs,
+  den,
+  lib,
+  ...
+}:
+{
+  # Plain flake-parts integration (no flake-file / npins layer).
+  imports = [ inputs.den.flakeModule ];
 
   # Den migration switch: user aspects no longer leak into the host.
   den.migrations.user-host-content.acknowledged = true;
@@ -24,4 +17,7 @@
     includes = [ den.batteries.hostname ];
     nixos.system.stateVersion = "26.05";
   };
+
+  # Every user gets Home Manager unless a host opts out.
+  den.schema.user.classes = lib.mkDefault [ "homeManager" ];
 }
