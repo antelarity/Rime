@@ -53,6 +53,10 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    cordial = {
+      url = "git+https://github.com/luohoa97/cordial?submodules=1";
+    };
+
     colmena = {
       url = "github:nix-community/colmena";
       inputs.nixpkgs.follows = "nixpkgs";

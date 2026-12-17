@@ -1,30 +1,5 @@
 { ... }:
 {
-  den.aspects.bluetooth.nixos = { ... }: {
-    # No Bluetooth hardware here; the stack would only add a dead service.
-    hardware.bluetooth.enable = false;
-  };
-
-  den.aspects.fonts.nixos = { pkgs, ... }: {
-    fonts.packages = with pkgs; [
-      nerd-fonts.jetbrains-mono
-      nerd-fonts.symbols-only
-      material-symbols
-      inter
-      (pkgs.google-fonts.override {
-        fonts = [
-          "Doto"
-          "Space Grotesk"
-          "Space Mono"
-        ];
-      })
-    ];
-    fonts.fontconfig.defaultFonts = {
-      sansSerif = [ "Inter" ];
-      monospace = [ "JetBrainsMono Nerd Font" ];
-    };
-  };
-
   den.aspects.graphics.nixos = { config, ... }: {
     hardware.graphics = {
       enable = true;
@@ -52,7 +27,7 @@
     ];
 
     # Driver/renderer selection for the compositor and its clients. The login
-    # shell needs these too, so they are session-wide rather than niri-local.
+    # shell needs these too, so they are session-wide rather than compositor-local.
     environment.sessionVariables = {
       QT_QPA_PLATFORM = "wayland";
       NIXOS_OZONE_WL = "1";
@@ -63,19 +38,16 @@
     };
   };
 
-  # The compositor keeps its own copy in desktop/nihil (nihil.settings.keyboard);
-  # both have to agree or the console and the session disagree on the toggle.
+  # Layout comes from nihil.settings.keyboard (hosts/rime/default.nix) through
+  # Nihil's settings module; the compositor reads these options through
+  # osConfig (features/desktop/nihil.nix).
   den.aspects.keyboard.nixos = { ... }: {
-    services.xserver.xkb = {
-      layout = "us,ru";
-      variant = "";
-      options = "grp:alt_shift_toggle";
-    };
+    services.xserver.xkb.options = "grp:alt_shift_toggle";
   };
 
+  # Time zone and default locale come from nihil.settings (users/antelarity.nix)
+  # through Nihil's settings module.
   den.aspects.locale.nixos = { ... }: {
-    time.timeZone = "Europe/Moscow";
-    i18n.defaultLocale = "en_US.UTF-8";
     i18n.extraLocaleSettings = {
       LC_ADDRESS = "ru_RU.UTF-8";
       LC_IDENTIFICATION = "ru_RU.UTF-8";
@@ -90,9 +62,9 @@
   };
 
   den.aspects.performance.nixos = { pkgs, ... }: {
-    # Sober is launched through gamemoderun (gaming/sober.nix). The [gpu]
-    # section is deliberately unset: it needs an overclocking-enabled build and
-    # only ever takes effect from /etc/gamemode.ini, which NixOS writes.
+    # GameMode settings for games launched with gamemoderun. The [gpu] section
+    # is deliberately unset: it needs an overclocking-enabled build and only
+    # ever takes effect from /etc/gamemode.ini, which NixOS writes.
     programs.gamemode = {
       enable = true;
       enableRenice = true;

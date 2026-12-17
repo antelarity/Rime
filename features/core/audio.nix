@@ -7,13 +7,12 @@
   };
 
   den.aspects.pamixer.homeManager = { pkgs, ... }: {
-    # Pulse volume control used by the niri media binds.
+    # Pulse volume control used by the Nihil media binds.
     home.packages = [ pkgs.pamixer ];
   };
 
   den.aspects.wireplumber.homeManager = { pkgs, ... }: {
-    # PipeWire session manager; pipewire itself is a system service
-    # (features/system/audio.nix).
+    # PipeWire session manager; pipewire itself is the system service above.
     home.packages = [ pkgs.wireplumber ];
   };
 }

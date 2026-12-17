@@ -1,12 +1,16 @@
 { inputs, ... }:
 {
   den.aspects.colmena.homeManager = { pkgs, ... }: {
+    # Deployment CLI for hive.nix; same nixpkgs pin as the hive's meta.nixpkgs.
     home.packages = [ pkgs.colmena ];
   };
 
-  den.aspects.nixd.nixos =
+  den.aspects.nix.nixos =
     { lib, pkgs, ... }:
     {
+      # Determinate Nix is wired through its flake module, but disabled here:
+      # its hosts are unreachable from this network. Flip determinate.enable
+      # and drop nix.package once they are reachable.
       imports = [ inputs.determinate.nixosModules.default ];
       determinate.enable = false;
       nix.package = pkgs.nix;
@@ -54,5 +58,13 @@
       programs.nix-ld.enable = true;
     };
 
-  # ... rest of the file (nixd, nixfmt, nms) ...
+  den.aspects.nixd.homeManager = { pkgs, ... }: {
+    # Nix language server for Zed (features/apps/zed.nix points at this binary).
+    home.packages = [ pkgs.nixd ];
+  };
+
+  den.aspects.nixfmt.homeManager = { pkgs, ... }: {
+    # Formatter available on PATH for Zed and manual runs.
+    home.packages = [ pkgs.nixfmt ];
+  };
 }
