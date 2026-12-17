@@ -1,6 +1,5 @@
-# EXPERIMENTAL: the upstream Rayfish NixOS module is still WIP. This aspect is a
-# stub that wraps the `ray` CLI and joins a mesh; it is never load-bearing and
-# is never included by den.default. Hosts opt in via den.aspects.<host>.
+# The upstream Rayfish NixOS module is a work in progress.
+# This aspect is an optional stub that joins a mesh.
 { ... }:
 {
   den.aspects.rayfish.nixos =
@@ -31,8 +30,7 @@
         };
       };
 
-      # Including this aspect opts the host into the mesh. `mkDefault` keeps an
-      # escape hatch: a host can still set `services.rayfish.enable = false;`.
+      # Including this aspect enables the mesh by default. A host can still set services.rayfish.enable = false.
       config = lib.mkMerge [
         { services.rayfish.enable = lib.mkDefault true; }
 

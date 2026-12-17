@@ -16,11 +16,8 @@
     services.resolved = {
       enable = true;
       settings.Resolve = {
-        # 1. Encrypted Quad9 (DoT on port 853)
-        # 2. Unencrypted Quad9 (plain port 53 if 853 is blocked)
+        # systemd-resolved tries Quad9 over opportunistic DoT, then plain Quad9, then Cloudflare, then DHCP DNS.
         DNSOverTLS = "opportunistic";
-        # 3. Cloudflare (if Quad9 is completely unreachable)
-        # 4. Router/ISP DHCP DNS (automatically used by systemd-resolved if all above fail)
         FallbackDNS = [
           "1.1.1.1#cloudflare-dns.com"
           "1.0.0.1#cloudflare-dns.com"

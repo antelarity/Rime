@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # flake-parts wants a nixpkgs-lib flake; reuse our nixpkgs.
+    # flake-parts needs a nixpkgs-lib input. Follow nixpkgs to avoid a second pin.
     nixpkgs-lib.follows = "nixpkgs";
 
     import-tree.url = "github:denful/import-tree";
@@ -14,7 +14,7 @@
       inputs.nixpkgs-lib.follows = "nixpkgs-lib";
     };
 
-    # Den has no inputs of its own, so there is nothing for nixpkgs to follow.
+    # Den has no inputs, so it needs no follows.
     den.url = "github:denful/den";
 
     home-manager = {
@@ -22,8 +22,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Nihil is consumed as a flake input rather than vendored; only its module
-    # files are imported, so its inputs follow ours to avoid duplicate pins.
+    # Import Nihil module files from the flake input. Follow our inputs to avoid duplicate pins.
     nihil = {
       url = "github:poligle/Nihil-Shell";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -62,10 +61,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # FlakeHub archives are unreachable from this network, so Determinate and
-    # every input it would otherwise pull from FlakeHub are pinned to GitHub.
-    # Its README normally recommends not following nixpkgs (cache misses);
-    # following it is required here to avoid FlakeHub.
+    # This network cannot reach FlakeHub. Pin Determinate and its inputs to GitHub.
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -73,6 +69,8 @@
 
     determinate = {
       url = "github:DeterminateSystems/determinate";
+      # Determinate normally skips the nixpkgs follows to avoid cache misses.
+      # Follow nixpkgs here to avoid FlakeHub.
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix.url = "github:DeterminateSystems/nix-src";
       inputs.nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -84,13 +82,11 @@
   outputs =
     inputs:
     let
-      # hosts/ is the join point: only */default.nix is a module.
+      # Treat only hosts/*/default.nix as modules.
       hostModules = ((inputs.import-tree.addPath ./hosts).match ".*/default\\.nix").files;
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      # Root wiring (den defaults, the Colmena hive, the user identity) is
-      # explicit; features/ is the dendritic aspect tree, plus each host's
-      # default.nix from hosts/.
+      # Wire the root modules explicitly. import-tree loads every feature and host module.
       imports = [
         ./den.nix
         ./hive.nix

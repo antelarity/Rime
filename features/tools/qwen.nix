@@ -31,21 +31,19 @@
               fi
             fi
 
-            # Nilo's default model set: qwen3.5:0.8b, 2b, 4b, 9b, 35b-a3b.
+            # Default to the 9b model from Nilo's model set.
             model="''${MODEL:-qwen3.5:9b}"
             host="''${OLLAMA_HOST:-127.0.0.1}"
             port="''${OLLAMA_PORT:-11434}"
             base="http://$host:$port"
 
-            # Fail loudly when Ollama is down instead of letting curl's retry
-            # loop turn it into a silent empty reply.
+            # Fail loudly when Ollama is down; curl retries would hide the error.
             if ! tags="$(curl -fsS --connect-timeout 5 --max-time 10 "$base/api/tags")"; then
               echo "qwen: cannot reach Ollama at $base (is ollama.service running?)" >&2
               exit 1
             fi
 
-            # Verify the tag is actually pulled before generating. A bare
-            # "qwen3.5" also matches its :<tag> variants.
+            # Check the model tag before generating. A bare "qwen3.5" also matches its :<tag> variants.
             if ! printf '%s' "$tags" | jq -e --arg m "$model" \
               '.models[]? | select(.name == $m or (.name | startswith($m + ":")))' >/dev/null; then
               echo "Model '$model' not found. Run: ollama pull $model" >&2
@@ -75,7 +73,7 @@
               exit 1
             fi
 
-            # Ollama returns HTTP 200 with {"error": ...} for some failures.
+            # Ollama returns HTTP 200 with an error body for some failures.
             if printf '%s' "$response" | jq -e 'has("error")' >/dev/null; then
               printf 'qwen: %s\n' "$(printf '%s' "$response" | jq -r '.error')" >&2
               exit 1

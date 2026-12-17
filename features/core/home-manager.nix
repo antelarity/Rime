@@ -1,6 +1,3 @@
-# Den's home-manager battery imports inputs.home-manager's NixOS module and
-# forwards each user aspect's `homeManager` content to
-# home-manager.users.<user>; only the shared options are set here.
 { inputs, ... }:
 {
   den.aspects.home-manager.nixos = {
@@ -9,7 +6,7 @@
       useUserPackages = true;
       backupFileExtension = "backup";
       overwriteBackup = true;
-      # Nihil's home modules (notably home/zen.nix) read `inputs`.
+      # Nihil's home modules read flake inputs.
       extraSpecialArgs = { inherit inputs; };
     };
   };
