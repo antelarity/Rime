@@ -1,7 +1,6 @@
 { ... }:
 {
   den.aspects.bat.homeManager = { ... }: {
-    # `cat` aliases to bat in shell/zsh.nix.
     programs.bat = {
       enable = true;
       config = {

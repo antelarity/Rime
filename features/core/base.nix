@@ -1,70 +1,22 @@
 { ... }:
 {
-  den.aspects.graphics.nixos = { config, ... }: {
+  den.aspects.graphics.nixos = { ... }: {
     hardware.graphics = {
       enable = true;
-      # Bottles' Wine/Proton runners are 32-bit.
+      # Wine and Proton runners in Bottles need 32-bit graphics.
       enable32Bit = true;
     };
 
-    services.xserver.videoDrivers = [ "nvidia" ];
-    hardware.nvidia = {
-      modesetting.enable = true;
-      open = true;
-      nvidiaSettings = true;
-      powerManagement.enable = true;
-      nvidiaPersistenced = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
-    };
-
-    # Load the NVIDIA modules in initrd so Hyprland has a modeset DRM device
-    # before the session starts; nvidia_drm.modeset=1 is set in kernelParams.
-    boot.initrd.kernelModules = [
-      "nvidia"
-      "nvidia_modeset"
-      "nvidia_uvm"
-      "nvidia_drm"
-    ];
-
-    # Driver/renderer selection for the compositor and its clients. The login
-    # shell needs these too, so they are session-wide rather than compositor-local.
+    # Host-specific GPU driver and DRM selection live in hosts/rime/default.nix.
     environment.sessionVariables = {
       QT_QPA_PLATFORM = "wayland";
       NIXOS_OZONE_WL = "1";
-      WLR_DRM_DEVICES = "/dev/dri/card1";
-      WLR_RENDERER = "gles2";
-      GBM_BACKEND = "nvidia_drm";
-      LIBVA_DRIVER_NAME = "nvidia";
-    };
-  };
-
-  # Layout comes from nihil.settings.keyboard (hosts/rime/default.nix) through
-  # Nihil's settings module; the compositor reads these options through
-  # osConfig (features/desktop/nihil.nix).
-  den.aspects.keyboard.nixos = { ... }: {
-    services.xserver.xkb.options = "grp:alt_shift_toggle";
-  };
-
-  # Time zone and default locale come from nihil.settings (users/antelarity.nix)
-  # through Nihil's settings module.
-  den.aspects.locale.nixos = { ... }: {
-    i18n.extraLocaleSettings = {
-      LC_ADDRESS = "ru_RU.UTF-8";
-      LC_IDENTIFICATION = "ru_RU.UTF-8";
-      LC_MEASUREMENT = "ru_RU.UTF-8";
-      LC_MONETARY = "ru_RU.UTF-8";
-      LC_NAME = "ru_RU.UTF-8";
-      LC_NUMERIC = "ru_RU.UTF-8";
-      LC_PAPER = "ru_RU.UTF-8";
-      LC_TELEPHONE = "ru_RU.UTF-8";
-      LC_TIME = "ru_RU.UTF-8";
     };
   };
 
   den.aspects.performance.nixos = { pkgs, ... }: {
-    # GameMode settings for games launched with gamemoderun. The [gpu] section
-    # is deliberately unset: it needs an overclocking-enabled build and only
-    # ever takes effect from /etc/gamemode.ini, which NixOS writes.
+    # The [gpu] section needs an overclocking-enabled build.
+    # It takes effect only from /etc/gamemode.ini.
     programs.gamemode = {
       enable = true;
       enableRenice = true;
@@ -93,10 +45,9 @@
     };
   };
 
-  # Reusable storage services only. Machine-specific mounts (the /mnt/data
-  # by-uuid entry, its tmpfiles rule) live with their host under hosts/.
+  # Host-specific mounts live in hosts/.
   den.aspects.storage.nixos = { ... }: {
-    # Removable-media backends for the file manager and GTK portals.
+    # The file manager and GTK portals need removable-media backends.
     services.udisks2.enable = true;
     services.gvfs.enable = true;
   };

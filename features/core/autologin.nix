@@ -12,7 +12,7 @@ in
     }:
 
     let
-      # Upstream autologin switches to VT1; the compositor owns VT7 here.
+      # Upstream autologin uses VT1. The compositor claims VT7.
       autologin_on_7 = pkgs.autologin.overrideAttrs (_: {
         postPatch = ''
           substituteInPlace "main.c" \
@@ -53,11 +53,9 @@ in
         updateWtmp = true;
       };
 
-      # Seat management for the compositor session; there is no display manager
-      # logind would hand a seat to.
+      # No display manager hands logind a seat. Enable seatd instead.
       services.seatd.enable = true;
 
-      # Expose the wrapper on the system PATH.
       environment.systemPackages = [ autologin_on_7 ];
     };
 }

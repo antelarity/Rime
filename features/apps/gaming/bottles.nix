@@ -1,9 +1,8 @@
 { ... }:
 {
   den.aspects.bottles.homeManager = { pkgs, ... }: {
-    # Native (not Flatpak) so it follows the system GTK theme; the unsupported-
-    # environment popup is silenced, since only the Flatpak sandbox is upstream-
-    # supported.
+    # Use the native package so it follows the system GTK theme.
+    # Silence the unsupported-environment popup. Upstream supports only the Flatpak sandbox.
     home.packages = [
       (pkgs.bottles.override { removeWarningPopup = true; })
     ];

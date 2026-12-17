@@ -6,8 +6,7 @@
     };
 
     homeManager = { ... }: {
-      # micro comes from the system package list, so this only generates config
-      # and installs no second copy.
+      # micro comes from the system package list. Set package = null to avoid a second copy.
       programs.micro = {
         enable = true;
         package = null;

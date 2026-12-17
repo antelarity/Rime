@@ -21,11 +21,10 @@ Closures build on `rime` and deploy to target hosts via Colmena.
 - Prefer the most nix and dendritic pattern idiomatic approaches for this repository.
 - Prefix noisy shell commands with `rtk` (for example, `rtk git status`) to compress output.
 - Use `ast-grep` for structural queries; use `rg` for literal strings, comments, and non-code files.
-- Summarize large outputs with `qwen "<prompt>"` (accepts stdin).
+- Summarize large outputs with `qwen "<prompt>"` (accepts stdin). Its free to use and can do any text processing for you.
 - Comment only non-obvious constraints or workarounds, never what code does. Aim for ASD-STE100 style: active voice, one idea per sentence, no hedging.
 - Keep responses concise and direct.
 - Use web search only when it solves a problem with less context than local inspection.
-- Act first, verify second. NixOS is all about fearless experimentation, so you can check your approach immediatly without worrying about breaking anything.
 
 ## Verification
 

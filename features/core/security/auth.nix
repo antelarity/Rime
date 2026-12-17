@@ -1,7 +1,7 @@
 { ... }:
 {
   den.aspects.auth.nixos = { ... }: {
-    # pwfeedback echoes asterisks for each typed password character.
+    # Echo asterisks for typed sudo password characters.
     security.sudo.extraConfig = "Defaults pwfeedback";
 
     security.polkit.enable = true;

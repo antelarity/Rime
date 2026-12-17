@@ -1,10 +1,8 @@
 { ... }:
 {
   den.aspects.xdg.homeManager = { config, ... }: {
-    # user-dirs.dirs gives every tool a $XDG_PICTURES_DIR. Screenshot tools
-    # build their save path as <PicturesLocation>/Screenshots, and a missing
-    # user-dirs.dirs leaves that location empty, so screenshots would not land
-    # in ~/Pictures/Screenshots.
+    # Screenshot tools save to <PicturesLocation>/Screenshots.
+    # Without user-dirs.dirs, PicturesLocation is empty.
     xdg.enable = true;
     xdg.userDirs = {
       enable = true;
