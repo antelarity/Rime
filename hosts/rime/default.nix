@@ -4,6 +4,7 @@ let
     libreoffice
     zed
     kitty
+    localsend
 
     nihil
 
