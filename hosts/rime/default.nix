@@ -14,21 +14,18 @@ let
     android-tools
     colmena
     git
-    nix-tools
+    nix
     nixd
     nixfmt
-    nms
     python3
 
     # gaming
     bottles
     pineconemc
-    sober
-    vinegar
+    cordial
 
     # host
     autologin
-    flatpak
 
     # network
     bore-cli
@@ -47,8 +44,6 @@ let
     wireplumber
 
     # system (base)
-    bluetooth
-    fonts
     graphics
     keyboard
     locale
@@ -68,12 +63,8 @@ let
     cliphist
     core-utils
     eza
-    imagemagick
     jq
     libnotify
-    pipes
-    terminal-rain-lightning
-    unimatrix
     wl-clipboard
     rtk
     ast-grep
@@ -119,8 +110,18 @@ in
           primaryOutput = "HDMI-A-1";
           wallpaper = "night";
           bootSound = false;
+
+          # No Bluetooth hardware on this host; keep the deck BLE path off.
+          deck = {
+            enable = false;
+            interfaces = [ ];
+            bluetooth = false;
+          };
         }
       ];
+
+      # No Bluetooth hardware on this host; keep the stack off.
+      hardware.bluetooth.enable = false;
 
       # nixos-facter (upstreamed into nixpkgs) replaces a hand-maintained
       # hardware.nix; regenerate on this machine with
@@ -194,6 +195,6 @@ in
   # User content (home-manager) comes from the same aspects.
   den.aspects.antelarity.includes = reuse;
 
-  # This host's encrypted secrets (features/security/secrets.nix).
+  # This host's encrypted secrets (features/core/security/secrets.nix).
   secretsFile = ./secrets.yaml;
 }

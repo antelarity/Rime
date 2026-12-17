@@ -10,7 +10,10 @@
 # stylix.base16Scheme = config.nihil.tokens.base16 (theme/nihil.nix), plus
 # Nihil's cursor, fonts, wallpaper and opacity. GTK and the cursor are no longer
 # hand-rolled here.
-{ inputs, ... }:
+{ config, inputs, ... }:
+let
+  identity = config.identity;
+in
 {
   den.aspects.nihil = {
     nixos =
@@ -54,12 +57,6 @@
             acceleration = "cuda";
             integratedGpu = false;
           };
-          deck = {
-            enable = false;
-            interfaces = [ ];
-            bluetooth = true;
-          };
-
           clipboard = 8;
 
           # NIHIL's default Terminal program is bound "SUPER + Super_L": a
@@ -70,7 +67,7 @@
             {
               name = "Terminal";
               exec = "kitty";
-              keys = "SUPER + Return";
+              keys = "SUPER + T";
             }
             {
               name = "Files";
@@ -87,12 +84,23 @@
           }
         ];
 
+        # Native Nihil option: context window Nilo asks Ollama for.
+        # Default 16384 is what the Wordle run exceeded (16667).
+        nihil.nilo.contextLength = 32768;
+
+        # Nihil only mkDefaults KEEP_ALIVE / MAX_LOADED_MODELS / NO_CLOUD.
+        # Add the two Ollama vars that make 32k fit in 8 GB VRAM.
+        services.ollama.environmentVariables = {
+          OLLAMA_FLASH_ATTENTION = "1";
+          OLLAMA_KV_CACHE_TYPE = "q8_0";
+        };
+
         # Den states the description through identity.name; keep one value.
-        users.users.antelarity.description = lib.mkForce "antelarity";
+        users.users.${identity.name}.description = lib.mkForce identity.name;
       };
 
     homeManager =
-      { pkgs, lib, ... }:
+      { pkgs, lib, osConfig, ... }:
       {
         # Stylix's NixOS module auto-imports its Home Manager module for each
         # user (homeManagerIntegration.autoImport defaults to true) and copies
@@ -124,9 +132,9 @@
         # this off because its greetd session goes through uwsm.
         wayland.windowManager.hyprland.systemd.enable = lib.mkForce true;
 
-        # The compositor keeps its own copy of the toggle; the console side is
-        # set by features/system/base.nix. Both have to agree or they drift.
-        wayland.windowManager.hyprland.settings.config.input.kb_options = "grp:alt_shift_toggle";
+        # The console side is set by features/core/base.nix.
+        wayland.windowManager.hyprland.settings.config.input.kb_options =
+          osConfig.services.xserver.xkb.options;
 
         # The shell's terminal command points at the Home Manager profile;
         # Rime installs kitty on the system path, so add it to the profile too.

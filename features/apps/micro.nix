@@ -12,7 +12,6 @@
         enable = true;
         package = null;
         settings = {
-          colorscheme = "simple";
           savecursor = true;
           syntax = true;
           clipboard = "external";
