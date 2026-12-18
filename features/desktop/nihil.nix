@@ -2,7 +2,10 @@
 {
   den.aspects.nihil = {
     nixos =
-      { ... }:
+      { config, lib, ... }:
+      let
+        spec = config.hostSpec;
+      in
       {
         imports = [
           inputs.stylix.nixosModules.stylix
@@ -22,8 +25,44 @@
         # Disable both targets to avoid evaluation failure.
         stylix.targets.kmscon.enable = false;
 
-        # Feature default. Host settings live in hosts/rime/default.nix and user settings in users/antelarity.nix.
-        nihil.settings.version = 1;
+        # Feature default. Host settings come from hostSpec and user settings live in users/antelarity.nix.
+        nihil.settings = lib.mkMerge [
+          {
+            version = 1;
+            host.name = config.networking.hostName;
+            keyboard.layout = spec.keyboardLayout;
+            outputs = lib.mapAttrs (_: output: {
+              inherit (output)
+                width
+                height
+                bar
+                pitch
+                mode
+                position
+                scale
+                transform
+                ;
+            }) spec.outputs;
+            wallpaper = spec.wallpaper;
+            bootSound = spec.bootSound;
+            nilo = {
+              acceleration =
+                {
+                  nvidia = "cuda";
+                  amd = "rocm";
+                  none = "cpu";
+                }
+                .${spec.gpu};
+              integratedGpu = spec.integratedGpu;
+            };
+            deck = {
+              inherit (spec.deck) enable interfaces bluetooth;
+            };
+          }
+          (lib.optionalAttrs (spec.primaryOutput != null) {
+            primaryOutput = spec.primaryOutput;
+          })
+        ];
       };
 
     homeManager =
