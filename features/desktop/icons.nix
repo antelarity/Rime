@@ -8,7 +8,7 @@ let
     applications-system-symbolic = "applications-system";
     document-new = "office-document";
     "io.github.elyprismlauncher.ElyPrismLauncher" = "org.prismlauncher.PrismLauncher";
-    "io.github.luohua97.Cordial" = "org.vinegarhq.Sober";
+    "io.github.luohoa97.Cordial" = "org.vinegarhq.Sober";
     "org.quickshell" = "plasmashell";
   };
 
