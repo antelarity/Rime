@@ -11,7 +11,9 @@
 
         xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
           "$schema" = "https://opencode.ai";
-          plugin = [ ];
+          plugin = [
+            "@tarquinen/opencode-dcp@latest"
+          ];
 
           # Last match wins: allow everything without prompts, deny built-in web tools in favor of free-search-mcp.
           permissions = [
