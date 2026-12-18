@@ -34,7 +34,6 @@
           "https://cache.nixos.org"
           "https://attic.alexavr.ru/nix4ever"
           "https://attic.infra.nm101.ru/nm101-infra"
-          "https://nixos.snix.store"
           "https://cache.nixos-cuda.org"
           "https://nix-community.cachix.org"
           "https://cache.numtide.com"
