@@ -1,77 +1,17 @@
 { den, ... }:
-let
-  reuse = with den.aspects; [
-    libreoffice
-    zed
-    kitty
-    jocalsend
-
-    nihil
-
-    android-tools
-    colmena
-    git
-    nix
-    nixd
-    nixfmt
-    python3
-
-    bottles
-    pineconemc
-    cordial
-
-    autologin
-
-    bore-cli
-    network
-    proxy-suite
-    tg-ws-proxy
-    zapret
-
-    auth
-    secrets
-
-    audio
-    pamixer
-    wireplumber
-
-    graphics
-    performance
-    storage
-    hardware
-
-    fzf
-    micro
-    starship
-    zoxide
-    zsh
-    opencode
-
-    bat
-    btop
-    cliphist
-    core-utils
-    eza
-    jq
-    libnotify
-    wl-clipboard
-    rtk
-    ast-grep
-    qwen
-    free-search-mcp
-    opencode
-
-    xdg
-  ];
-in
 {
   # The host and user aspects share the name. den.schema.user.classes defaults users to homeManager.
   den.hosts.x86_64-linux.rime.users.antelarity = { };
 
   den.aspects.rime = {
-    includes = reuse ++ [
-      den.aspects.home-manager
-      den.aspects.rayfish
+    includes = with den.aspects; [
+      base
+      shell
+      dev
+      desktop
+      gaming
+      home-manager
+      rayfish
       den.batteries.user-aspects
     ];
 
@@ -131,10 +71,6 @@ in
           OLLAMA_FLASH_ATTENTION = "1";
           OLLAMA_KV_CACHE_TYPE = "q8_0";
         };
-
-        # No Flatpak on this host; remove leftover stores on activation.
-        flatpak = false;
-        dataMount = "/mnt/data";
 
         # Rayfish is not reachable yet. Build and apply this node locally.
         deployment = {

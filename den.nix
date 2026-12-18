@@ -221,6 +221,126 @@
           };
         };
 
+        options.userSpecs = lib.mkOption {
+          description = "Typed per-user settings that aspects apply, keyed by username.";
+          type = lib.types.attrsOf (
+            lib.types.submodule (
+              { name, ... }:
+              {
+                options = {
+                  description = lib.mkOption {
+                    type = lib.types.str;
+                    default = name;
+                    description = "User account description.";
+                  };
+
+                  home = lib.mkOption {
+                    type = lib.types.str;
+                    default = "/home/${name}";
+                    description = "Home directory of the user.";
+                  };
+
+                  locale = lib.mkOption {
+                    type = lib.types.str;
+                    default = "en_US.UTF-8";
+                    description = "Locale for the user's session environment.";
+                  };
+
+                  timeZone = lib.mkOption {
+                    type = lib.types.str;
+                    default = "UTC";
+                    description = "Time zone for the user and Nihil.";
+                  };
+
+                  polzaBaseUrl = lib.mkOption {
+                    type = lib.types.str;
+                    default = "https://polza.ai/api/v1";
+                    description = "Base URL for the Polza API.";
+                  };
+
+                  nihil = lib.mkOption {
+                    type = lib.types.submodule {
+                      options = {
+                        settings = lib.mkOption {
+                          type = lib.types.submodule {
+                            options = {
+                              language = lib.mkOption {
+                                type = lib.types.enum [
+                                  "es"
+                                  "en"
+                                ];
+                                default = "en";
+                                description = "Nihil interface language.";
+                              };
+
+                              locale = lib.mkOption {
+                                type = lib.types.str;
+                                default = "en_US.UTF-8";
+                                description = "Locale for Nihil dates and the lock screen.";
+                              };
+
+                              clipboard = lib.mkOption {
+                                type = lib.types.ints.between 0 100;
+                                default = 8;
+                                description = "Clipboard history entries kept by Nihil.";
+                              };
+
+                              programs = lib.mkOption {
+                                type = lib.types.listOf (
+                                  lib.types.submodule {
+                                    options = {
+                                      name = lib.mkOption { type = lib.types.str; };
+                                      exec = lib.mkOption { type = lib.types.str; };
+                                      keys = lib.mkOption { type = lib.types.str; };
+                                    };
+                                  }
+                                );
+                                default = [ ];
+                                description = "Nihil program launcher entries.";
+                              };
+
+                              binds = lib.mkOption {
+                                type = lib.types.attrsOf lib.types.str;
+                                default = { };
+                                description = "Nihil key bindings.";
+                              };
+                            };
+                          };
+                          default = { };
+                          description = "Nihil shell settings.";
+                        };
+
+                        nilo = lib.mkOption {
+                          type = lib.types.submodule {
+                            options = {
+                              enable = lib.mkOption {
+                                type = lib.types.bool;
+                                default = false;
+                                description = "Whether Nilo is enabled.";
+                              };
+
+                              contextLength = lib.mkOption {
+                                type = lib.types.ints.between 2048 262144;
+                                default = 16384;
+                                description = "Nilo context window in tokens.";
+                              };
+                            };
+                          };
+                          default = { };
+                          description = "Nilo assistant settings.";
+                        };
+                      };
+                    };
+                    default = { };
+                    description = "Nihil fields for the user.";
+                  };
+                };
+              }
+            )
+          );
+          default = { };
+        };
+
         config.system.stateVersion = "26.05";
       };
   };
