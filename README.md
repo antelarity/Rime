@@ -1,4 +1,6 @@
-# Rime <sub>yes, frost on trees</sub>
+# Rime
+
+<sub>yes, frost on trees</sub>
 
 Flake-based personal NixOS setup composing reusable feature and user aspect trees into host configurations, built and deployed via Colmena.
 
