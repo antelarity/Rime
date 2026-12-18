@@ -60,6 +60,8 @@
 
     desktop.includes = [
       nihil
+      fonts
+      icons
       kitty
       zed
       libreoffice
