@@ -5,6 +5,9 @@
       { config, lib, ... }:
       let
         spec = config.hostSpec;
+        userNames = builtins.attrNames config.userSpecs;
+        userName = lib.head userNames;
+        userSpec = config.userSpecs.${userName};
       in
       {
         imports = [
@@ -25,7 +28,7 @@
         # Disable both targets to avoid evaluation failure.
         stylix.targets.kmscon.enable = false;
 
-        # Feature default. Host settings come from hostSpec and user settings live in users/antelarity.nix.
+        # Feature default. Host settings come from hostSpec and user settings from userSpecs.
         nihil.settings = lib.mkMerge [
           {
             version = 1;
@@ -45,6 +48,16 @@
             }) spec.outputs;
             wallpaper = spec.wallpaper;
             bootSound = spec.bootSound;
+            user = {
+              name = userName;
+              fullName = userSpec.description;
+            };
+            language = userSpec.nihil.settings.language;
+            locale = userSpec.nihil.settings.locale;
+            timeZone = userSpec.timeZone;
+            clipboard = userSpec.nihil.settings.clipboard;
+            programs = userSpec.nihil.settings.programs;
+            binds = userSpec.nihil.settings.binds;
             nilo = {
               acceleration =
                 {
@@ -63,10 +76,27 @@
             primaryOutput = spec.primaryOutput;
           })
         ];
+
+        nihil.nilo = {
+          enable = userSpec.nihil.nilo.enable;
+          contextLength = userSpec.nihil.nilo.contextLength;
+        };
       };
 
     homeManager =
-      { lib, osConfig, ... }:
+      { config, lib, osConfig, pkgs, ... }:
+      let
+        # Nihil hardcodes the Bluetooth icon in frame/Status.qml.
+        # Hide it on hosts without Bluetooth by patching the generated shell.
+        # The service trigger holds the unpatched shell path without recursing through the overridden source.
+        shell = pkgs.runCommand "nihil-shell" { } ''
+          cp -r ${lib.head config.systemd.user.services.nihil-shell.Unit.X-Restart-Triggers} $out
+          chmod -R u+w $out
+          substituteInPlace $out/frame/Status.qml \
+            --replace-fail 'glyph: !Bt.enabled ? Icons.btOff : Bt.connected.length > 0 ? Icons.btConnected : Icons.btOn' \
+              'visible: false'
+        '';
+      in
       {
         # Stylix auto-imports its Home Manager module for each user.
         # Importing inputs.stylix.homeModules.stylix here would define read-only options twice.
@@ -84,6 +114,9 @@
         ];
 
         stylix.targets.wayprompt.enable = false;
+
+        xdg.configFile."quickshell/nihil".source =
+          lib.mkIf (!osConfig.hostSpec.bluetooth) (lib.mkForce shell);
 
         # Autologin starts Hyprland without UWSM. Force hyprland-session.target to start on hyprland.start.
         wayland.windowManager.hyprland.systemd.enable = lib.mkForce true;

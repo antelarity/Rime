@@ -1,7 +1,4 @@
-{ config, ... }:
-let
-  identity = config.identity;
-in
+{ ... }:
 {
   den.aspects.autologin.nixos =
     {
@@ -12,6 +9,8 @@ in
     }:
 
     let
+      userName = lib.head (builtins.attrNames config.userSpecs);
+
       # Upstream autologin uses VT1. The compositor claims VT7.
       autologin_on_7 = pkgs.autologin.overrideAttrs (_: {
         postPatch = ''
@@ -31,7 +30,7 @@ in
           "plymouth-quit-wait.service"
         ];
         serviceConfig = {
-          ExecStart = "${autologin_on_7}/bin/autologin ${identity.name} ${config.programs.hyprland.package}/bin/Hyprland";
+          ExecStart = "${autologin_on_7}/bin/autologin ${userName} ${config.programs.hyprland.package}/bin/Hyprland";
           Type = "simple";
           IgnoreSIGPIPE = "no";
           SendSIGHUP = "yes";
