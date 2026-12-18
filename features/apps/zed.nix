@@ -6,14 +6,20 @@
         config,
         inputs,
         lib,
-        osConfig,
         pkgs,
         ...
       }:
       let
-        userSpec = osConfig.userSpecs.${config.home.username};
+        colors = config.lib.stylix.colors;
       in
       {
+        stylix.targets.zed = {
+          enable = true;
+          colors.enable = true;
+          fonts.enable = true;
+          inputs.enable = true;
+        };
+
         programs.zed-editor = {
           enable = true;
           extensions = [
@@ -24,18 +30,34 @@
             "git-firefly"
           ];
 
-          # Zed ignores api_key in settings.json. Export POLZA_API_KEY from sops in the wrapper.
-          package = pkgs.symlinkJoin {
-            name = "zed-editor-polza";
-            paths = [ pkgs.zed-editor ];
-            nativeBuildInputs = [ pkgs.makeWrapper ];
-            postBuild = ''
-              wrapProgram $out/bin/zeditor \
-                --run 'export POLZA_API_KEY="$(cat ${config.sops.secrets."polza_api_key".path} 2>/dev/null)"'
-            '';
-          };
-
           userSettings = {
+            title_bar = {
+              show = "never";
+              show_onboarding_banner = false;
+              show_project_items = false;
+              show_branch_name = false;
+              show_user_menu = false;
+            };
+            tab_bar.show = false;
+            toolbar = {
+              breadcrumbs = false;
+              quick_actions = false;
+            };
+            status_bar."experimental.show" = false;
+
+            scrollbar.show = "never";
+            indent_guides.enabled = false;
+            gutter = {
+              folds = false;
+              runnables = false;
+            };
+
+            project_panel = {
+              scrollbar.show = "never";
+              indent_guides.show = "never";
+              git_status = false;
+            };
+
             lsp.nixd = {
               binary.path = lib.getExe pkgs.nixd;
               initialization_options = {
@@ -54,85 +76,34 @@
               "!nil"
             ];
 
-            language_models = {
-              openai_compatible.polza = {
-                api_url = userSpec.polzaBaseUrl;
-                available_models = [
-                  {
-                    name = "deepseek/deepseek-v4.1-flash-1214";
-                    display_name = "DeepSeek V4.1 Flash (1214)";
-                    max_tokens = 128000;
-                    capabilities = {
-                      tools = true;
-                      images = true;
-                      parallel_tool_calls = true;
-                      prompt_cache_key = true;
-                    };
-                  }
-                ];
-              };
-              ollama = {
-                api_url = "http://localhost:11434";
-                context_window = 32768;
-              };
-            };
-
-            agent = {
-              auto_compact.enabled = true;
-              default_model = {
-                provider = "polza";
-                model = "deepseek/deepseek-v4.1-flash-1214";
-              };
-              default_profile = "write";
-              profiles = {
-                write = {
-                  name = "Write";
-                  enable_all_context_servers = true;
-                  tools = {
-                    fetch = false;
-                    search_web = false;
-                  };
-                };
-                ask = {
-                  name = "Ask";
-                  tools = {
-                    fetch = false;
-                    search_web = false;
-                  };
-                };
-                minimal = {
-                  name = "Minimal";
-                  tools = {
-                    fetch = false;
-                    search_web = false;
-                  };
-                };
-              };
-              tool_permissions = {
-                default = "allow";
-                tools = {
-                  fetch.default = "deny";
-                  search_web.default = "deny";
-                };
-              };
-              terminal.max_output_bytes = 8192;
-              # notify-send and pkexec need the session bus and polkit outside the sandbox.
-              sandbox_permissions.allow_unsandboxed = true;
-            };
-
-            context_servers = {
-              nixos.command = lib.getExe pkgs.mcp-nixos;
-              search = {
-                command = "free-search-mcp";
-                # Exec tool runs can last up to 120 s.
-                timeout = 150;
-              };
-            };
-
             features.edit_prediction_provider = "none";
             telemetry = {
               diagnostics = false;
               metrics = false;
+            };
+
+            theme = "Base16 ${colors.scheme-name}";
+
+            # Match kitty: crush Stylix surface shades to the scheme background and use its foreground.
+            experimental.theme_overrides = {
+              "background" = colors.withHashtag.base00;
+              "editor.background" = colors.withHashtag.base00;
+              "editor.gutter.background" = colors.withHashtag.base00;
+              "editor.subheader.background" = colors.withHashtag.base00;
+              "surface.background" = colors.withHashtag.base00;
+              "elevated_surface.background" = colors.withHashtag.base00;
+              "panel.background" = colors.withHashtag.base00;
+              "title_bar.background" = colors.withHashtag.base00;
+              "status_bar.background" = colors.withHashtag.base00;
+              "tab_bar.background" = colors.withHashtag.base00;
+              "tab.inactive_background" = colors.withHashtag.base00;
+              "toolbar.background" = colors.withHashtag.base00;
+              "element.background" = colors.withHashtag.base00;
+              "terminal.background" = colors.withHashtag.base00;
+
+              "text" = colors.withHashtag.base05;
+              "editor.foreground" = colors.withHashtag.base05;
+              "terminal.foreground" = colors.withHashtag.base05;
             };
           };
         };
