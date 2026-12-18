@@ -28,6 +28,10 @@
         # Disable both targets to avoid evaluation failure.
         stylix.targets.kmscon.enable = false;
 
+        # NIHIL's base16 scheme omits variant, which Stylix defaults to "unspecified".
+        # Zed only accepts "dark" or "light" for theme appearance.
+        stylix.override.variant = "dark";
+
         # Feature default. Host settings come from hostSpec and user settings from userSpecs.
         nihil.settings = lib.mkMerge [
           {
