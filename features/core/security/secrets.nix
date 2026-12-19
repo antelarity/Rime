@@ -30,10 +30,10 @@ in
             age.keyFile = "${userSpec.home}/.config/sops/age/keys.txt";
             secrets = {
               # MTProto secret for tg-ws-proxy.
-              "tg_ws_proxy_secret" = { };
+              "mtproto_ws_proxy_secret" = { };
             }
             // lib.optionalAttrs (userSpec.secretsFile != null) {
-              "polza_api_key" = {
+              "ai_api_key" = {
                 sopsFile = userSpec.secretsFile;
               };
             };
@@ -54,8 +54,8 @@ in
           // lib.optionalAttrs (userSpec.secretsFile != null) {
             defaultSopsFile = userSpec.secretsFile;
             secrets = {
-              "polza_api_key" = { };
-              "blancvpn_subscription_url" = { };
+              "ai_api_key" = { };
+              "vpn_subscription_url" = { };
             };
           };
         };

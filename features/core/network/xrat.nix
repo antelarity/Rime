@@ -183,7 +183,7 @@ in
       }:
       let
         colors = config.lib.stylix.colors.withHashtag;
-        secretPath = config.sops.secrets."blancvpn_subscription_url".path;
+        secretPath = config.sops.secrets."vpn_subscription_url".path;
       in
       {
         home.packages = [
