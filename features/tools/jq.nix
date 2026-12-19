@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.jq.homeManager = { pkgs, ... }: {
+  den.aspects.tools.jq.homeManager = { pkgs, ... }: {
     home.packages = [ pkgs.jq ];
   };
 }

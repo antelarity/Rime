@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.zapret.nixos = { lib, ... }: {
+  den.aspects.core.network.zapret.nixos = { lib, ... }: {
     services.proxy-suite.zapret = {
       enable = true;
       # zapret2 keeps the strategy that works for each blocked site.

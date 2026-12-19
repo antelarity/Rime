@@ -8,20 +8,20 @@ Flake-based personal NixOS setup composing reusable feature and user aspect tree
 
 The aspect trees join at a host's `includes` list:
 
-* **`features/`:** Reusable capabilities declaring their own NixOS and Home Manager configs (`bundles.nix` groups common sets). `_`-prefixed files are helpers skipped by `import-tree`.
-* **`users/<name>.nix`:** User identity and user-scoped aspects mapped into `userSpecs`.
+* **`features/`:** Reusable capabilities arranged as nested aspects (`features/a/b/c.nix` defines `den.aspects.a.b.c`). Directory aspects get generated `includes` from the filesystem tree, so including a directory pulls its whole subtree. Maximum depth is 3 files (`features/<a>/<b>/<c>.nix`).
+* **`users/<name>/default.nix`:** User identity and user-scoped aspects mapped into `userSpecs`.
 * **`hosts/<name>/`:** Host aspects (`default.nix` for aspect selection, typed `hostSpec` flags, hardware, and deployment; `facter.json` for hardware report; `secrets.yaml` for SOPS secrets).
 
-`flake.nix` explicitly imports the root wiring (`den.nix`, `hive.nix`, `users/antelarity.nix`) and auto-discovers `features/` plus each host's `default.nix` via `import-tree`. Colmena reads the `colmenaHive` output from `hive.nix`. Determinate Nix is wired through its flake module but disabled in `features/tools/development/nix.nix` because its download hosts are unreachable here.
+`flake.nix` explicitly imports the root wiring (`den.nix`, `hive.nix`), auto-discovers `features/`, and loads each host's and user's `default.nix` via `import-tree`. Colmena reads the `colmenaHive` output from `hive.nix`. Determinate Nix is wired through its flake module but disabled in `features/tools/development/nix.nix` because its download hosts are unreachable here.
 
 ## Layout
 
 ```text
 .
-├── den.nix         # Den wiring, hostSpec / userSpecs schemas, and defaults
+├── den.nix         # Den wiring, generated feature includes, schemas, and defaults
 ├── hive.nix        # Colmena hive output
 ├── users/          # User identity and aspects
-├── features/       # Reusable aspects and bundles
+├── features/       # Reusable nested aspects (max file depth 3)
 ├── hosts/<name>/   # Host aspects and hardware config
 ├── flake.nix       # flake-parts + import-tree entrypoint
 ├── flake.lock

@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.zed = {
+  den.aspects.apps.zed = {
     homeManager =
       {
         config,

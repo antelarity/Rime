@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.btop.homeManager = { ... }: {
+  den.aspects.tools.btop.homeManager = { ... }: {
     programs.btop = {
       enable = true;
       settings = {

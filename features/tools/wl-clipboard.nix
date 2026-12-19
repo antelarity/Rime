@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.wl-clipboard.homeManager = { pkgs, ... }: {
+  den.aspects.tools.wl-clipboard.homeManager = { pkgs, ... }: {
     home.packages = [ pkgs.wl-clipboard ];
   };
 }

@@ -5,13 +5,10 @@
 
   den.aspects.rime = {
     includes = with den.aspects; [
-      base
-      shell
-      dev
+      core
+      tools
       desktop
-      gaming
-      home-manager
-      rayfish
+      apps
       den.batteries.user-aspects
     ];
 

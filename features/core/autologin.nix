@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.autologin.nixos =
+  den.aspects.core.autologin.nixos =
     {
       config,
       lib,

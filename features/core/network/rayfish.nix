@@ -2,7 +2,7 @@
 # This aspect is an optional stub that joins a mesh.
 { ... }:
 {
-  den.aspects.rayfish.nixos =
+  den.aspects.core.network.rayfish.nixos =
     {
       config,
       lib,

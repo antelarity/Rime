@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.core-utils.homeManager = { pkgs, ... }: {
+  den.aspects.tools.core-utils.homeManager = { pkgs, ... }: {
     home.packages = with pkgs; [
       fd
       file

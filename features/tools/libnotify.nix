@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.libnotify.homeManager = { pkgs, ... }: {
+  den.aspects.tools.libnotify.homeManager = { pkgs, ... }: {
     home.packages = [ pkgs.libnotify ];
   };
 }

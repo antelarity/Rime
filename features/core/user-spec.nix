@@ -1,5 +1,5 @@
 {
-  den.aspects.user-spec = {
+  den.aspects.core.user-spec = {
     nixos =
       { config, lib, ... }:
       let

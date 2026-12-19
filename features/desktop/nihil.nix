@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.nihil = {
+  den.aspects.desktop.nihil = {
     nixos =
       { config, lib, ... }:
       let
@@ -88,7 +88,13 @@
       };
 
     homeManager =
-      { config, lib, osConfig, pkgs, ... }:
+      {
+        config,
+        lib,
+        osConfig,
+        pkgs,
+        ...
+      }:
       let
         # Nihil hardcodes the Bluetooth icon in frame/Status.qml.
         # Hide it on hosts without Bluetooth by patching the generated shell.
@@ -119,8 +125,9 @@
 
         stylix.targets.wayprompt.enable = false;
 
-        xdg.configFile."quickshell/nihil".source =
-          lib.mkIf (!osConfig.hostSpec.bluetooth) (lib.mkForce shell);
+        xdg.configFile."quickshell/nihil".source = lib.mkIf (!osConfig.hostSpec.bluetooth) (
+          lib.mkForce shell
+        );
 
         # Autologin starts Hyprland without UWSM. Force hyprland-session.target to start on hyprland.start.
         wayland.windowManager.hyprland.systemd.enable = lib.mkForce true;

@@ -1,13 +1,13 @@
 { ... }:
 {
-  den.aspects.free-search-mcp.homeManager =
+  den.aspects.tools.free-search-mcp.homeManager =
     { lib, pkgs, ... }:
     let
       free-search-mcp = pkgs.stdenvNoCC.mkDerivation {
         pname = "free-search-mcp";
         version = "1.0.1";
         src = pkgs.fetchurl {
-            url = "https://github.com/sweetcornna/free-search-mcp/releases/download/v1.0.1/free-search-mcp-1.0.1-linux-x86_64.tar.gz";
+          url = "https://github.com/sweetcornna/free-search-mcp/releases/download/v1.0.1/free-search-mcp-1.0.1-linux-x86_64.tar.gz";
           hash = "sha256-kbUdh7VfQws1uzFJdUF1jQ5VnKIfa1XZgUpi+zsaw3A=";
         };
         sourceRoot = ".";
