@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.bat.homeManager = { ... }: {
+  den.aspects.tools.bat.homeManager = { ... }: {
     programs.bat = {
       enable = true;
       config = {

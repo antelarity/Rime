@@ -82,16 +82,18 @@
   outputs =
     inputs:
     let
-      # Treat only hosts/*/default.nix as modules.
+      # Treat only hosts/*/default.nix and users/*/default.nix as modules.
       hostModules = ((inputs.import-tree.addPath ./hosts).match ".*/default\\.nix").files;
+      userModules = ((inputs.import-tree.addPath ./users).match ".*/default\\.nix").files;
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      # Wire the root modules explicitly. import-tree loads every feature and host module.
+      # Wire the root modules explicitly. import-tree loads every feature, user, and host module.
       imports = [
         ./den.nix
         ./hive.nix
-        ./users/antelarity.nix
         (inputs.import-tree ./features)
-      ] ++ hostModules;
+      ]
+      ++ hostModules
+      ++ userModules;
     };
 }

@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.eza.homeManager = { pkgs, ... }: {
+  den.aspects.tools.eza.homeManager = { pkgs, ... }: {
     home.packages = [ pkgs.eza ];
   };
 }

@@ -1,10 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.colmena.homeManager = { pkgs, ... }: {
-    home.packages = [ pkgs.colmena ];
-  };
-
-  den.aspects.nix.nixos =
+  den.aspects.tools.development.nix.nixos =
     { lib, pkgs, ... }:
     {
       # Determinate's hosts are unreachable from this network. Disable it and use pkgs.nix until they are reachable.
@@ -15,7 +11,10 @@
       nixpkgs.config.allowUnfree = true;
 
       nix.settings = {
-        experimental-features = [ "nix-command" "flakes" ];
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
         auto-optimise-store = true;
 
         max-jobs = "auto";
@@ -54,12 +53,4 @@
       programs.ccache.enable = true;
       programs.nix-ld.enable = true;
     };
-
-  den.aspects.nixd.homeManager = { pkgs, ... }: {
-    home.packages = [ pkgs.nixd ];
-  };
-
-  den.aspects.nixfmt.homeManager = { pkgs, ... }: {
-    home.packages = [ pkgs.nixfmt ];
-  };
 }

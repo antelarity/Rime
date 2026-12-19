@@ -57,7 +57,7 @@ let
     };
 in
 {
-  den.aspects.icons = {
+  den.aspects.desktop.icons = {
     nixos =
       { pkgs, ... }:
       {

@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.cordial.homeManager =
+  den.aspects.apps.gaming.cordial.homeManager =
     { pkgs, ... }:
     let
       cordial = inputs.cordial.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -46,7 +46,17 @@
 
           preFixup = ''
             gappsWrapperArgs+=(
-              --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath (with pkgs; [ vulkan-loader pipewire libpulseaudio alsa-lib ])}"
+              --prefix LD_LIBRARY_PATH : "${
+                pkgs.lib.makeLibraryPath (
+                  with pkgs;
+                  [
+                    vulkan-loader
+                    pipewire
+                    libpulseaudio
+                    alsa-lib
+                  ]
+                )
+              }"
               --prefix PATH : "${pkgs.lib.makeBinPath [ pkgs.deno ]}"
             )
           '';

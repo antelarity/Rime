@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.git.homeManager = { pkgs, ... }: {
+  den.aspects.tools.development.git.homeManager = { pkgs, ... }: {
     home.packages = [ pkgs.git ];
   };
 }

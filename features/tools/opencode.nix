@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.opencode = {
+  den.aspects.tools.opencode = {
     homeManager =
       { lib, pkgs, ... }:
       {

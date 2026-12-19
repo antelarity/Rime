@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.pineconemc.homeManager = { pkgs, ... }: {
+  den.aspects.apps.gaming.pineconemc.homeManager = { pkgs, ... }: {
     home.packages = [ pkgs.pineconemc ];
   };
 }

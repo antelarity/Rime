@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.qwen.homeManager =
+  den.aspects.tools.qwen.homeManager =
     { pkgs, ... }:
     {
       home.packages = [

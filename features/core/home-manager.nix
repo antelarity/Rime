@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.home-manager.nixos = {
+  den.aspects.core.home-manager.nixos = {
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;

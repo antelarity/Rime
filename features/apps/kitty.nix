@@ -1,7 +1,12 @@
 { ... }:
 {
-  den.aspects.kitty.homeManager =
-    { config, lib, pkgs, ... }:
+  den.aspects.apps.kitty.homeManager =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       # Nihil toggles smoked glass in ~/.local/state/nihil/glass and reloads kitty with USR1.
       glass = pkgs.writeShellScript "kitty-glass" ''

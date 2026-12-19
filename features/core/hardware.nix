@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.hardware.nixos =
+  den.aspects.core.hardware.nixos =
     { config, lib, ... }:
     let
       spec = config.hostSpec;

@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.network.nixos = { ... }: {
+  den.aspects.core.network.network.nixos = { ... }: {
     networking.networkmanager = {
       enable = true;
       dns = "systemd-resolved";

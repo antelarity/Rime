@@ -3,7 +3,7 @@ let
   fontName = "Nerdwand Mono";
 in
 {
-  den.aspects.fonts.nixos =
+  den.aspects.desktop.fonts.nixos =
     { pkgs, ... }:
     let
       nordwandMono = pkgs.stdenvNoCC.mkDerivation rec {

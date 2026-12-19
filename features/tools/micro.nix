@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.micro = {
+  den.aspects.tools.micro = {
     nixos = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.micro ];
     };
