@@ -1,31 +1,46 @@
-# Rime
+<h1 align="center">Rime</h1>
 
-<sub>yes, frost on trees</sub>
+<p align="center">
+  <sub>yes, frost on trees</sub>
+</p>
 
-Flake-based personal NixOS setup composing reusable feature and user aspect trees into host configurations, built and deployed via Colmena.
+<p align="center">
+  <a href="https://nixos.org"><img src="https://img.shields.io/badge/NixOS-unstable-5277C3?style=flat-square&logo=nixos&logoColor=white" alt="NixOS unstable"></a>
+  <a href="https://wiki.nixos.org/wiki/Flakes"><img src="https://img.shields.io/badge/flakes-enabled-5277C3?style=flat-square" alt="Nix flakes"></a>
+  <a href="https://github.com/zhaofengli/colmena"><img src="https://img.shields.io/badge/deploy-Colmena-3B4252?style=flat-square" alt="Colmena"></a>
+  <a href="https://github.com/Mic92/sops-nix"><img src="https://img.shields.io/badge/secrets-sops--nix-3B4252?style=flat-square" alt="sops-nix"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-WTFPL-lightgrey?style=flat-square" alt="WTFPL"></a>
+</p>
+
+This is my personal NixOS config. It is flake-based and dendritic: `features/`, `users/`, and `hosts/` aspects get composed through Den, then Colmena builds and deploys hosts.
 
 ## Architecture
 
-The aspect trees join at a host's `includes` list:
+Den joins the aspect trees at host and user boundaries:
 
-* **`features/`:** Reusable capabilities arranged as nested aspects (`features/a/b/c.nix` defines `den.aspects.a.b.c`). Directory aspects get generated `includes` from the filesystem tree, so including a directory pulls its whole subtree. Maximum depth is 3 files (`features/<a>/<b>/<c>.nix`).
-* **`users/<name>/default.nix`:** User identity and user-scoped aspects mapped into `userSpecs`.
-* **`hosts/<name>/`:** Host aspects (`default.nix` for aspect selection, typed `hostSpec` flags, hardware, and deployment; `facter.json` for hardware report; `secrets.yaml` for SOPS secrets).
+* **`features/`:** Reusable NixOS and Home Manager capabilities, with no host- or user-specific values. Files become nested aspects (`features/a/b/c.nix` defines `den.aspects.a.b.c`), and every directory is an aspect too: its generated `includes` pulls in all child files and subdirectories. Max directory depth is two levels, so file depth is three. Subdirectories are meta aspects. Btw that is my favorite random nix phrase to drop into random conversations and watch people react :P
+* **`users/<name>/default.nix`:** Named user aspect (`den.aspects.<name>`). It wires the user batteries (`define-user`, `primary-user`, `user-shell`, `host-aspects`), sets `nixos.userSpecs.<name>` (locale, timezone, home, `secretsFile`, Nihil settings, Polza URL), and keeps user-scoped secrets in `users/<name>/secrets.yaml`.
+* **`hosts/<name>/default.nix`:** Host aspect (`den.aspects.<name>`) and host membership (`den.hosts.x86_64-linux.<name>.users.<user> = { };`). It includes feature groups plus `den.batteries.user-aspects`, sets typed `hostSpec` values (GPU, CPU, Bluetooth, bootloader, Facter report, displays, kernel params, deployment target, etc.), file systems, and the host-scoped `secretsFile = ./secrets.yaml`.
 
-`flake.nix` explicitly imports the root wiring (`den.nix`, `hive.nix`), auto-discovers `features/`, and loads each host's and user's `default.nix` via `import-tree`. Colmena reads the `colmenaHive` output from `hive.nix`. Determinate Nix is wired through its flake module but disabled in `features/tools/development/nix.nix` because its download hosts are unreachable here.
+`flake.nix` imports `den.nix`, `hive.nix`, and `import-tree ./features`, then loads only `hosts/*/default.nix` and `users/*/default.nix`. `hive.nix` turns `config.den.hosts.x86_64-linux` into `flake.colmenaHive` using each host's `mainModule`. Two feature aspects project the typed specs into modules: `features/core/user-spec.nix` maps `userSpecs` into NixOS and Home Manager, while `features/core/security/secrets.nix` wires sops-nix for both host and user secrets. Determinate Nix is included through its flake input but disabled in `features/tools/development/nix.nix` because its download hosts are unreachable from this network.
 
 ## Layout
 
 ```text
 .
-├── den.nix         # Den wiring, generated feature includes, schemas, and defaults
-├── hive.nix        # Colmena hive output
-├── users/          # User identity and aspects
-├── features/       # Reusable nested aspects (max file depth 3)
-├── hosts/<name>/   # Host aspects and hardware config
-├── flake.nix       # flake-parts + import-tree entrypoint
-├── flake.lock
-└── .sops.yaml      # Age encryption rules
+├── den.nix              # Den wiring, generated directory aspects, host/user schemas
+├── hive.nix             # Colmena hive output
+├── users/<name>/
+│   ├── default.nix      # User aspect and userSpecs
+│   └── secrets.yaml     # User-scoped SOPS secrets
+├── hosts/<name>/
+│   ├── default.nix      # Host aspect, hostSpec, filesystems, secretsFile
+│   ├── facter.json      # Hardware report
+│   └── secrets.yaml     # Host-scoped SOPS secrets
+├── features/            # Reusable nested aspects (max dir depth 2, file depth 3)
+├── flake.nix            # flake-parts + import-tree entrypoint
+├── flake.lock           # The forbidden password manager
+└── .sops.yaml           # Age rules for host and user secrets
 ```
 
 ## Commands
@@ -38,11 +53,13 @@ sudo colmena apply-local                       # Deploy to local-only host (targ
 
 ## Secrets & Caches
 
-* **Secrets:** Per-host `hosts/<name>/secrets.yaml` via `sops-nix`. Derive age key with `ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub`, add to `.sops.yaml`, edit via `sops`.
-* **Caches:** Extra binary caches (including `cache.nixos-cuda.org`) are configured in `features/tools/development/nix.nix`.
+* **Host secrets:** `hosts/<name>/secrets.yaml` is set as `secretsFile` on the host aspect and becomes the NixOS `sops.defaultSopsFile`. Host services read values like `mtproto_ws_proxy_secret` for `tg-ws-proxy`.
+* **User secrets:** `users/<name>/secrets.yaml` is set as `userSpecs.<name>.secretsFile`. sops-nix exposes it in both NixOS and Home Manager for values like `ai_api_key` and `vpn_subscription_url`.
+* **Editing:** `.sops.yaml` has separate creation rules for `users/*/secrets.yaml` and `hosts/*/secrets.yaml`, both using the admin age key. Derive the age key with `ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub`, add it to `.sops.yaml`, and edit either file with `sops`.
+* **Caches:** Extra binary caches (including `cache.nixos-cuda.org`) live in `features/tools/development/nix.nix`.
 
 ## Credits
 
-* **Den & dendritic composition:** `den`, `flake-parts`, and `import-tree`.
-* **Desktop & theming:** `nihil`, `stylix`, and `home-manager`.
-* **Deployment & secrets:** `colmena` and `sops-nix`.
+* **Den & dendritic composition:** [den](https://github.com/denful/den), [flake-parts](https://github.com/hercules-ci/flake-parts), and [import-tree](https://github.com/denful/import-tree).
+* **Desktop & theming:** [Nihil](https://github.com/poligle/Nihil-Shell), [Stylix](https://github.com/nix-community/stylix), and [Home Manager](https://github.com/nix-community/home-manager).
+* **Deployment & secrets:** [Colmena](https://github.com/zhaofengli/colmena) and [sops-nix](https://github.com/Mic92/sops-nix).
