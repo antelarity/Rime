@@ -9,6 +9,3 @@ result-*
 .DS_Store
 *.swp
 *~
-
-# npins fallback during flake migration
-npins.bak/

@@ -39,6 +39,11 @@ let
       );
 
   featureAspects = builtins.removeAttrs (mkDirAspects [ ] featuresDir) [ "includes" ];
+
+  mkOption =
+    type: default: description:
+    lib.mkOption { inherit type default description; };
+  mkRequiredOption = type: description: lib.mkOption { inherit type description; };
 in
 {
   imports = [ inputs.den.flakeModule ];
@@ -58,203 +63,93 @@ in
           description = "Typed machine facts that aspects use to select host configuration.";
           type = lib.types.submodule {
             options = {
-              gpu = lib.mkOption {
-                type = lib.types.enum [
-                  "nvidia"
-                  "amd"
-                  "none"
-                ];
-                default = "none";
-                description = "Primary GPU vendor.";
-              };
+              gpu = mkOption (lib.types.enum [
+                "nvidia"
+                "amd"
+                "none"
+              ]) "none" "Primary GPU vendor.";
 
-              cpu = lib.mkOption {
-                type = lib.types.enum [
-                  "intel"
-                  "amd"
-                ];
-                default = "intel";
-                description = "CPU vendor for microcode and KVM module selection.";
-              };
+              cpu = mkOption (lib.types.enum [
+                "intel"
+                "amd"
+              ]) "intel" "CPU vendor for microcode and KVM module selection.";
 
-              bluetooth = lib.mkOption {
-                type = lib.types.bool;
-                default = true;
-                description = "Whether the host has Bluetooth hardware.";
-              };
+              bluetooth = mkOption lib.types.bool true "Whether the host has Bluetooth hardware.";
+              firmware = mkOption lib.types.bool true "Whether to enable redistributable firmware.";
 
-              firmware = lib.mkOption {
-                type = lib.types.bool;
-                default = true;
-                description = "Whether to enable redistributable firmware.";
-              };
+              facter = mkOption (lib.types.nullOr lib.types.path) null "Path to the host nixos-facter report.";
 
-              facter = lib.mkOption {
-                type = lib.types.nullOr lib.types.path;
-                default = null;
-                description = "Path to the host nixos-facter report.";
-              };
+              bootLoader = mkOption (lib.types.enum [
+                "limine"
+                "systemd-boot"
+                "grub"
+              ]) "limine" "EFI boot loader to enable.";
 
-              bootLoader = lib.mkOption {
-                type = lib.types.enum [
-                  "limine"
-                  "systemd-boot"
-                  "grub"
-                ];
-                default = "limine";
-                description = "EFI boot loader to enable.";
-              };
+              efiCanTouchVariables =
+                mkOption lib.types.bool true
+                  "Whether the boot loader may update EFI variables.";
 
-              efiCanTouchVariables = lib.mkOption {
-                type = lib.types.bool;
-                default = true;
-                description = "Whether the boot loader may update EFI variables.";
-              };
+              keyboardLayout = mkOption lib.types.str "us" "XKB layouts passed to Nihil.";
+              xkbOptions = mkOption lib.types.str "" "XKB options passed to the X server.";
 
-              keyboardLayout = lib.mkOption {
-                type = lib.types.str;
-                default = "us";
-                description = "XKB layouts passed to Nihil.";
-              };
-
-              xkbOptions = lib.mkOption {
-                type = lib.types.str;
-                default = "";
-                description = "XKB options passed to the X server.";
-              };
-
-              outputs = lib.mkOption {
-                type = lib.types.attrsOf (
-                  lib.types.submodule {
-                    options = {
-                      width = lib.mkOption { type = lib.types.int; };
-                      height = lib.mkOption { type = lib.types.int; };
-                      bar = lib.mkOption {
-                        type = lib.types.bool;
-                        default = true;
-                      };
-                      pitch = lib.mkOption {
-                        type = lib.types.int;
-                        default = 9;
-                      };
-                      mode = lib.mkOption {
-                        type = lib.types.str;
-                        default = "preferred";
-                      };
-                      position = lib.mkOption {
-                        type = lib.types.str;
-                        default = "auto";
-                      };
-                      scale = lib.mkOption {
-                        type = lib.types.number;
-                        default = 1;
-                      };
-                      transform = lib.mkOption {
-                        type = lib.types.int;
-                        default = 0;
-                      };
-                    };
-                  }
-                );
-                default = { };
-                description = "Nihil display output settings keyed by connector name.";
-              };
-
-              primaryOutput = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Main display connector.";
-              };
-
-              wallpaper = lib.mkOption {
-                type = lib.types.str;
-                default = "night";
-                description = "Nihil wallpaper name.";
-              };
-
-              bootSound = lib.mkOption {
-                type = lib.types.bool;
-                default = false;
-                description = "Whether Nihil plays the boot sound.";
-              };
-
-              integratedGpu = lib.mkOption {
-                type = lib.types.bool;
-                default = false;
-                description = "Whether Ollama may use an integrated GPU.";
-              };
-
-              deck = lib.mkOption {
-                type = lib.types.submodule {
+              outputs = mkOption (lib.types.attrsOf (
+                lib.types.submodule {
                   options = {
-                    enable = lib.mkOption {
-                      type = lib.types.bool;
-                      default = false;
-                    };
-                    interfaces = lib.mkOption {
-                      type = lib.types.listOf lib.types.str;
-                      default = [ ];
-                    };
-                    bluetooth = lib.mkOption {
-                      type = lib.types.bool;
-                      default = false;
-                    };
+                    width = mkRequiredOption lib.types.int "Output width in pixels.";
+                    height = mkRequiredOption lib.types.int "Output height in pixels.";
+                    bar = mkOption lib.types.bool true "Whether to show the status bar.";
+                    pitch = mkOption lib.types.int 9 "Character cell pitch.";
+                    mode = mkOption lib.types.str "preferred" "Output mode.";
+                    position = mkOption lib.types.str "auto" "Output position.";
+                    scale = mkOption lib.types.number 1 "Output scale factor.";
+                    transform = mkOption lib.types.int 0 "Output rotation transform.";
                   };
+                }
+              )) { } "Nihil display output settings keyed by connector name.";
+
+              primaryOutput = mkOption (lib.types.nullOr lib.types.str) null "Main display connector.";
+              wallpaper = mkOption lib.types.str "night" "Nihil wallpaper name.";
+              bootSound = mkOption lib.types.bool false "Whether Nihil plays the boot sound.";
+              integratedGpu = mkOption lib.types.bool false "Whether Ollama may use an integrated GPU.";
+
+              deck = mkOption (lib.types.submodule {
+                options = {
+                  enable = mkOption lib.types.bool false "Whether to enable deck support.";
+                  interfaces = mkOption (lib.types.listOf lib.types.str) [ ] "Deck network interfaces.";
+                  bluetooth = mkOption lib.types.bool false "Whether to enable deck Bluetooth.";
                 };
-                default = { };
-                description = "Nihil deck settings.";
-              };
+              }) { } "Nihil deck settings.";
 
-              initrdAvailableKernelModules = lib.mkOption {
-                type = lib.types.listOf lib.types.str;
-                default = [ ];
-                description = "Kernel modules available in initrd.";
-              };
+              initrdAvailableKernelModules =
+                mkOption (lib.types.listOf lib.types.str) [ ]
+                  "Kernel modules available in initrd.";
 
-              kernelParams = lib.mkOption {
-                type = lib.types.listOf lib.types.str;
-                default = [ ];
-                description = "Additional kernel command-line parameters.";
-              };
+              kernelParams =
+                mkOption (lib.types.listOf lib.types.str) [ ]
+                  "Additional kernel command-line parameters.";
 
-              ollamaEnvironmentVariables = lib.mkOption {
-                type = lib.types.attrsOf lib.types.str;
-                default = { };
-                description = "Host-specific Ollama environment variables.";
-              };
+              ollamaEnvironmentVariables =
+                mkOption (lib.types.attrsOf lib.types.str) { }
+                  "Host-specific Ollama environment variables.";
 
-              flatpak = lib.mkOption {
-                type = lib.types.bool;
-                default = true;
-                description = "Whether Flatpak is enabled. Disabling removes leftover stores.";
-              };
+              flatpak =
+                mkOption lib.types.bool true
+                  "Whether Flatpak is enabled. Disabling removes leftover stores.";
 
-              dataMount = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Mount point for a secondary data drive that needs a directory tmpfiles rule.";
-              };
+              dataMount =
+                mkOption (lib.types.nullOr lib.types.str) null
+                  "Mount point for a secondary data drive that needs a directory tmpfiles rule.";
 
-              deployment = lib.mkOption {
-                type = lib.types.submodule {
-                  options = {
-                    targetHost = lib.mkOption {
-                      type = lib.types.nullOr lib.types.str;
-                      default = null;
-                    };
-                    targetUser = lib.mkOption {
-                      type = lib.types.str;
-                      default = "root";
-                    };
-                    allowLocalDeployment = lib.mkOption {
-                      type = lib.types.bool;
-                      default = false;
-                    };
-                  };
+              deployment = mkOption (lib.types.submodule {
+                options = {
+                  targetHost = mkOption (lib.types.nullOr lib.types.str) null "Colmena target host.";
+
+                  targetUser = mkOption lib.types.str "root" "Colmena target user.";
+                  allowLocalDeployment =
+                    mkOption lib.types.bool false
+                      "Whether Colmena may deploy to this host locally.";
                 };
-                default = { };
-                description = "Colmena deployment target settings.";
-              };
+              }) { } "Colmena deployment target settings.";
             };
           };
         };
@@ -266,118 +161,53 @@ in
               { name, ... }:
               {
                 options = {
-                  description = lib.mkOption {
-                    type = lib.types.str;
-                    default = name;
-                    description = "User account description.";
-                  };
+                  description = mkOption lib.types.str name "User account description.";
+                  home = mkOption lib.types.str "/home/${name}" "Home directory of the user.";
+                  secretsFile =
+                    mkOption (lib.types.nullOr lib.types.path) null
+                      "Encrypted sops file holding this user's secrets.";
 
-                  home = lib.mkOption {
-                    type = lib.types.str;
-                    default = "/home/${name}";
-                    description = "Home directory of the user.";
-                  };
+                  locale = mkOption lib.types.str "en_US.UTF-8" "Locale for the user's session environment.";
+                  timeZone = mkOption lib.types.str "UTC" "Time zone for the user and Nihil.";
+                  polzaBaseUrl = mkOption lib.types.str "https://polza.ai/api/v1" "Base URL for the Polza API.";
 
-                  secretsFile = lib.mkOption {
-                    type = lib.types.nullOr lib.types.path;
-                    default = null;
-                    description = "Encrypted sops file holding this user's secrets.";
-                  };
+                  nihil = mkOption (lib.types.submodule {
+                    options = {
+                      settings = mkOption (lib.types.submodule {
+                        options = {
+                          language = mkOption (lib.types.enum [
+                            "es"
+                            "en"
+                          ]) "en" "Nihil interface language.";
 
-                  locale = lib.mkOption {
-                    type = lib.types.str;
-                    default = "en_US.UTF-8";
-                    description = "Locale for the user's session environment.";
-                  };
+                          locale = mkOption lib.types.str "en_US.UTF-8" "Locale for Nihil dates and the lock screen.";
 
-                  timeZone = lib.mkOption {
-                    type = lib.types.str;
-                    default = "UTC";
-                    description = "Time zone for the user and Nihil.";
-                  };
+                          clipboard = mkOption (lib.types.ints.between 0 100) 8 "Clipboard history entries kept by Nihil.";
 
-                  polzaBaseUrl = lib.mkOption {
-                    type = lib.types.str;
-                    default = "https://polza.ai/api/v1";
-                    description = "Base URL for the Polza API.";
-                  };
-
-                  nihil = lib.mkOption {
-                    type = lib.types.submodule {
-                      options = {
-                        settings = lib.mkOption {
-                          type = lib.types.submodule {
-                            options = {
-                              language = lib.mkOption {
-                                type = lib.types.enum [
-                                  "es"
-                                  "en"
-                                ];
-                                default = "en";
-                                description = "Nihil interface language.";
+                          programs = mkOption (lib.types.listOf (
+                            lib.types.submodule {
+                              options = {
+                                name = mkRequiredOption lib.types.str "Program name.";
+                                exec = mkRequiredOption lib.types.str "Program command.";
+                                keys = mkRequiredOption lib.types.str "Program shortcut.";
                               };
+                            }
+                          )) [ ] "Nihil program launcher entries.";
 
-                              locale = lib.mkOption {
-                                type = lib.types.str;
-                                default = "en_US.UTF-8";
-                                description = "Locale for Nihil dates and the lock screen.";
-                              };
-
-                              clipboard = lib.mkOption {
-                                type = lib.types.ints.between 0 100;
-                                default = 8;
-                                description = "Clipboard history entries kept by Nihil.";
-                              };
-
-                              programs = lib.mkOption {
-                                type = lib.types.listOf (
-                                  lib.types.submodule {
-                                    options = {
-                                      name = lib.mkOption { type = lib.types.str; };
-                                      exec = lib.mkOption { type = lib.types.str; };
-                                      keys = lib.mkOption { type = lib.types.str; };
-                                    };
-                                  }
-                                );
-                                default = [ ];
-                                description = "Nihil program launcher entries.";
-                              };
-
-                              binds = lib.mkOption {
-                                type = lib.types.attrsOf lib.types.str;
-                                default = { };
-                                description = "Nihil key bindings.";
-                              };
-                            };
-                          };
-                          default = { };
-                          description = "Nihil shell settings.";
+                          binds = mkOption (lib.types.attrsOf lib.types.str) { } "Nihil key bindings.";
                         };
+                      }) { } "Nihil shell settings.";
 
-                        nilo = lib.mkOption {
-                          type = lib.types.submodule {
-                            options = {
-                              enable = lib.mkOption {
-                                type = lib.types.bool;
-                                default = false;
-                                description = "Whether Nilo is enabled.";
-                              };
-
-                              contextLength = lib.mkOption {
-                                type = lib.types.ints.between 2048 262144;
-                                default = 16384;
-                                description = "Nilo context window in tokens.";
-                              };
-                            };
-                          };
-                          default = { };
-                          description = "Nilo assistant settings.";
+                      nilo = mkOption (lib.types.submodule {
+                        options = {
+                          enable = mkOption lib.types.bool false "Whether Nilo is enabled.";
+                          contextLength =
+                            mkOption (lib.types.ints.between 2048 262144) 16384
+                              "Nilo context window in tokens.";
                         };
-                      };
+                      }) { } "Nilo assistant settings.";
                     };
-                    default = { };
-                    description = "Nihil fields for the user.";
-                  };
+                  }) { } "Nihil fields for the user.";
                 };
               }
             )

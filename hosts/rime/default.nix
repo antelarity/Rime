@@ -14,18 +14,12 @@
 
     nixos = {
       hostSpec = {
-        # This host has an NVIDIA GPU and no integrated GPU.
+        # This host has an NVIDIA GPU.
         gpu = "nvidia";
-        integratedGpu = false;
-        cpu = "intel";
         bluetooth = false;
-        firmware = true;
 
         # Regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json.
         facter = ./facter.json;
-
-        bootLoader = "limine";
-        efiCanTouchVariables = true;
 
         keyboardLayout = "us,ru";
         # Switch key for the host's us,ru layout.
@@ -35,22 +29,8 @@
         outputs."HDMI-A-1" = {
           width = 1280;
           height = 1024;
-          bar = true;
-          pitch = 9;
-          mode = "preferred";
-          position = "auto";
-          scale = 1;
-          transform = 0;
         };
         primaryOutput = "HDMI-A-1";
-        wallpaper = "night";
-        bootSound = false;
-
-        deck = {
-          enable = false;
-          interfaces = [ ];
-          bluetooth = false;
-        };
 
         # Facter cannot infer these at eval time. Keep the generated values.
         initrdAvailableKernelModules = [
@@ -69,12 +49,8 @@
           OLLAMA_KV_CACHE_TYPE = "q8_0";
         };
 
-        # Rayfish is not reachable yet. Build and apply this node locally.
-        deployment = {
-          targetHost = null;
-          targetUser = "root";
-          allowLocalDeployment = true;
-        };
+        # Build and apply this node locally.
+        deployment.allowLocalDeployment = true;
       };
 
       fileSystems."/" = {
