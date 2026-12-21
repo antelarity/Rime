@@ -44,7 +44,6 @@ let
 
       nativeBuildInputs = with pkgs; [
         pkg-config
-        makeWrapper
         python3
       ];
 
@@ -54,7 +53,6 @@ let
         sqlite
       ];
 
-      # Tests may expect network access or managed proxy cores.
       doCheck = false;
 
       postPatch = ''
@@ -134,18 +132,6 @@ let
         PY
       '';
 
-      postInstall = ''
-        wrapProgram $out/bin/xrat \
-          --prefix PATH : "/run/wrappers/bin:${
-            pkgs.lib.makeBinPath [
-              pkgs.xray
-              pkgs.sing-box
-            ]
-          }" \
-          --set-default XRAY_LOCATION_ASSET "${pkgs.xray-rules-dat}/share/v2ray" \
-          --set-default V2RAY_LOCATION_ASSET "${pkgs.xray-rules-dat}/share/v2ray"
-      '';
-
       meta = {
         description = "Rust CLI/TUI proxy manager for Xray-core, V2Ray-core, and sing-box";
         homepage = "https://github.com/mhyrzt/xrat";
@@ -157,22 +143,39 @@ let
 in
 {
   den.aspects.core.network.xrat = {
-    nixos = { pkgs, ... }: {
-      security.wrappers = {
-        xray = {
-          source = "${pkgs.xray}/bin/.xray-wrapped";
-          capabilities = "cap_net_admin,cap_net_bind_service+ep";
-          owner = "root";
-          group = "root";
+    nixos =
+      { config, pkgs, ... }:
+      let
+        colors = config.lib.stylix.colors.withHashtag;
+        xratPkg = mkXrat pkgs colors;
+      in
+      {
+        environment.variables = {
+          XRAY_LOCATION_ASSET = "${pkgs.xray-rules-dat}/share/v2ray";
+          V2RAY_LOCATION_ASSET = "${pkgs.xray-rules-dat}/share/v2ray";
         };
-        sing-box = {
-          source = "${pkgs.sing-box}/bin/sing-box";
-          capabilities = "cap_net_admin,cap_net_bind_service+ep";
-          owner = "root";
-          group = "root";
+
+        security.wrappers = {
+          xrat = {
+            source = "${xratPkg}/bin/xrat";
+            capabilities = "cap_net_admin,cap_net_bind_service+ep";
+            owner = "root";
+            group = "root";
+          };
+          xray = {
+            source = "${pkgs.xray}/bin/.xray-wrapped";
+            capabilities = "cap_net_admin,cap_net_bind_service+ep";
+            owner = "root";
+            group = "root";
+          };
+          sing-box = {
+            source = "${pkgs.sing-box}/bin/sing-box";
+            capabilities = "cap_net_admin,cap_net_bind_service+ep";
+            owner = "root";
+            group = "root";
+          };
         };
       };
-    };
 
     homeManager =
       {
@@ -182,15 +185,13 @@ in
         ...
       }:
       let
-        colors = config.lib.stylix.colors.withHashtag;
         secretPath = config.sops.secrets."vpn_subscription_url".path;
       in
       {
         home.packages = [
-          (mkXrat pkgs colors)
           pkgs.xray
           pkgs.sing-box
-          (pkgs.writeShellScriptBin "xratui" ''exec xrat tui "$@"'')
+          (pkgs.writeShellScriptBin "xratui" ''exec /run/wrappers/bin/xrat tui "$@"'')
           (pkgs.writeShellScriptBin "xrat-sync" ''
             set -euo pipefail
             secret_file=${lib.escapeShellArg secretPath}
@@ -198,7 +199,7 @@ in
               echo "xrat-sync: cannot read $secret_file" >&2
               exit 1
             fi
-            exec xrat import --name BlancVPN "$(<"$secret_file")"
+            exec /run/wrappers/bin/xrat import --name BlancVPN "$(<"$secret_file")"
           '')
         ];
       };
