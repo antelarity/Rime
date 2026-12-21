@@ -27,6 +27,8 @@
         # Stylix 26.05 targets kmscon and wayprompt, whose options are gone from unstable nixpkgs.
         # Disable both targets to avoid evaluation failure.
         stylix.targets.kmscon.enable = false;
+        # Unused targets use options renamed in unstable nixpkgs.
+        stylix.targets.regreet.enable = false;
         # The Stylix 26.05 pin against unstable nixpkgs is intentional.
         stylix.enableReleaseChecks = false;
 
@@ -113,10 +115,19 @@
         ];
 
         stylix.targets.wayprompt.enable = false;
+        stylix.targets.river.enable = false;
+        stylix.targets.rofi.enable = false;
         stylix.enableReleaseChecks = false;
 
         # Stylix 26.05 sets cursor fields without enabling generation.
         home.pointerCursor.enable = true;
+
+        # Stylix sets only x-western Zen font prefs. Use the custom font for Cyrillic pages too.
+        programs.zen-browser.profiles.default.settings = {
+          "font.name.monospace.x-cyrillic" = osConfig.stylix.fonts.monospace.name;
+          "font.name.sans-serif.x-cyrillic" = osConfig.stylix.fonts.monospace.name;
+          "font.name.serif.x-cyrillic" = osConfig.stylix.fonts.monospace.name;
+        };
 
         xdg.configFile."quickshell/nihil".source = lib.mkIf (!osConfig.hostSpec.bluetooth) (
           lib.mkForce shell
