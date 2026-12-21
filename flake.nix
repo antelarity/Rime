@@ -82,11 +82,32 @@
   outputs =
     inputs:
     let
+      nixpkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
+
+      # Nihil hardcodes its fonts in read-only design tokens.
+      # Patch the source so the shell, lock screen, and viewers use Nordwand Mono too.
+      nihilPatched = nixpkgs.runCommand "nihil-patched" { } ''
+        cp -r ${inputs.nihil} $out
+        chmod -R u+w $out
+        substituteInPlace $out/theme/nihil.nix \
+          --replace-fail 'dot   = "Doto";' 'dot   = "Nordwand Mono";' \
+          --replace-fail 'sans  = "Space Grotesk";' 'sans  = "Nordwand Mono";' \
+          --replace-fail 'mono  = "Space Mono";' 'mono  = "Nordwand Mono";' \
+          --replace-fail 'code  = "JetBrainsMono Nerd Font";' 'code  = "Nerdwand Mono";' \
+          --replace-fail 'icons = "JetBrainsMono Nerd Font";' 'icons = "Nerdwand Mono";'
+      '';
+
+      patchedInputs = inputs // {
+        nihil = inputs.nihil // {
+          outPath = nihilPatched;
+        };
+      };
+
       # Treat only hosts/*/default.nix and users/*/default.nix as modules.
       hostModules = ((inputs.import-tree.addPath ./hosts).match ".*/default\\.nix").files;
       userModules = ((inputs.import-tree.addPath ./users).match ".*/default\\.nix").files;
     in
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    inputs.flake-parts.lib.mkFlake { inputs = patchedInputs; } {
       # Wire the root modules explicitly. import-tree loads every feature, user, and host module.
       imports = [
         ./den.nix
