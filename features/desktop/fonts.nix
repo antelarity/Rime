@@ -1,12 +1,39 @@
 { ... }:
 let
-  fontName = "Nerdwand Mono";
+  fontName = "Nordwand Mono";
+  nerdFontName = "Nerdwand Mono";
 in
 {
   den.aspects.desktop.fonts.nixos =
     { pkgs, ... }:
     let
       nordwandMono = pkgs.stdenvNoCC.mkDerivation rec {
+        pname = "nordwand-mono";
+        version = "2.0.0";
+
+        src = pkgs.fetchzip {
+          url = "https://github.com/tywr/Nordwand-Mono/releases/download/${version}/NordwandMono-TTF.zip";
+          hash = "sha256-Vm1Ifk/FmiaMge8sRgg/peUFKIfFUtRBRX8PQfyiLV0=";
+          # The release archive stores the TTF files at its root.
+          stripRoot = false;
+        };
+
+        dontBuild = true;
+
+        installPhase = ''
+          runHook preInstall
+          install -Dm644 *.ttf -t "$out/share/fonts/truetype"
+          runHook postInstall
+        '';
+
+        meta = {
+          description = "Nordwand Mono, a compact neo-grotesk monospaced typeface";
+          license = pkgs.lib.licenses.ofl;
+          platforms = pkgs.lib.platforms.all;
+        };
+      };
+
+      nerdwandMono = pkgs.stdenvNoCC.mkDerivation rec {
         pname = "nerdwand-mono";
         version = "2.0.0";
 
@@ -33,11 +60,25 @@ in
       };
     in
     {
-      fonts.packages = [ nordwandMono ];
+      fonts.packages = [
+        nordwandMono
+        nerdwandMono
+      ];
 
-      stylix.fonts.monospace = {
+      stylix.fonts.sansSerif = {
         package = nordwandMono;
         name = fontName;
+      };
+
+      stylix.fonts.serif = {
+        package = nordwandMono;
+        name = fontName;
+      };
+
+      # Keep the Nerd Font variant for terminal and editor icon glyphs.
+      stylix.fonts.monospace = {
+        package = nerdwandMono;
+        name = nerdFontName;
       };
     };
 }
