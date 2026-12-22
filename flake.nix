@@ -85,12 +85,11 @@
       nixpkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
 
       # Nihil hardcodes its fonts in read-only design tokens.
-      # Patch the source so the shell, lock screen, and viewers use Nordwand Mono too.
+      # Patch the text font tokens to Nordwand Mono but keep Doto for the pixel clocks.
       nihilPatched = nixpkgs.runCommand "nihil-patched" { } ''
         cp -r ${inputs.nihil} $out
         chmod -R u+w $out
         substituteInPlace $out/theme/nihil.nix \
-          --replace-fail 'dot   = "Doto";' 'dot   = "Nordwand Mono";' \
           --replace-fail 'sans  = "Space Grotesk";' 'sans  = "Nordwand Mono";' \
           --replace-fail 'mono  = "Space Mono";' 'mono  = "Nordwand Mono";' \
           --replace-fail 'code  = "JetBrainsMono Nerd Font";' 'code  = "Nerdwand Mono";' \
