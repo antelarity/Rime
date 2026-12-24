@@ -1,6 +1,8 @@
-{ ... }:
+{ den, ... }:
 {
   den.aspects.apps.zed = {
+    includes = [ den.aspects.desktop.stylix ];
+
     homeManager =
       {
         config,

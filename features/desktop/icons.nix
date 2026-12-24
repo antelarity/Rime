@@ -1,4 +1,4 @@
-{ ... }:
+{ den, ... }:
 let
   themeName = "yet-another-monochrome-icon-set";
 
@@ -6,12 +6,13 @@ let
   # Each key becomes apps/scalable/<key>.svg, symlinked to the existing icon.
   iconOverrides = {
     applications-system-symbolic = "applications-system";
+    "com.ayugram.desktop" = "org.telegram.desktop";
     document-new = "office-document";
     "io.github.elyprismlauncher.ElyPrismLauncher" = "org.prismlauncher.PrismLauncher";
     "org.quickshell" = "plasmashell";
   };
 
-  mkIconTheme =
+  mkIcons =
     pkgs:
     let
       lib = pkgs.lib;
@@ -57,12 +58,14 @@ let
 in
 {
   den.aspects.desktop.icons = {
+    includes = [ den.aspects.desktop.stylix ];
+
     nixos =
       { pkgs, ... }:
       {
         stylix.icons = {
           enable = true;
-          package = mkIconTheme pkgs;
+          package = mkIcons pkgs;
           light = themeName;
           dark = themeName;
         };
@@ -74,7 +77,7 @@ in
         # Override Nihil's Colloid icon theme default.
         gtk.iconTheme = {
           name = lib.mkForce themeName;
-          package = lib.mkForce (mkIconTheme pkgs);
+          package = lib.mkForce (mkIcons pkgs);
         };
       };
   };

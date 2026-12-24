@@ -3,7 +3,6 @@
   den.aspects.apps.kitty.homeManager =
     {
       config,
-      lib,
       pkgs,
       ...
     }:
@@ -68,9 +67,6 @@
           "shift+insert" = "paste_from_clipboard";
           "ctrl+insert" = "copy_to_clipboard";
         };
-
-        # Stylix sets the terminal size to 11. One zoom-out step in kitty is -2, so use 9.
-        font.size = lib.mkForce 9;
       };
     };
 }
