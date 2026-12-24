@@ -50,6 +50,5 @@
       den.batteries.host-aspects
     ];
 
-    user.extraGroups = [ "seat" ];
   };
 }

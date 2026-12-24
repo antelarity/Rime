@@ -12,6 +12,11 @@ let
       --replace-fail 'sans  = "Space Grotesk";' 'sans  = "Nordwand Mono";' \
       --replace-fail 'mono  = "Space Mono";' 'mono  = "Nordwand Mono";' \
       --replace-fail 'code  = "JetBrainsMono Nerd Font";' 'code  = "Nerdwand Mono";'
+    # Nixpkgs unstable renamed programs.regreet to services.displayManager.regreet.
+    substituteInPlace $out/modules/regreet.nix \
+      --replace-fail 'programs.regreet =' 'services.displayManager.regreet ='
+    substituteInPlace $out/modules/greeter.nix \
+      --replace-fail 'config.programs.regreet.package' 'config.services.displayManager.regreet.package'
   '';
 in
 {
@@ -258,6 +263,8 @@ in
           "${nihilSrc}/modules/hyprland.nix"
           "${nihilSrc}/modules/nihil-cli.nix"
           "${nihilSrc}/modules/stylix.nix"
+          "${nihilSrc}/modules/regreet.nix"
+          "${nihilSrc}/modules/greeter.nix"
         ];
 
         # Feature defaults merge host facts and the primary user's settings.
@@ -330,9 +337,6 @@ in
           "font.name.sans-serif.x-cyrillic" = osConfig.stylix.fonts.sansSerif.name;
           "font.name.serif.x-cyrillic" = osConfig.stylix.fonts.serif.name;
         };
-
-        # Autologin starts Hyprland without UWSM. Force hyprland-session.target to start on hyprland.start.
-        wayland.windowManager.hyprland.systemd.enable = lib.mkForce true;
 
         wayland.windowManager.hyprland.settings.config.input.kb_options =
           osConfig.services.xserver.xkb.options;
