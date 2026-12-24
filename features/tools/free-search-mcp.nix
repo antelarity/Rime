@@ -1,8 +1,9 @@
 { ... }:
 {
   den.aspects.tools.free-search-mcp.homeManager =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     let
+      lib = pkgs.lib;
       free-search-mcp = pkgs.stdenvNoCC.mkDerivation {
         pname = "free-search-mcp";
         version = "1.0.1";

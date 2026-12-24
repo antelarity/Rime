@@ -1,12 +1,26 @@
-{ ... }:
+{ den, ... }:
 {
   den.aspects.tools.opencode = {
+    includes = [
+      den.aspects.core.security.secrets
+      den.aspects.tools.free-search-mcp
+    ];
+
     homeManager =
-      { lib, pkgs, ... }:
+      {
+        lib,
+        pkgs,
+        user,
+        ...
+      }:
       let
         polzaModels = lib.importJSON ./polza-models.json;
       in
       {
+        sops.secrets = lib.mkIf (user.secretsFile != null) {
+          "ai_api_key" = { };
+        };
+
         home.packages = [
           pkgs.mcp-nixos
           pkgs.opencode

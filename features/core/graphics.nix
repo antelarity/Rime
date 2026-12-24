@@ -1,10 +1,21 @@
-{ ... }:
+{ den, ... }:
 {
+  den.schema.host.imports = [
+    ({ lib, ... }: {
+      options.gpu = lib.mkOption {
+        type = lib.types.enum [
+          "nvidia"
+          "amd"
+          "none"
+        ];
+        default = "none";
+        description = "Primary GPU vendor.";
+      };
+    })
+  ];
+
   den.aspects.core.graphics.nixos =
-    { config, lib, ... }:
-    let
-      spec = config.hostSpec;
-    in
+    { config, host, lib, ... }:
     {
       hardware.graphics = {
         enable = true;
@@ -13,14 +24,14 @@
       };
 
       services.xserver.videoDrivers =
-        if spec.gpu == "nvidia" then
+        if host.gpu == "nvidia" then
           [ "nvidia" ]
-        else if spec.gpu == "amd" then
+        else if host.gpu == "amd" then
           [ "amdgpu" ]
         else
           [ ];
 
-      hardware.nvidia = lib.mkIf (spec.gpu == "nvidia") {
+      hardware.nvidia = lib.mkIf (host.gpu == "nvidia") {
         modesetting.enable = true;
         open = true;
         nvidiaSettings = true;
@@ -31,21 +42,21 @@
 
       # Load NVIDIA modules in initrd so Hyprland finds a modeset DRM device at session start.
       # The modeset kernel parameter is set below.
-      boot.initrd.kernelModules = lib.optionals (spec.gpu == "nvidia") [
+      boot.initrd.kernelModules = lib.optionals (host.gpu == "nvidia") [
         "nvidia"
         "nvidia_modeset"
         "nvidia_uvm"
         "nvidia_drm"
       ];
 
-      boot.kernelParams = lib.optionals (spec.gpu == "nvidia") [ "nvidia_drm.modeset=1" ];
+      boot.kernelParams = lib.optionals (host.gpu == "nvidia") [ "nvidia_drm.modeset=1" ];
 
       # The login shell needs GPU and renderer selection too, so set them session-wide.
       environment.sessionVariables = {
         QT_QPA_PLATFORM = "wayland";
         NIXOS_OZONE_WL = "1";
       }
-      // lib.optionalAttrs (spec.gpu == "nvidia") {
+      // lib.optionalAttrs (host.gpu == "nvidia") {
         WLR_DRM_DEVICES = "/dev/dri/card1";
         WLR_RENDERER = "gles2";
         GBM_BACKEND = "nvidia_drm";

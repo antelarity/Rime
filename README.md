@@ -18,23 +18,23 @@ This is my personal NixOS config. It is flake-based and dendritic: `features/`, 
 
 Den joins the aspect trees at host and user boundaries:
 
-* **`features/`:** Reusable NixOS and Home Manager capabilities, with no host- or user-specific values. Files become nested aspects (`features/a/b/c.nix` defines `den.aspects.a.b.c`), and every directory is an aspect too: its generated `includes` pulls in all child files and subdirectories. Max directory depth is two levels, so file depth is three. Subdirectories are meta aspects. Btw that is my favorite random nix phrase to drop into random conversations and watch people react :P
-* **`users/<name>/default.nix`:** Named user aspect (`den.aspects.<name>`). It wires the user batteries (`define-user`, `primary-user`, `user-shell`, `host-aspects`), sets `nixos.userSpecs.<name>` (locale, timezone, home, `secretsFile`, Nihil settings, Polza URL), and keeps user-scoped secrets in `users/<name>/secrets.yaml`.
-* **`hosts/<name>/default.nix`:** Host aspect (`den.aspects.<name>`) and host membership (`den.hosts.x86_64-linux.<name>.users.<user> = { };`). It includes feature groups plus `den.batteries.user-aspects`, sets typed `hostSpec` values (GPU, CPU, Bluetooth, bootloader, Facter report, displays, kernel params, deployment target, etc.), file systems, and the host-scoped `secretsFile = ./secrets.yaml`.
+* **`features/`:** Reusable NixOS and Home Manager capabilities, with no host- or user-specific values. Files become nested aspects (`features/a/b/c.nix` defines `den.aspects.a.b.c`), and every directory is an aspect too: its generated `includes` pulls in all child files and subdirectories. Max directory depth is two levels, so file depth is three. Subdirectories are meta aspects. Btw that is my favorite random nix phrase to drop into random conversations and watch people react :P Features own their host or user schema options and read them from the Den `host` and `user` context arguments.
+* **`users/<name>/default.nix`:** User entity (`den.users.<name>`) plus named user aspect (`den.aspects.<name>`). The entity holds shared user settings (full name, locale, timezone, `secretsFile`, Nihil settings, Polza URL). The aspect wires `define-user`, `primary-user`, `user-shell`, `host-aspects`, and user features. User-scoped secrets live in `users/<name>/secrets.yaml`.
+* **`hosts/<name>/default.nix`:** Host entity (`den.hosts.x86_64-linux.<name>`) plus host aspect (`den.aspects.<name>`). The entity lists users and declares host facts (GPU, CPU, Bluetooth, bootloader, Facter report, keyboard layouts, displays, kernel params, deployment, `primaryUser`, `secretsFile`). The aspect includes feature groups plus `den.batteries.user-aspects` and adds file systems.
 
-`flake.nix` imports `den.nix`, `hive.nix`, and `import-tree ./features`, then loads only `hosts/*/default.nix` and `users/*/default.nix`. `hive.nix` turns `config.den.hosts.x86_64-linux` into `flake.colmenaHive` using each host's `mainModule`. Two feature aspects project the typed specs into modules: `features/core/user-spec.nix` maps `userSpecs` into NixOS and Home Manager, while `features/core/security/secrets.nix` wires sops-nix for both host and user secrets. Determinate Nix is included through its flake input but disabled in `features/tools/development/nix.nix` because its download hosts are unreachable from this network.
+`flake.nix` imports `den.nix`, `hive.nix`, and `import-tree ./features`, then loads only `hosts/*/default.nix` and `users/*/default.nix`. `hive.nix` turns `config.den.hosts.x86_64-linux` into `flake.colmenaHive` using each host's `mainModule`. `den.nix` generates directory aspects and sets global defaults. `features/core/user-profile.nix` applies the primary user's locale, timezone, Polza URL, and account descriptions, while `features/core/security/secrets.nix` declares host and user `secretsFile` options and wires sops-nix when they are present. Determinate Nix is included through its flake input but disabled in `features/tools/development/nix.nix` because its download hosts are unreachable from this network.
 
 ## Layout
 
 ```text
 .
-├── den.nix              # Den wiring, generated directory aspects, host/user schemas
+├── den.nix              # Den wiring, generated directory aspects, defaults
 ├── hive.nix             # Colmena hive output
 ├── users/<name>/
-│   ├── default.nix      # User aspect and userSpecs
+│   ├── default.nix      # User entity and aspect
 │   └── secrets.yaml     # User-scoped SOPS secrets
 ├── hosts/<name>/
-│   ├── default.nix      # Host aspect, hostSpec, filesystems, secretsFile
+│   ├── default.nix      # Host entity facts, aspect, filesystems
 │   ├── facter.json      # Hardware report
 │   └── secrets.yaml     # Host-scoped SOPS secrets
 ├── features/            # Reusable nested aspects (max dir depth 2, file depth 3)
@@ -48,13 +48,13 @@ Den joins the aspect trees at host and user boundaries:
 ```zsh
 colmena build --on rime                        # Build a host locally
 colmena apply --on <machine>                   # Deploy to a remote host
-sudo colmena apply-local                       # Deploy to local-only host (targetHost = null)
+sudo colmena apply-local                       # Deploy to local-only host (deployment.targetHost = null)
 ```
 
 ## Secrets & Caches
 
-* **Host secrets:** `hosts/<name>/secrets.yaml` is set as `secretsFile` on the host aspect and becomes the NixOS `sops.defaultSopsFile`. Host services read values like `mtproto_ws_proxy_secret` for `tg-ws-proxy`.
-* **User secrets:** `users/<name>/secrets.yaml` is set as `userSpecs.<name>.secretsFile`. sops-nix exposes it in both NixOS and Home Manager for values like `ai_api_key` and `vpn_subscription_url`.
+* **Host secrets:** `hosts/<name>/default.nix` sets `secretsFile = ./secrets.yaml` on the host entity. It becomes the NixOS `sops.defaultSopsFile`. Host services read values like `mtproto_ws_proxy_secret` for `tg-ws-proxy`.
+* **User secrets:** `users/<name>/default.nix` sets `secretsFile = ./secrets.yaml` on `den.users.<name>`. Home Manager sops uses it for values like `ai_api_key` and `vpn_subscription_url`.
 * **Editing:** `.sops.yaml` has separate creation rules for `users/*/secrets.yaml` and `hosts/*/secrets.yaml`, both using the admin age key. Derive the age key with `ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub`, add it to `.sops.yaml`, and edit either file with `sops`.
 * **Caches:** Extra binary caches (including `cache.nixos-cuda.org`) live in `features/tools/development/nix.nix`.
 
