@@ -59,7 +59,7 @@
       // lib.optionalAttrs (host.gpu == "nvidia") {
         WLR_DRM_DEVICES = "/dev/dri/card1";
         WLR_RENDERER = "gles2";
-        GBM_BACKEND = "nvidia_drm";
+        GBM_BACKEND = "nvidia-drm";
         LIBVA_DRIVER_NAME = "nvidia";
       };
     };
