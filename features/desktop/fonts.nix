@@ -17,7 +17,7 @@ in
           src = pkgs.fetchzip {
             url = "https://github.com/tywr/Nordwand-Mono/releases/download/${version}/NordwandMono-TTF.zip";
             hash = "sha256-Vm1Ifk/FmiaMge8sRgg/peUFKIfFUtRBRX8PQfyiLV0=";
-            # The release archive stores the TTF files at its root.
+            # the release archive stores the ttf files at its root.
             stripRoot = false;
           };
 
@@ -43,7 +43,7 @@ in
           src = pkgs.fetchzip {
             url = "https://github.com/tywr/Nordwand-Mono/releases/download/${version}/NerdwandMono-TTF.zip";
             hash = "sha256-l+k2UU3Q5/D3O7vzVbNGs6qxhnA3mVF4zgXWJMo1oGM=";
-            # The release archive stores the TTF files at its root.
+            # the release archive stores the ttf files at its root.
             stripRoot = false;
           };
 
@@ -78,13 +78,13 @@ in
           name = fontName;
         };
 
-        # Keep the Nerd Font variant for terminal and editor icon glyphs.
+        # keep the nerd font variant for terminal and editor icon glyphs.
         stylix.fonts.monospace = {
           package = nerdwandMono;
           name = nerdFontName;
         };
 
-        # Match kitty's 7 pt terminal text in Qt, GTK, and Zed.
+        # match kitty's 7 pt terminal text in qt, gtk, and zed.
         stylix.fonts.sizes = {
           terminal = 7;
           applications = 7;

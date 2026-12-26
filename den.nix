@@ -7,9 +7,9 @@
 let
   featuresDir = ./features;
 
-  # Every directory under features/ is an aspect. A directory aspect includes
+  # every directory under features/ is an aspect. a directory aspect includes
   # its child files and subdirectory aspects, so including a group pulls its
-  # whole subtree. Features allow at most two directory levels (file depth 3).
+  # whole subtree. features allow at most two directory levels (file depth 3).
   mkDirAspects =
     path: dir:
     let
@@ -45,7 +45,7 @@ in
 
   den.aspects = featureAspects;
 
-  # Acknowledge Den's scoped user content. Hosts accept user nixos content through den.batteries.user-aspects.
+  # acknowledge den's scoped user content. hosts accept user nixos content through den.batteries.user-aspects.
   den.migrations.user-host-content.acknowledged = true;
 
   den.default = {
@@ -56,6 +56,6 @@ in
     };
   };
 
-  # Default every user to Home Manager; a host can override it.
+  # default every user to home manager; a host can override it.
   den.schema.user.classes = lib.mkDefault [ "homeManager" ];
 }

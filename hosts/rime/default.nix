@@ -3,25 +3,23 @@
   den.hosts.x86_64-linux.rime = {
     users.antelarity = { };
 
-    # This host has an NVIDIA GPU.
     gpu = "nvidia";
     bluetooth = false;
 
-    # Regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json.
+    # regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json.
     facter = ./facter.json;
 
     keyboardLayout = "us,ru";
-    # Switch key for the host's us,ru layout.
     xkbOptions = "grp:alt_shift_toggle";
 
-    # Connector HDMI-A-1 drives the Dell E190S at 1280x1024@60.
+    # connector hdmi-a-1 drives the dell e190s at 1280x1024@60.
     outputs."HDMI-A-1" = {
       width = 1280;
       height = 1024;
     };
     primaryOutput = "HDMI-A-1";
 
-    # Facter cannot infer these at eval time. Keep the generated values.
+    # facter cannot infer these at eval time. keep the generated values.
     initrdAvailableKernelModules = [
       "xhci_pci"
       "ahci"
@@ -31,27 +29,29 @@
     ];
     kernelParams = [ "consoleblank=0" ];
 
-    # Nihil defaults only KEEP_ALIVE, MAX_LOADED_MODELS and NO_CLOUD.
-    # Add these vars to fit the 32k context in 8 GB VRAM.
+    # nihil defaults only keep_alive, max_loaded_models and no_cloud.
+    # add these vars to fit the 32k context in 8 gb vram.
     ollamaEnvironmentVariables = {
       OLLAMA_FLASH_ATTENTION = "1";
       OLLAMA_KV_CACHE_TYPE = "q8_0";
     };
 
-    # Build and apply this node locally.
     deployment.allowLocalDeployment = true;
 
     primaryUser = "antelarity";
     secretsFile = ./secrets.yaml;
   };
 
-  # The host and user aspects share the name. den.schema.user.classes defaults users to homeManager.
+  # the host aspect is the machine composition root: features + users.
+  # the host and user aspects share the name. den.schema.user.classes defaults users to homemanager.
   den.aspects.rime = {
     includes = with den.aspects; [
       core
       tools
       desktop
       apps
+      # host-side include fans out, so every host user gets an account.
+      den.batteries.define-user
       den.batteries.user-aspects
     ];
 

@@ -1,0 +1,168 @@
+diff -ruN a/crates/xrat-app/src/app/commands/init_default_config.toml b/crates/xrat-app/src/app/commands/init_default_config.toml
+--- a/crates/xrat-app/src/app/commands/init_default_config.toml	2026-12-24 21:14:34.935622084 +0300
++++ b/crates/xrat-app/src/app/commands/init_default_config.toml	2026-12-24 21:14:34.956874771 +0300
+@@ -133,8 +133,8 @@
+ # listen_interface = ""
+ 
+ # Managed TUN capture (Linux only; requires `xrat tun setup` for capabilities).
+-# [runtime.tun]
+-# enabled = false
++[runtime.tun]
++enabled = true
+ # interface_name = "xrat0"
+ # mtu = 1500
+ # stack = "system"
+@@ -404,13 +404,13 @@
+ # [tui]
+ # # Color palette: "default", "ansi", "catppuccin", "dracula",
+ # # "gruvbox", "nord", "tokyo-night", "light", or a custom name.
+-# theme = "default"
++# theme = "catppuccin"
+ #
+ # # Border style: "plain" (square) or "rounded" (smooth corners).
+ # border_style = "plain"
+ #
+ # # Transparent background: set true to let terminal window opacity and blur show through.
+-# transparent = false
++# transparent = true
+ #
+ # # Optional custom colors; set theme = "my-theme" above to select.
+ # [tui.themes.my-theme]
+diff -ruN a/crates/xrat-app/src/app/config/defaults.rs b/crates/xrat-app/src/app/config/defaults.rs
+--- a/crates/xrat-app/src/app/config/defaults.rs	2026-12-24 21:14:34.937726323 +0300
++++ b/crates/xrat-app/src/app/config/defaults.rs	2026-12-24 21:14:34.958294593 +0300
+@@ -52,7 +52,7 @@
+ pub const DEFAULT_NETWORK_MARK: i64 = 0;
+ pub const DEFAULT_NETWORK_LISTEN_INTERFACE: &str = "";
+ 
+-pub const DEFAULT_TUN_ENABLED: bool = false;
++pub const DEFAULT_TUN_ENABLED: bool = true;
+ #[cfg(not(target_os = "macos"))]
+ pub const DEFAULT_TUN_INTERFACE_NAME: &str = "xrat0";
+ #[cfg(target_os = "macos")]
+diff -ruN a/crates/xrat-app/src/app/config/path_settings.rs b/crates/xrat-app/src/app/config/path_settings.rs
+--- a/crates/xrat-app/src/app/config/path_settings.rs	2026-12-24 21:14:34.937935736 +0300
++++ b/crates/xrat-app/src/app/config/path_settings.rs	2026-12-24 21:14:34.958444129 +0300
+@@ -2,7 +2,7 @@
+ 
+ use serde::Deserialize;
+ 
+-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
++#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+ #[serde(default)]
+ pub struct PathSettings {
+     pub database: Option<PathBuf>,
+@@ -10,3 +10,14 @@
+     pub v2ray: Option<PathBuf>,
+     pub sing_box: Option<PathBuf>,
+ }
++
++impl Default for PathSettings {
++    fn default() -> Self {
++        Self {
++            database: None,
++            xray: Some(PathBuf::from("/run/wrappers/bin/xray")),
++            v2ray: None,
++            sing_box: Some(PathBuf::from("/run/wrappers/bin/sing-box")),
++        }
++    }
++}
+diff -ruN a/crates/xrat-app/src/app/config/tui/selection.rs b/crates/xrat-app/src/app/config/tui/selection.rs
+--- a/crates/xrat-app/src/app/config/tui/selection.rs	2026-12-24 21:14:34.938211049 +0300
++++ b/crates/xrat-app/src/app/config/tui/selection.rs	2026-12-24 21:14:34.958652597 +0300
+@@ -9,7 +9,7 @@
+ 
+ impl Default for ThemeName {
+     fn default() -> Self {
+-        Self::Builtin(TuiTheme::Default)
++        Self::Builtin(TuiTheme::Catppuccin)
+     }
+ }
+ 
+diff -ruN a/crates/xrat-app/src/app/config/tui.rs b/crates/xrat-app/src/app/config/tui.rs
+--- a/crates/xrat-app/src/app/config/tui.rs	2026-12-24 21:14:34.938165000 +0300
++++ b/crates/xrat-app/src/app/config/tui.rs	2026-12-24 21:14:34.958618235 +0300
+@@ -57,7 +57,7 @@
+     pub theme: ThemeName,
+     #[serde(default)]
+     pub border_style: TuiBorderStyle,
+-    #[serde(default)]
++    #[serde(default = "default_true")]
+     pub transparent: bool,
+     #[serde(default = "default_true")]
+     pub mouse: bool,
+@@ -70,7 +70,7 @@
+         Self {
+             theme: ThemeName::default(),
+             border_style: TuiBorderStyle::default(),
+-            transparent: false,
++            transparent: true,
+             mouse: true,
+             themes: BTreeMap::new(),
+         }
+@@ -83,7 +83,7 @@
+     theme: ThemeName,
+     #[serde(default)]
+     border_style: TuiBorderStyle,
+-    #[serde(default)]
++    #[serde(default = "default_true")]
+     transparent: bool,
+     #[serde(default = "default_true")]
+     mouse: bool,
+@@ -95,7 +95,7 @@
+         Self {
+             theme: ThemeName::default(),
+             border_style: TuiBorderStyle::default(),
+-            transparent: false,
++            transparent: true,
+             mouse: true,
+             themes: BTreeMap::new(),
+         }
+diff -ruN a/crates/xrat-app/src/app/services/testing/settings/resolve.rs b/crates/xrat-app/src/app/services/testing/settings/resolve.rs
+--- a/crates/xrat-app/src/app/services/testing/settings/resolve.rs	2026-12-24 21:14:34.942472107 +0300
++++ b/crates/xrat-app/src/app/services/testing/settings/resolve.rs	2026-12-24 21:14:34.962550485 +0300
+@@ -68,6 +68,10 @@
+     };
+     let mut gen_options =
+         crate::app::services::runtime_tuning::build_xray_gen_options(&app_config.runtime);
++    if gen_options.interface.is_none() && app_config.runtime.tun.enabled {
++        gen_options.interface =
++            default_physical_interface(&app_config.runtime.tun.interface_name);
++    }
+     gen_options.compatibility = crate::app::services::runtime_tuning::detect_xray_compatibility(
+         app_config.runtime.xray_compatibility,
+         &xray_binary_path,
+@@ -150,3 +154,33 @@
+         gen_options,
+     })
+ }
++
++/// Managed TUN capture routes all non-loopback traffic into tun-in. Probe
++/// processes have no TUN inbound, so bind them to the physical default
++/// interface. Otherwise their proxy connection loops back into the TUN and
++/// real-delay checks time out.
++fn default_physical_interface(exclude: &str) -> Option<String> {
++    let routes = std::fs::read_to_string("/proc/net/route").ok()?;
++    routes
++        .lines()
++        .skip(1)
++        .filter_map(|line| {
++            let fields: Vec<_> = line.split_whitespace().collect();
++            if fields.len() < 8
++                || fields[1] != "00000000"
++                || fields[7] != "00000000"
++                || fields[0] == exclude
++                || fields[0] == "lo"
++            {
++                return None;
++            }
++            let flags = u32::from_str_radix(fields[3], 16).ok()?;
++            if flags & 1 == 0 {
++                return None;
++            }
++            let metric = fields[6].parse::<u32>().ok()?;
++            Some((metric, fields[0].to_string()))
++        })
++        .min_by_key(|(metric, _)| *metric)
++        .map(|(_, interface)| interface)
++}

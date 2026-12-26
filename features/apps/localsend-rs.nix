@@ -2,7 +2,7 @@
 {
   den.aspects.apps.localsend-rs = {
     nixos = {
-      # Keep LocalSend protocol ports open (TCP for transfer, UDP for discovery).
+      # keep localsend protocol ports open (tcp for transfer, udp for discovery).
       networking.firewall = {
         allowedTCPPorts = [ 53317 ];
         allowedUDPPorts = [ 53317 ];

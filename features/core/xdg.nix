@@ -1,8 +1,8 @@
 { ... }:
 {
   den.aspects.core.xdg.homeManager = { config, ... }: {
-    # Screenshot tools save to <PicturesLocation>/Screenshots.
-    # Without user-dirs.dirs, PicturesLocation is empty.
+    # screenshot tools save to <pictureslocation>/screenshots.
+    # without user-dirs.dirs, pictureslocation is empty.
     xdg.enable = true;
     xdg.userDirs = {
       enable = true;
