@@ -4,17 +4,18 @@ Top-level instructions for AI agents working in this repository.
 
 ## Overview
 
-Rime is a flake-based NixOS configuration using a dendritic layout with `den`, `import-tree`, and `flake-parts`. Flakes evaluate Git-tracked files only; stage new files with `git add -N <path>` before building.
+Rime is a flake-based NixOS configuration using a dendritic layout with `den`, `import-tree`, `flake-parts`, and `flake-file`. Flakes evaluate Git-tracked files only; stage new files with `git add -N <path>` before building.
 
 ## Architecture & Hermeticity
 
-- `features/` — reusable aspects combining NixOS and Home Manager modules. Keep directory depth at two levels maximum (three levels to `.nix` files) so `den.nix` auto-generates directory aspects. Features own their schema options and read values from Den context arguments.
-- `users/` — per-user entities and aspects in `users/<name>/default.nix`.
-- `hosts/` — host-specific entities and aspects in `hosts/<name>/default.nix`.
-- **Strict aspect isolation:** `hosts/` and `users/` compose aspects via `den.aspects.*` and `den.batteries.*`. Aspects in `features/` must never reference or import `hosts/` or `users/` aspects directly. Aspects in `hosts/` and `users/` must never import or reference each other directly. Pass data exclusively through declared Den context options.
-- **Single-purpose structural files:** Keep `flake.nix`, `den.nix`, and `hive.nix` purely structural. Never place feature logic, package overrides, or host-specific settings in them.
-- **Scoped inputs:** Keep flake inputs in `flake.nix` (standard Nix requirement) and consume `inputs.<name>` directly inside the aspect that needs them rather than threading them through `den.nix`.
-- **Entrypoint loading:** `import-tree` loads all files in `features/`, while `flake.nix` loads only `users/*/default.nix` and `hosts/*/default.nix`.
+- `features/` owns reusable aspects and fact schema options. Each file becomes an aspect, and directories include their children. Keep directory depth at two levels maximum (three levels to `.nix` files) so `den.nix` auto-generates directory aspects. Features read host and user facts through Den context arguments.
+- `hosts/<name>/default.nix` defines host facts only under `den.hosts.<system>.<name>`, including machine storage layout.
+- `users/<name>/default.nix` defines user facts only under `den.users.<name>`.
+- `hive.nix` is the sole composition root. Wire host-user membership, host feature groups, user batteries, and the Colmena output there. Never place feature logic, package overrides, or host facts in it.
+- **Strict tree isolation:** `features/` must never reference or import `hosts/`, `users/`, or `hive.nix`. `hosts/` and `users/` must never reference or import each other or `features/`. Pass values through Den schema options and context arguments, and connect trees only in `hive.nix`.
+- **Structural files:** Keep `flake-module.nix` and `den.nix` structural. Do not edit generated `flake.nix` by hand.
+- **Aspect-local inputs:** Aspects declare their own inputs with `flake-file.inputs` next to the code that consumes them; root bootstrap inputs live in `flake-module.nix`. After changing an input declaration, run `nix run .#write-flake` to regenerate `flake.nix`. `flake.lock` remains the revision and hash registry. Consume `inputs.<name>` directly inside the aspect instead of threading it through `den.nix`.
+- **Entrypoint loading:** `import-tree` loads all files in `features/`, while `flake-module.nix` loads only `users/*/default.nix` and `hosts/*/default.nix`.
 - **Secrets:** Never decrypt, read plaintext, or hand-edit `secrets.yaml` files; manage them only via `sops`.
 
 ## Tooling & Context Conservation
