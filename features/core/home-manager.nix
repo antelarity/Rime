@@ -1,4 +1,4 @@
-{ ... }:
+{ den, inputs, ... }:
 {
   den.aspects.core.home-manager = {
     nixos = {
@@ -7,6 +7,7 @@
         useUserPackages = true;
         backupFileExtension = "backup";
         overwriteBackup = true;
+        extraSpecialArgs = { inherit inputs; };
       };
     };
 

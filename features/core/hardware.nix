@@ -18,6 +18,18 @@
           description = "Whether the host has Bluetooth hardware.";
         };
 
+        keyboardLayout = lib.mkOption {
+          type = lib.types.str;
+          default = "us";
+          description = "XKB layouts for the X server and desktop sessions.";
+        };
+
+        xkbOptions = lib.mkOption {
+          type = lib.types.str;
+          default = "";
+          description = "XKB options for the X server.";
+        };
+
         firmware = lib.mkOption {
           type = lib.types.bool;
           default = true;
@@ -125,6 +137,7 @@
       boot.initrd.availableKernelModules = host.initrdAvailableKernelModules;
       boot.kernelParams = host.kernelParams;
 
+      services.xserver.xkb.layout = host.keyboardLayout;
       services.xserver.xkb.options = lib.mkIf (host.xkbOptions != "") host.xkbOptions;
       services.ollama.environmentVariables = host.ollamaEnvironmentVariables;
 
