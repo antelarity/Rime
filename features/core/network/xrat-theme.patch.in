@@ -1,0 +1,34 @@
+diff -ruN a/crates/xrat-app/src/tui/theme.rs b/crates/xrat-app/src/tui/theme.rs
+--- a/crates/xrat-app/src/tui/theme.rs	2026-12-24 21:14:35.006267044 +0300
++++ b/crates/xrat-app/src/tui/theme.rs	2026-12-24 21:14:35.026571625 +0300
+@@ -124,18 +124,18 @@
+                 selection_background: Color::Indexed(8),
+             },
+             Self::Catppuccin => ThemePalette {
+-                selection_foreground: Color::Rgb(205, 214, 244),
+-                background: Color::Rgb(30, 30, 46),
+-                foreground: Color::Rgb(205, 214, 244),
+-                accent: Color::Rgb(143, 184, 250),
+-                secondary: Color::Rgb(203, 167, 247),
+-                muted: Color::Rgb(177, 182, 200),
+-                success: Color::Rgb(166, 227, 161),
+-                failure: Color::Rgb(245, 157, 181),
+-                warning: Color::Rgb(249, 226, 175),
+-                download: Color::Rgb(116, 199, 236),
+-                upload: Color::Rgb(245, 194, 231),
+-                selection_background: Color::Rgb(69, 71, 90),
++                selection_foreground: @base06@,
++                background: @base00@,
++                foreground: @base05@,
++                accent: @base07@,
++                secondary: @base04@,
++                muted: @base03@,
++                success: @base05@,
++                failure: @base06@,
++                warning: @base04@,
++                download: @base04@,
++                upload: @base03@,
++                selection_background: @base02@,
+             },
+             Self::Dracula => ThemePalette {
+                 selection_foreground: Color::Rgb(248, 248, 242),

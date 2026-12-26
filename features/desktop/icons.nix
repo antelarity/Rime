@@ -2,8 +2,8 @@
 let
   themeName = "yet-another-monochrome-icon-set";
 
-  # Map desktop icon names to existing icons in the theme.
-  # Each key becomes apps/scalable/<key>.svg, symlinked to the existing icon.
+  # map desktop icon names to existing icons in the theme.
+  # each key becomes apps/scalable/<key>.svg, symlinked to the existing icon.
   iconOverrides = {
     applications-system-symbolic = "applications-system";
     "com.ayugram.desktop" = "org.telegram.desktop";
@@ -68,16 +68,6 @@ in
           package = mkIcons pkgs;
           light = themeName;
           dark = themeName;
-        };
-      };
-
-    homeManager =
-      { pkgs, lib, ... }:
-      {
-        # Override Nihil's Colloid icon theme default.
-        gtk.iconTheme = {
-          name = lib.mkForce themeName;
-          package = lib.mkForce (mkIcons pkgs);
         };
       };
   };

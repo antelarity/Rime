@@ -2,7 +2,7 @@
 {
   den.aspects.apps.superseedr = {
     nixos = {
-      # Superseedr listens on 6681/tcp and 6681/udp by default.
+      # superseedr listens on 6681/tcp and 6681/udp by default.
       networking.firewall = {
         allowedTCPPorts = [ 6681 ];
         allowedUDPPorts = [ 6681 ];
@@ -30,7 +30,7 @@
             pkgs.pkg-config
           ];
 
-          # Nixpkgs forces AWS_LC_SYS_USE_SYSTEM, so link the packaged aws-lc.
+          # nixpkgs forces aws_lc_sys_use_system, so link the packaged aws-lc.
           buildInputs = [ pkgs.aws-lc ];
 
           doCheck = false;

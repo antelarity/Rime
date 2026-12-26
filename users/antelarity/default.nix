@@ -12,7 +12,6 @@
       locale = "en_US.UTF-8";
       clipboard = 8;
 
-      # Nihil defaults Terminal to SUPER + Super_L, which fires on SUPER press. Use literal keys instead.
       programs = [
         {
           name = "Terminal";
@@ -35,18 +34,15 @@
 
     nihil.nilo = {
       enable = true;
-      # Nilo's 16384-token default overflows on long runs.
-      contextLength = 32768;
     };
   };
 
-  # The aspect name matches the user entity and host membership in hosts/rime/default.nix.
+  # the aspect name matches the user entity and host membership in hosts/rime/default.nix.
   den.aspects.antelarity = {
     includes = [
-      den.batteries.define-user
       den.batteries.primary-user
       (den.batteries.user-shell "zsh")
-      # Project the host's homeManager aspects to this user.
+      # host-aspects is a user-side opt-in, so it cannot move to the host aspect.
       den.batteries.host-aspects
     ];
 

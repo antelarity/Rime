@@ -6,7 +6,7 @@ in
 {
   flake.colmenaHive = inputs.colmena.lib.makeHive (
     {
-      # makeHive requires an initialized package set, not the nixpkgs flake input.
+      # makehive requires an initialized package set, not the nixpkgs flake input.
       meta.nixpkgs = import inputs.nixpkgs { system = "x86_64-linux"; };
       defaults.deployment.replaceUnknownProfiles = false;
     }
