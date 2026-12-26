@@ -25,6 +25,12 @@
           description = "Locale for the user's session environment.";
         };
 
+        defaultLocale = lib.mkOption {
+          type = lib.types.str;
+          default = "en_US.UTF-8";
+          description = "System default locale for messages and fallback categories.";
+        };
+
         timeZone = lib.mkOption {
           type = lib.types.str;
           default = "UTC";
@@ -54,6 +60,8 @@
       }
       // lib.optionalAttrs (primary != null) {
         environment.sessionVariables.POLZA_BASE_URL = primary.polzaBaseUrl;
+
+        i18n.defaultLocale = primary.defaultLocale;
 
         i18n.extraLocaleSettings = lib.genAttrs [
           "LC_ADDRESS"

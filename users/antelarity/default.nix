@@ -7,9 +7,8 @@
     timeZone = "Europe/Moscow";
     polzaBaseUrl = "https://polza.ai/api/v1";
 
-    nihil.settings = {
+    nihil = {
       language = "en";
-      locale = "en_US.UTF-8";
       clipboard = 8;
 
       programs = [
@@ -30,10 +29,8 @@
         }
       ];
       binds.screenshot = "SUPER + SHIFT + S";
-    };
 
-    nihil.nilo = {
-      enable = true;
+      nilo.enable = true;
     };
   };
 

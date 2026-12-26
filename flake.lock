@@ -361,13 +361,12 @@
         ]
       },
       "locked": {
-        "lastModified": 1798262056,
-        "narHash": "sha256-zTcpspkw8H0EcZohE6SczItnZjuXd2QDz2KOENVIj9U=",
-        "ref": "nihil",
-        "rev": "93c97d41e538beac679ef03f235693e64dba247c",
-        "revCount": 513,
-        "type": "git",
-        "url": "https://github.com/antelarity/Nihil-Rime"
+        "lastModified": 1798285874,
+        "narHash": "sha256-yUe1lKJP++OWOrJGTFkC0VHEhE3Dlv5M+u9wpcabHwc=",
+        "owner": "antelarity",
+        "repo": "Nihil-Rime",
+        "rev": "c664f02831c0c729dad8705e468bc4a3027ff529",
+        "type": "github"
       },
       "original": {
         "owner": "antelarity",

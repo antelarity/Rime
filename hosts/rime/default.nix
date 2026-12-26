@@ -13,11 +13,13 @@
     xkbOptions = "grp:alt_shift_toggle";
 
     # connector hdmi-a-1 drives the dell e190s at 1280x1024@60.
-    outputs."HDMI-A-1" = {
-      width = 1280;
-      height = 1024;
+    nihil = {
+      outputs."HDMI-A-1" = {
+        width = 1280;
+        height = 1024;
+      };
+      primaryOutput = "HDMI-A-1";
     };
-    primaryOutput = "HDMI-A-1";
 
     # facter cannot infer these at eval time. keep the generated values.
     initrdAvailableKernelModules = [
