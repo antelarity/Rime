@@ -41,6 +41,15 @@ let
   featureAspects = builtins.removeAttrs (mkDirAspects [ ] featuresDir) [ "includes" ];
 in
 {
+  flake-file.inputs = {
+    den.url = "github:denful/den";
+
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
   imports = [ inputs.den.flakeModule ];
 
   den.aspects = featureAspects;

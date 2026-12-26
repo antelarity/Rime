@@ -1,5 +1,39 @@
 { inputs, ... }:
 {
+  flake-file.inputs = {
+    git-hooks-nix = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    determinate = {
+      url = "github:DeterminateSystems/determinate";
+      # determinate normally skips the nixpkgs follows to avoid cache misses.
+      # follow nixpkgs here to avoid flakehub.
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  # flake-file nested inputs only support follows, so inject determinate's source override here.
+  flake-file.preProcess = inputs:
+    inputs
+    // {
+      determinate =
+        inputs.determinate
+        // {
+          inputs = (inputs.determinate.inputs or { }) // {
+            nix = {
+              url = "github:DeterminateSystems/nix-src";
+              inputs = {
+                nixpkgs.url = "github:NixOS/nixpkgs/f68407657ad294471eb4b2e65d193df26edf729f";
+                flake-parts.follows = "flake-parts";
+                git-hooks-nix.follows = "git-hooks-nix";
+              };
+            };
+          };
+        };
+    };
+
   den.aspects.tools.development.nix.nixos =
     { lib, pkgs, ... }:
     {

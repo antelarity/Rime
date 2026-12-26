@@ -1,4 +1,4 @@
-{ den, ... }:
+{ ... }:
 {
   den.users.antelarity = {
     fullName = "antelarity";
@@ -32,16 +32,5 @@
 
       nilo.enable = true;
     };
-  };
-
-  # the aspect name matches the user entity and host membership in hosts/rime/default.nix.
-  den.aspects.antelarity = {
-    includes = [
-      den.batteries.primary-user
-      (den.batteries.user-shell "zsh")
-      # host-aspects is a user-side opt-in, so it cannot move to the host aspect.
-      den.batteries.host-aspects
-    ];
-
   };
 }

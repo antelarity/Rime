@@ -1,5 +1,10 @@
 { inputs, ... }:
 {
+  flake-file.inputs.stylix = {
+    url = "github:nix-community/stylix/release-26.05";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects.desktop.stylix = {
     nixos = {
       imports = [ inputs.stylix.nixosModules.stylix ];

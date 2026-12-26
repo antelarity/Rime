@@ -1,5 +1,22 @@
 { den, inputs, ... }:
 {
+  flake-file.inputs = {
+    # import nihil module files from the flake input. follow our inputs to avoid duplicate pins.
+    nihil = {
+      url = "github:antelarity/Nihil-Rime";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+      inputs.stylix.follows = "stylix";
+      inputs.zen-browser.follows = "zen-browser";
+    };
+
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+  };
+
   den.schema.host.imports = [
     ({ lib, ... }: {
       options.nihil = lib.mkOption {
