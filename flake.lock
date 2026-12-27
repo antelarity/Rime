@@ -324,6 +324,26 @@
         "type": "github"
       }
     },
+    "helium": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797604894,
+        "narHash": "sha256-gfy0WLkhKqyWZ35ar75zTik7xpjmbXxo1ZGZ1Xa2Rjk=",
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "rev": "9db24f88937943a467cf628b225264df0947555b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -376,11 +396,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798285874,
-        "narHash": "sha256-yUe1lKJP++OWOrJGTFkC0VHEhE3Dlv5M+u9wpcabHwc=",
+        "lastModified": 1798310142,
+        "narHash": "sha256-NljEjbBjQesZHloURLA4P/L387VtZL7bFdPYY2W11mw=",
         "owner": "antelarity",
         "repo": "Nihil-Rime",
-        "rev": "c664f02831c0c729dad8705e468bc4a3027ff529",
+        "rev": "a5b306eb425ef20c7412266d6efb2bfe03d7365d",
         "type": "github"
       },
       "original": {
@@ -513,6 +533,7 @@
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "git-hooks-nix": "git-hooks-nix",
+        "helium": "helium",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
         "nihil": "nihil",
