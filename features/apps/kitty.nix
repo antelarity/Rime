@@ -3,9 +3,12 @@
   den.aspects.apps.kitty.homeManager =
     {
       config,
-      pkgs,
+      lib,
       ...
     }:
+    let
+      background = config.lib.stylix.colors.withHashtag.base00;
+    in
     {
       xdg.configFile = {
         "kitty/shaders/nihil-rice.pipeline".text = ''
@@ -36,9 +39,11 @@
         settings = {
           confirm_os_window_close = 0;
           window_padding_width = 16;
-          window_border_width = "1pt";
-          window_margin_width = 4;
+          window_border_width = 1;
+          window_margin_width = 2;
+          window_drag_tolerance = 4;
 
+          focus_follows_mouse = true;
           cursor_shape = "block";
           cursor_blink_interval = 0;
           cursor_trail = 1;
@@ -57,6 +62,13 @@
           "shift+insert" = "paste_from_clipboard";
           "ctrl+insert" = "copy_to_clipboard";
         };
+
+        # stylix appends its theme include after settings, so override after it.
+        extraConfig = lib.mkAfter ''
+          active_border_color ${background}
+          inactive_border_color ${background}
+          bell_border_color ${background}
+        '';
       };
     };
 }

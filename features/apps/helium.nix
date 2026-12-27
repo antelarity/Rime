@@ -59,6 +59,13 @@
             BrowserSignin = 0;
             PasswordManagerEnabled = false;
             SyncDisabled = true;
+            DefaultSearchProviderEnabled = true;
+            DefaultSearchProviderName = "Startpage";
+            DefaultSearchProviderKeyword = "startpage.com";
+            DefaultSearchProviderSearchURL = "https://www.startpage.com/sp/search?q={searchTerms}";
+            DefaultSearchProviderSuggestURL = "https://www.startpage.com/osuggestions?q={searchTerms}";
+            DefaultSearchProviderIconURL = "https://cdn.startpage.com/sp/cdn/favicons/2026/favicon.ico";
+            DefaultSearchProviderEncodings = [ "UTF-8" ];
           };
         };
       };
