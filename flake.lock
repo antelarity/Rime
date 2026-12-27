@@ -393,11 +393,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798410788,
-        "narHash": "sha256-vxrDZKTtywEwoT1WGTkUQ49sgQGjggggkN2jdv2PMTg=",
+        "lastModified": 1798412043,
+        "narHash": "sha256-qCPJyVporyl4gLpPpaO1FqRTU78JiYYUdrQJhNWwxcI=",
         "owner": "antelarity",
         "repo": "Nihil-Rime",
-        "rev": "1e9fc29704be8ad85f81734f4e407b74dd100366",
+        "rev": "32708a0b77a255ba6afd404dfb032a78fb308cad",
         "type": "github"
       },
       "original": {
