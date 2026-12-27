@@ -7,13 +7,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.stylix.follows = "stylix";
-      inputs.zen-browser.follows = "zen-browser";
-    };
-
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
   };
 
@@ -304,8 +297,16 @@
         };
       };
 
-    homeManager = { ... }: {
+    homeManager = { lib, ... }: {
       imports = [ inputs.nihil.homeModules.default ];
+
+      # nihil enables zen-browser upstream even when it is not used.
+      programs.zen-browser = {
+        enable = lib.mkForce false;
+        setAsDefaultBrowser = lib.mkForce false;
+        profiles = lib.mkForce { };
+      };
+      stylix.targets.zen-browser.enable = lib.mkForce false;
     };
   };
 }

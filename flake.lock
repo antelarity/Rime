@@ -391,9 +391,7 @@
         "stylix": [
           "stylix"
         ],
-        "zen-browser": [
-          "zen-browser"
-        ]
+        "zen-browser": "zen-browser"
       },
       "locked": {
         "lastModified": 1798310142,
@@ -542,8 +540,7 @@
           "nixpkgs"
         ],
         "sops-nix": "sops-nix",
-        "stylix": "stylix",
-        "zen-browser": "zen-browser"
+        "stylix": "stylix"
       }
     },
     "sops-nix": {

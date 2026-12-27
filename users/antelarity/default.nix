@@ -22,11 +22,6 @@
           exec = "thunar";
           keys = "SUPER + E";
         }
-        {
-          name = "Zen";
-          exec = "zen-beta";
-          keys = "SUPER + B";
-        }
       ];
       binds.screenshot = "SUPER + SHIFT + S";
 
