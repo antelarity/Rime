@@ -15,30 +15,18 @@
       }:
       let
         polzaModels = lib.importJSON ./polza-models.json;
-        # larpcode generates a torrc without bridge support; append a snowflake transport.
-        larpcode-tor = pkgs.writeShellScriptBin "larpcode-tor" ''
-          set -euo pipefail
-          args=("$@")
-          torrc=""
-          bridged=""
-          for ((i = 0; i < ''${#args[@]}; i++)); do
-            if [[ "''${args[i]}" == "-f" && $((i + 1)) -lt ''${#args[@]} ]]; then
-              torrc="''${args[i + 1]}"
-              bridged="''${torrc}.larpcode"
-              args[i + 1]="$bridged"
-            fi
-          done
-          if [[ -z "$torrc" ]]; then
-            exec ${pkgs.tor}/bin/tor "$@"
-          fi
-          {
-            cat "$torrc"
-            printf '%s\n' \
-              'UseBridges 1' \
-              'ClientTransportPlugin snowflake exec ${pkgs.snowflake}/bin/client' \
-              'Bridge snowflake 192.0.2.3:80 2B280B23E1107BB62ABFC40DDCC8824814F80A72 fingerprint=2B280B23E1107BB62ABFC40DDCC8824814F80A72 url=https://1098762253.rsc.cdn77.org/ fronts=app.datapacket.com,www.datapacket.com ice=stun:stun.epygi.com:3478,stun:stun.uls.co.za:3478,stun:stun.telnyx.com:3478,stun:stun.hot-chilli.net:3478,stun:stun.fitauto.ru:3478,stun:stun.m-online.net:3478 utls-imitate=hellorandomizedalpn'
-          } > "$bridged"
-          exec ${pkgs.tor}/bin/tor "''${args[@]}"
+        # larpcode generates a torrc without bridge support; tor merges this defaults file with it.
+        larpcode-tor-defaults = pkgs.writeText "larpcode-tor-defaults" ''
+          UseBridges 1
+          ClientTransportPlugin snowflake exec ${pkgs.snowflake}/bin/client
+          Bridge snowflake 192.0.2.3:80 2B280B23E1107BB62ABFC40DDCC8824814F80A72 fingerprint=2B280B23E1107BB62ABFC40DDCC8824814F80A72 url=https://1098762253.rsc.cdn77.org/ fronts=app.datapacket.com,www.datapacket.com ice=stun:stun.epygi.com:3478,stun:stun.uls.co.za:3478,stun:stun.telnyx.com:3478,stun:stun.hot-chilli.net:3478,stun:stun.fitauto.ru:3478,stun:stun.m-online.net:3478 utls-imitate=hellorandomizedalpn
+        '';
+        larpcode-tor = pkgs.runCommand "larpcode-tor" {
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+        } ''
+          mkdir -p $out/bin
+          makeWrapper ${pkgs.tor}/bin/tor $out/bin/larpcode-tor \
+            --add-flags "--defaults-torrc ${larpcode-tor-defaults}"
         '';
         larpcode = pkgs.stdenvNoCC.mkDerivation rec {
           pname = "larpcode";
@@ -53,7 +41,6 @@
           ];
           buildInputs = [
             pkgs.stdenv.cc.cc.lib
-            pkgs.snowflake
             pkgs.tor
             pkgs.usque
             pkgs.wgcf
@@ -119,6 +106,10 @@
           plugins = [
             "@tarquinen/opencode-dcp@latest"
           ];
+          commands.rotate-ip = {
+            description = "Rotate the current WARP or Tor IP";
+            template = "!`larpcode egress rotate`";
+          };
 
           # last match wins: allow everything without prompts, deny built-in web tools in favor of free-search-mcp.
           permissions = [
