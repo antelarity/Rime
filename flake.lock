@@ -394,11 +394,11 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1798310142,
-        "narHash": "sha256-NljEjbBjQesZHloURLA4P/L387VtZL7bFdPYY2W11mw=",
+        "lastModified": 1798399900,
+        "narHash": "sha256-w6aT1snJJpLjReNMr4s/f8rSVAt1YApyDdi62J2brJQ=",
         "owner": "antelarity",
         "repo": "Nihil-Rime",
-        "rev": "a5b306eb425ef20c7412266d6efb2bfe03d7365d",
+        "rev": "2275d990998233f5b71d97c41e2c3d3dc21615a3",
         "type": "github"
       },
       "original": {
