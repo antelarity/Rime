@@ -9,7 +9,8 @@
       };
     };
 
-    homeManager = { pkgs, ... }:
+    homeManager =
+      { pkgs, ... }:
       let
         localsend-rs = pkgs.rustPlatform.buildRustPackage {
           pname = "localsend-rs";
@@ -18,7 +19,7 @@
           src = pkgs.fetchFromGitHub {
             owner = "CrossCopy";
             repo = "localsend-rs";
-            rev = "main";
+            rev = "507ddc51181d6ec1105a3c3acabdcb8db3a889c4";
             hash = "sha256-o3qcDwMVyKqB2+LFqpb6nwUpvVRjc6gNJnS4vgdZvds=";
           };
 

@@ -15,7 +15,12 @@
   ];
 
   den.aspects.core.graphics.nixos =
-    { config, host, lib, ... }:
+    {
+      config,
+      host,
+      lib,
+      ...
+    }:
     {
       hardware.graphics = {
         enable = true;

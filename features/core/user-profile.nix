@@ -54,9 +54,12 @@
         primary = if primaryUser == null then null else host.users.${primaryUser};
       in
       {
-        users.users = lib.mapAttrs (_: user: lib.optionalAttrs (user.fullName != "") {
-          description = user.fullName;
-        }) host.users;
+        users.users = lib.mapAttrs (
+          _: user:
+          lib.optionalAttrs (user.fullName != "") {
+            description = user.fullName;
+          }
+        ) host.users;
       }
       // lib.optionalAttrs (primary != null) {
         environment.sessionVariables.POLZA_BASE_URL = primary.polzaBaseUrl;

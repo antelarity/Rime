@@ -1,4 +1,9 @@
-{ config, den, inputs, ... }:
+{
+  config,
+  den,
+  inputs,
+  ...
+}:
 let
   hosts = config.den.hosts.x86_64-linux or { };
   nodes = builtins.mapAttrs (_: host: { imports = [ host.mainModule ]; }) hosts;

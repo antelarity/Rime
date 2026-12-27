@@ -33,10 +33,9 @@
               "base07"
             ];
             themePatch = pkgs.writeText "xrat-theme.patch" (
-              lib.replaceStrings
-                (map (name: "@${name}@") colorNames)
-                (map (name: hexToRgb colors.${name}) colorNames)
-                (builtins.readFile ./xrat-theme.patch.in)
+              lib.replaceStrings (map (name: "@${name}@") colorNames) (map (
+                name: hexToRgb colors.${name}
+              ) colorNames) (builtins.readFile ./xrat-theme.patch.in)
             );
           in
           pkgs.rustPlatform.buildRustPackage {

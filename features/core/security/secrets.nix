@@ -27,7 +27,12 @@
 
   den.aspects.core.security.secrets = {
     nixos =
-      { config, host, lib, ... }:
+      {
+        config,
+        host,
+        lib,
+        ...
+      }:
       let
         primaryHome =
           if host.primaryUser == null then null else config.users.users.${host.primaryUser}.home;
@@ -46,7 +51,12 @@
       };
 
     homeManager =
-      { config, lib, user, ... }:
+      {
+        config,
+        lib,
+        user,
+        ...
+      }:
       {
         imports = [ inputs.sops-nix.homeManagerModules.sops ];
 

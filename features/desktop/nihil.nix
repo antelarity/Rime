@@ -262,11 +262,13 @@
             lib.head preferred
           else
             "";
-        acceleration = {
-          nvidia = "cuda";
-          amd = "rocm";
-          none = "cpu";
-        }.${host.gpu};
+        acceleration =
+          {
+            nvidia = "cuda";
+            amd = "rocm";
+            none = "cpu";
+          }
+          .${host.gpu};
       in
       {
         imports = [ inputs.nihil.nixosModules.default ];
@@ -297,16 +299,8 @@
         };
       };
 
-    homeManager = { lib, ... }: {
+    homeManager = { ... }: {
       imports = [ inputs.nihil.homeModules.default ];
-
-      # nihil enables zen-browser upstream even when it is not used.
-      programs.zen-browser = {
-        enable = lib.mkForce false;
-        setAsDefaultBrowser = lib.mkForce false;
-        profiles = lib.mkForce { };
-      };
-      stylix.targets.zen-browser.enable = lib.mkForce false;
     };
   };
 }

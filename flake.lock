@@ -390,15 +390,14 @@
         ],
         "stylix": [
           "stylix"
-        ],
-        "zen-browser": "zen-browser"
+        ]
       },
       "locked": {
-        "lastModified": 1798399900,
-        "narHash": "sha256-w6aT1snJJpLjReNMr4s/f8rSVAt1YApyDdi62J2brJQ=",
+        "lastModified": 1798410788,
+        "narHash": "sha256-vxrDZKTtywEwoT1WGTkUQ49sgQGjggggkN2jdv2PMTg=",
         "owner": "antelarity",
         "repo": "Nihil-Rime",
-        "rev": "2275d990998233f5b71d97c41e2c3d3dc21615a3",
+        "rev": "1e9fc29704be8ad85f81734f4e407b74dd100366",
         "type": "github"
       },
       "original": {
@@ -704,29 +703,6 @@
       "original": {
         "owner": "tinted-theming",
         "repo": "base16-zed",
-        "type": "github"
-      }
-    },
-    "zen-browser": {
-      "inputs": {
-        "home-manager": [
-          "home-manager"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797605202,
-        "narHash": "sha256-N9EsT9fDfc4i9XtcPgtedXXsgvvCHXayUJEZDqlxlEQ=",
-        "owner": "0xc000022070",
-        "repo": "zen-browser-flake",
-        "rev": "2e27449e3ca1550adde849956ac91284d6c13a1b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "0xc000022070",
-        "repo": "zen-browser-flake",
         "type": "github"
       }
     }
