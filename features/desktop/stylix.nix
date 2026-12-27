@@ -9,6 +9,8 @@
     nixos = {
       imports = [ inputs.stylix.nixosModules.stylix ];
 
+      # stylix's chromium policy locks out helium's custom theme.
+      stylix.targets.chromium.enable = false;
       # stylix 26.05 targets kmscon and wayprompt, whose options are gone from unstable nixpkgs.
       # disable both targets to avoid evaluation failure.
       stylix.targets.kmscon.enable = false;
