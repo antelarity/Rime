@@ -1,6 +1,21 @@
-# Rime
+<h1 align="center">Rime</h1>
 
-Personal dendritic NixOS configuration. Licensed under [WTFPL](LICENSE).
+<p align="center">
+  <sub>yes, frost on trees</sub>
+</p>
+
+<p align="center">
+  <a href="https://nixos.org"><img src="https://img.shields.io/badge/NixOS-unstable-5277C3?style=flat-square&logo=nixos&logoColor=white" alt="NixOS unstable"></a>
+  <a href="https://wiki.nixos.org/wiki/Flakes"><img src="https://img.shields.io/badge/flakes-enabled-5277C3?style=flat-square" alt="Nix flakes"></a>
+  <a href="https://github.com/denful/den"><img src="https://img.shields.io/badge/dendritic-den-3B4252?style=flat-square" alt="Dendritic"></a>
+  <a href="https://github.com/nix-community/colmena"><img src="https://img.shields.io/badge/deploy-Colmena-3B4252?style=flat-square" alt="Colmena"></a>
+  <a href="https://github.com/Mic92/sops-nix"><img src="https://img.shields.io/badge/secrets-sops--nix-3B4252?style=flat-square" alt="sops-nix"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-WTFPL-lightgrey?style=flat-square" alt="WTFPL"></a>
+</p>
+
+<p align="center">
+  Personal dendritic NixOS configuration. Licensed under <a href="LICENSE">WTFPL</a>: copy, fork, or rip out any aspect you want. Credits are appreciated, never required.
+</p>
 
 ## Layout
 
@@ -10,7 +25,7 @@ Personal dendritic NixOS configuration. Licensed under [WTFPL](LICENSE).
 |-- flake.lock         # pinned input revisions and hashes
 |-- flake-module.nix   # flake entrypoint and bootstrap inputs
 |-- den.nix            # den wiring and feature directory aspects
-|-- hive.nix           # composition root and colmena output
+|-- hive.nix           # composition root and Colmena output
 |-- features/          # reusable aspects and fact schemas
 |-- users/<name>/      # user facts and secrets
 `-- hosts/<name>/      # host facts, facter report, and secrets
@@ -18,23 +33,27 @@ Personal dendritic NixOS configuration. Licensed under [WTFPL](LICENSE).
 
 ## Architecture
 
-Rime keeps three trees isolated and composes them in `hive.nix`.
+Three trees stay isolated and meet only in `hive.nix`.
 
-* **`features/`** holds reusable NixOS and Home Manager aspects. Each file becomes an aspect (`features/a/b/c.nix` defines `den.aspects.a.b.c`), and directories include their children. Keep directory depth at two levels (file depth three). Features declare fact schema options and read `host` and `user` values from Den context.
-* **`hosts/`** holds host facts only: hardware, storage layout, deployment, and the host secrets path.
-* **`users/`** holds user facts only: identity, locale, API URL, and the user secrets path.
-* **`hive.nix`** wires host-user membership, feature groups, Den batteries, and Colmena. It is the only place that connects the trees.
-* **Inputs** are declared next to the aspect that consumes them with `flake-file.inputs`. `flake-module.nix` holds bootstrap inputs. After changing an input declaration, run `nix run .#write-flake` to regenerate `flake.nix`. Commit both `flake.nix` and `flake.lock`.
+* **`features/`** holds reusable NixOS and Home Manager aspects. Each `.nix` file defines `den.aspects.a.b.c`, and each directory includes its children. Keep directory depth at two levels (file depth three). Aspects declare fact schema options and read `host` and `user` from Den context.
+* **`hosts/`** records host facts: hardware, storage layout, deployment, and the host secrets path.
+* **`users/`** records user facts: identity, locale, API URL, and the user secrets path.
+* **`hive.nix`** wires host-user membership, feature groups, Den batteries, and Colmena.
 
-## Commands
+Declare inputs beside the aspect that consumes them with `flake-file.inputs`. After changing an input, run `nix run .#write-flake`. Commit `flake.nix` and `flake.lock`.
 
 ```zsh
 colmena build --on rime
 colmena apply --on <machine>
 sudo colmena apply-local
-nix run .#write-flake
 ```
 
 ## Secrets
 
-Secrets use sops. Host and user `secretsFile` facts point to their `secrets.yaml`, and `.sops.yaml` defines creation rules. Never decrypt or edit secrets by hand.
+Secrets use sops. Host and user `secretsFile` facts point to their `secrets.yaml`, and `.sops.yaml` defines creation rules. Never decrypt, read plaintext, or hand-edit secrets; manage them only with `sops`.
+
+## Credits
+
+* **Composition:** [den](https://github.com/denful/den), [flake-parts](https://github.com/hercules-ci/flake-parts), [import-tree](https://github.com/denful/import-tree), and [flake-file](https://github.com/denful/flake-file)
+* **Desktop & theming:** [Nihil](https://github.com/poligle/Nihil-Shell), [Stylix](https://github.com/nix-community/stylix), and [Home Manager](https://github.com/nix-community/home-manager)
+* **Deployment & secrets:** [Colmena](https://github.com/nix-community/colmena) and [sops-nix](https://github.com/Mic92/sops-nix)
