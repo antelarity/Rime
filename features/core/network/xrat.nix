@@ -22,7 +22,7 @@
               in
               "Color::Rgb(${toString (byte 0)}, ${toString (byte 2)}, ${toString (byte 4)})";
 
-            # stylix colors are dynamic, so template the palette patch.
+            # stylix colors are dynamic, so template the palette patch
             colorNames = [
               "base00"
               "base02"

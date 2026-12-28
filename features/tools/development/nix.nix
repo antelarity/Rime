@@ -8,13 +8,13 @@
 
     determinate = {
       url = "github:DeterminateSystems/determinate";
-      # determinate normally skips the nixpkgs follows to avoid cache misses.
-      # follow nixpkgs here to avoid flakehub.
+      # determinate normally skips the nixpkgs follows to avoid cache misses
+      # follow nixpkgs here to avoid flakehub
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  # flake-file nested inputs only support follows, so inject determinate's source override here.
+  # flake-file nested inputs only support follows, so inject determinate's source override here
   flake-file.preProcess =
     inputs:
     inputs
@@ -41,7 +41,7 @@
 
       nixpkgs.config.allowUnfree = true;
 
-      # drop package docs, info pages, man pages, and the nixos manual.
+      # drop package docs, info pages, man pages, and the nixos manual
       documentation.enable = false;
 
       nix.settings = {
@@ -50,9 +50,9 @@
           "flakes"
           "parallel-eval"
         ];
-        # avoid copying flakes into the store until they are used.
+        # avoid copying flakes into the store until they are used
         lazy-trees = true;
-        # evaluate nix expressions across all cpu cores.
+        # evaluate nix expressions across all cpu cores
         eval-cores = 0;
         auto-optimise-store = true;
 
@@ -64,10 +64,10 @@
         stalled-download-timeout = 15;
         download-attempts = 2;
 
-        # colmena evaluates the edited tree during development. suppress the dirty-tree warning.
+        # colmena evaluates the edited tree during development; suppress the dirty-tree warning
         "warn-dirty" = false;
 
-        # tvix.store is not a binary cache. garnix.io does not resolve from this network.
+        # tvix.store is not a binary cache; garnix.io does not resolve from this network
         substituters = lib.mkForce [
           "https://cache.nixos.org"
           "https://attic.alexavr.ru/nix4ever"

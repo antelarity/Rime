@@ -63,7 +63,7 @@
           "ctrl+insert" = "copy_to_clipboard";
         };
 
-        # stylix appends its theme include after settings, so override after it.
+        # stylix appends its theme include after settings, so override after it
         extraConfig = lib.mkAfter ''
           active_border_color ${background}
           inactive_border_color ${background}

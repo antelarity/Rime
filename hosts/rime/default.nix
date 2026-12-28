@@ -4,13 +4,13 @@
     gpu = "nvidia";
     bluetooth = false;
 
-    # regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json.
+    # regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json
     facter = ./facter.json;
 
     keyboardLayout = "us,ru";
     xkbOptions = "grp:alt_shift_toggle";
 
-    # connector hdmi-a-1 drives the dell e190s at 1280x1024@60.
+    # connector hdmi-a-1 drives the dell e190s at 1280x1024@60
     nihil = {
       outputs."HDMI-A-1" = {
         width = 1280;
@@ -19,7 +19,7 @@
       primaryOutput = "HDMI-A-1";
     };
 
-    # facter cannot infer these at eval time. keep the generated values.
+    # facter cannot infer these at eval time; keep the generated values
     initrdAvailableKernelModules = [
       "xhci_pci"
       "ahci"
@@ -29,8 +29,8 @@
     ];
     kernelParams = [ "consoleblank=0" ];
 
-    # nihil defaults only keep_alive, max_loaded_models and no_cloud.
-    # add these vars to fit the 32k context in 8 gb vram.
+    # nihil defaults only keep_alive, max_loaded_models and no_cloud
+    # add these vars to fit the 32k context in 8 gb vram
     ollamaEnvironmentVariables = {
       OLLAMA_FLASH_ATTENTION = "1";
       OLLAMA_KV_CACHE_TYPE = "q8_0";

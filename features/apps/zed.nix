@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects.apps.zed = {
     includes = [ den.aspects.desktop.stylix ];
@@ -6,7 +6,6 @@
     homeManager =
       {
         config,
-        inputs,
         lib,
         pkgs,
         ...
@@ -66,7 +65,7 @@
                 nixpkgs.expr = "import ${pkgs.path} { }";
                 options = {
                   nixos.expr = "(import ${pkgs.path}/nixos { configuration = { }; }).options";
-                  # home manager requires these dummy values to evaluate its options tree.
+                  # home manager requires these dummy values to evaluate its options tree
                   "home-manager".expr =
                     "(import ${inputs.home-manager}/modules { configuration = { home.stateVersion = \"26.05\"; home.username = \"user\"; home.homeDirectory = \"/home/user\"; }; pkgs = import ${pkgs.path} { }; }).options";
                 };
@@ -86,7 +85,7 @@
 
             theme = "Base16 ${colors.scheme-name}";
 
-            # match kitty: crush stylix surface shades to the scheme background and use its foreground.
+            # match kitty: crush stylix surface shades to the scheme background and use its foreground
             experimental.theme_overrides = {
               "background" = colors.withHashtag.base00;
               "editor.background" = colors.withHashtag.base00;

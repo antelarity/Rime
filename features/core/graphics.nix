@@ -24,7 +24,7 @@
     {
       hardware.graphics = {
         enable = true;
-        # wine and proton runners in bottles need 32-bit graphics.
+        # wine and proton runners in bottles need 32-bit graphics
         enable32Bit = true;
       };
 
@@ -45,8 +45,8 @@
         package = config.boot.kernelPackages.nvidiaPackages.stable;
       };
 
-      # load nvidia modules in initrd so hyprland finds a modeset drm device at session start.
-      # the modeset kernel parameter is set below.
+      # load nvidia modules in initrd so hyprland finds a modeset drm device at session start
+      # the modeset kernel parameter is set below
       boot.initrd.kernelModules = lib.optionals (host.gpu == "nvidia") [
         "nvidia"
         "nvidia_modeset"
@@ -56,7 +56,7 @@
 
       boot.kernelParams = lib.optionals (host.gpu == "nvidia") [ "nvidia_drm.modeset=1" ];
 
-      # the login shell needs gpu and renderer selection too, so set them session-wide.
+      # the login shell needs gpu and renderer selection too, so set them session-wide
       environment.sessionVariables = {
         QT_QPA_PLATFORM = "wayland";
         NIXOS_OZONE_WL = "1";

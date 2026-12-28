@@ -2,8 +2,8 @@
 let
   themeName = "yet-another-monochrome-icon-set";
 
-  # map desktop icon names to existing icons in the theme.
-  # each key becomes apps/scalable/<key>.svg, symlinked to the existing icon.
+  # map desktop icon names to existing icons in the theme
+  # each key becomes apps/scalable/<key>.svg, symlinked to the existing icon
   iconOverrides = {
     applications-system-symbolic = "applications-system";
     "com.ayugram.desktop" = "org.telegram.desktop";

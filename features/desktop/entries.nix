@@ -2,7 +2,7 @@
 {
   den.aspects.desktop.entries.homeManager = {
     xdg.dataFile = {
-      # micro is a terminal editor and has no use for a launcher entry.
+      # micro is a terminal editor and has no use for a launcher entry
       "applications/micro.desktop".text = ''
         [Desktop Entry]
         Type=Application
@@ -10,7 +10,7 @@
         NoDisplay=true
       '';
 
-      # nihil hides kitty.desktop, so replace its stub with the real entry.
+      # nihil hides kitty.desktop, so replace its stub with the real entry
       "applications/kitty.desktop".text = lib.mkForce ''
         [Desktop Entry]
         Version=1.0
@@ -30,7 +30,7 @@
         X-TerminalArgHold=--hold
       '';
 
-      # btop++ is a terminal tool and has no use for a launcher entry.
+      # btop++ is a terminal tool and has no use for a launcher entry
       "applications/btop.desktop".text = ''
         [Desktop Entry]
         Type=Application
@@ -38,7 +38,7 @@
         NoDisplay=true
       '';
 
-      # the nvidia x server settings gui is not used from the launcher.
+      # the nvidia x server settings gui is not used from the launcher
       "applications/nvidia-settings.desktop".text = ''
         [Desktop Entry]
         Type=Application
@@ -46,7 +46,7 @@
         NoDisplay=true
       '';
 
-      # use the executable and icon theme entry instead of the store paths patched into helium.desktop.
+      # use the executable and icon theme entry instead of the store paths patched into helium.desktop
       "applications/helium.desktop".text = ''
         [Desktop Entry]
         Type=Application
@@ -70,7 +70,7 @@
         Exec=helium --incognito
       '';
 
-      # keep libreoffice uri and extension handlers without the start center entry.
+      # keep libreoffice uri and extension handlers without the start center entry
       "applications/startcenter.desktop".text = ''
         [Desktop Entry]
         Type=Application

@@ -1,7 +1,7 @@
 { den, inputs, ... }:
 {
   flake-file.inputs = {
-    # import nihil module files from the flake input. follow our inputs to avoid duplicate pins.
+    # import nihil module files from the flake input; follow our inputs to avoid duplicate pins
     nihil = {
       url = "github:antelarity/Nihil-Rime";
       inputs.nixpkgs.follows = "nixpkgs";

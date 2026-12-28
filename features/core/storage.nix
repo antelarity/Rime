@@ -23,7 +23,7 @@
     {
       inherit (host) fileSystems swapDevices;
 
-      # the file manager and gtk portals need removable-media backends.
+      # the file manager and gtk portals need removable-media backends
       services.udisks2.enable = true;
       services.gvfs.enable = true;
     };

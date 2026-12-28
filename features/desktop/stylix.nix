@@ -9,12 +9,12 @@
     nixos = {
       imports = [ inputs.stylix.nixosModules.stylix ];
 
-      # stylix's chromium policy locks out helium's custom theme.
+      # stylix's chromium policy locks out helium's custom theme
       stylix.targets.chromium.enable = false;
-      # stylix 26.05 targets kmscon and wayprompt, whose options are gone from unstable nixpkgs.
-      # disable both targets to avoid evaluation failure.
+      # stylix 26.05 targets kmscon and wayprompt, whose options are gone from unstable nixpkgs
+      # disable both targets to avoid evaluation failure
       stylix.targets.kmscon.enable = false;
-      # the stylix 26.05 pin against unstable nixpkgs is intentional.
+      # the stylix 26.05 pin against unstable nixpkgs is intentional
       stylix.enableReleaseChecks = false;
     };
 
@@ -24,7 +24,7 @@
       stylix.targets.rofi.enable = false;
       stylix.enableReleaseChecks = false;
 
-      # stylix 26.05 sets cursor fields without enabling generation.
+      # stylix 26.05 sets cursor fields without enabling generation
       home.pointerCursor.enable = true;
     };
   };

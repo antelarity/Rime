@@ -1,8 +1,8 @@
 { ... }:
 {
   den.aspects.core.performance.nixos = { pkgs, ... }: {
-    # the [gpu] section needs an overclocking-enabled build.
-    # it takes effect only from /etc/gamemode.ini.
+    # the [gpu] section needs an overclocking-enabled build
+    # it takes effect only from /etc/gamemode.ini
     programs.gamemode = {
       enable = true;
       enableRenice = true;

@@ -26,7 +26,7 @@
       {
         imports = [ inputs.helium.nixosModules.default ];
 
-        # helium ignores browser policy themes, so load the palette as a theme extension.
+        # helium ignores browser policy themes, so load the palette as a theme extension
         environment.etc."helium-theme/manifest.json".text = builtins.toJSON {
           manifest_version = 3;
           name = "Nihil Black Theme";
@@ -50,7 +50,7 @@
 
         programs.helium = {
           enable = true;
-          # hide the browser-drawn window controls with helium's bundled flag.
+          # hide the browser-drawn window controls with helium's bundled flag
           flags = [
             "--hide-window-buttons"
             "--load-extension=/etc/helium-theme"

@@ -19,7 +19,7 @@
         colors = config.lib.stylix.colors.withHashtag;
         polzaModels = lib.importJSON ./polza-models.json;
         themeName = "stylix";
-        # new design format avoids categorizing the only chromatic token (red) as categorical accent.
+        # new design format avoids categorizing the only chromatic token (red) as categorical accent
         larpcodeTheme = builtins.toJSON {
           "$schema" = "https://opencode.ai/theme.json";
           base = {
@@ -145,7 +145,7 @@
             };
           };
           dark.hue = {
-            # map stylix grays onto nihil semantic levels: ink, muted, faint, surface, void.
+            # map stylix grays onto nihil semantic levels: ink, muted, faint, surface, void
             neutral = {
               "100" = colors.base07;
               "200" = colors.base06;
@@ -161,7 +161,7 @@
             interactive = "$hue.neutral";
           };
         };
-        # larpcode generates a torrc without bridge support; tor merges this defaults file with it.
+        # larpcode generates a torrc without bridge support; tor merges this defaults file with it
         larpcode-tor-defaults = pkgs.writeText "larpcode-tor-defaults" ''
           UseBridges 1
           ClientTransportPlugin snowflake exec ${pkgs.snowflake}/bin/client
@@ -246,8 +246,8 @@
           larpcode
         ];
 
-        # nixpkgs usque predates larpcode's pinned 5.0.0; wireguard uses matching nixpkgs helpers.
-        # larpcode still reads opencode config and data directory names upstream.
+        # nixpkgs usque predates larpcode's pinned 5.0.0; wireguard uses matching nixpkgs helpers
+        # larpcode still reads opencode config and data directory names upstream
         xdg.dataFile."opencode/larpcode-settings.json".text = builtins.toJSON {
           egress = "direct";
           warpProtocol = "wireguard";
@@ -277,7 +277,7 @@
             template = "!`larpcode egress rotate`";
           };
 
-          # last match wins: allow everything without prompts, deny built-in web tools in favor of free-search-mcp.
+          # last match wins: allow everything without prompts, deny built-in web tools in favor of free-search-mcp
           permissions = [
             {
               action = "*";
