@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
   den.aspects.desktop.entries.homeManager = {
     xdg.dataFile = {
@@ -7,6 +7,42 @@
         [Desktop Entry]
         Type=Application
         Name=Micro
+        NoDisplay=true
+      '';
+
+      # nihil hides kitty.desktop, so replace its stub with the real entry.
+      "applications/kitty.desktop".text = lib.mkForce ''
+        [Desktop Entry]
+        Version=1.0
+        Type=Application
+        Name=kitty
+        GenericName=Terminal emulator
+        Comment=Fast, feature-rich, GPU based terminal
+        TryExec=kitty
+        StartupNotify=true
+        Exec=kitty
+        Icon=kitty
+        Categories=System;TerminalEmulator;
+        X-TerminalArgExec=--
+        X-TerminalArgTitle=--title
+        X-TerminalArgAppId=--class
+        X-TerminalArgDir=--working-directory
+        X-TerminalArgHold=--hold
+      '';
+
+      # btop++ is a terminal tool and has no use for a launcher entry.
+      "applications/btop.desktop".text = ''
+        [Desktop Entry]
+        Type=Application
+        Name=btop++
+        NoDisplay=true
+      '';
+
+      # the nvidia x server settings gui is not used from the launcher.
+      "applications/nvidia-settings.desktop".text = ''
+        [Desktop Entry]
+        Type=Application
+        Name=NVIDIA X Server Settings
         NoDisplay=true
       '';
 
