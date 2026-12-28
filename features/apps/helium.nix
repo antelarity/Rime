@@ -60,11 +60,11 @@
             PasswordManagerEnabled = false;
             SyncDisabled = true;
             DefaultSearchProviderEnabled = true;
-            DefaultSearchProviderName = "Startpage";
-            DefaultSearchProviderKeyword = "startpage.com";
-            DefaultSearchProviderSearchURL = "https://www.startpage.com/sp/search?q={searchTerms}";
-            DefaultSearchProviderSuggestURL = "https://www.startpage.com/osuggestions?q={searchTerms}";
-            DefaultSearchProviderIconURL = "https://cdn.startpage.com/sp/cdn/favicons/2026/favicon.ico";
+            DefaultSearchProviderName = "Google";
+            DefaultSearchProviderKeyword = "google.com";
+            DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}&hl=en";
+            DefaultSearchProviderSuggestURL = "https://www.google.com/complete/search?client=chrome&q={searchTerms}";
+            DefaultSearchProviderIconURL = "https://www.google.com/favicon.ico";
             DefaultSearchProviderEncodings = [ "UTF-8" ];
           };
         };
