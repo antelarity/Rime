@@ -43,8 +43,26 @@
 
     fileSystems = {
       "/" = {
+        device = "none";
+        fsType = "tmpfs";
+        options = [ "mode=755" "size=4G" ];
+      };
+      "/persist" = {
         device = "/dev/disk/by-uuid/f1dd9d1d-2fba-49b8-a91a-4aa68bee6a64";
         fsType = "ext4";
+        neededForBoot = true;
+      };
+      "/nix" = {
+        device = "/persist/nix";
+        fsType = "none";
+        options = [ "bind" ];
+        neededForBoot = true;
+      };
+      "/home" = {
+        device = "/persist/home";
+        fsType = "none";
+        options = [ "bind" ];
+        neededForBoot = true;
       };
       "/boot" = {
         device = "/dev/disk/by-uuid/4469-5942";

@@ -7,6 +7,7 @@
     home-manager
     network
     performance
+    persistence
     security
     storage
     user-profile
