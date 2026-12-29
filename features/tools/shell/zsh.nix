@@ -3,6 +3,7 @@
   den.aspects.tools.shell.zsh = {
     nixos = { ... }: {
       programs.zsh.enable = true;
+      programs.zsh.enableCompletion = false;
     };
 
     homeManager =
