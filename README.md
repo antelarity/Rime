@@ -5,12 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="https://nixos.org"><img src=".github/badges/nixos.svg" alt="NixOS unstable"></a>
-  <a href="https://wiki.nixos.org/wiki/Flakes"><img src=".github/badges/flakes.svg" alt="Nix flakes"></a>
-  <a href="https://github.com/denful/den"><img src=".github/badges/dendritic.svg" alt="Dendritic"></a>
-  <a href="https://github.com/nix-community/colmena"><img src=".github/badges/colmena.svg" alt="Colmena"></a>
-  <a href="https://github.com/Mic92/sops-nix"><img src=".github/badges/sops-nix.svg" alt="sops-nix"></a>
-  <a href="LICENSE"><img src=".github/badges/wtfpl.svg" alt="WTFPL"></a>
+  <a href="https://nixos.org"><img src="https://img.shields.io/badge/NixOS-unstable-5277C3?style=flat-square&logo=nixos&logoColor=white" alt="NixOS unstable"></a>
+  <a href="https://wiki.nixos.org/wiki/Flakes"><img src="https://img.shields.io/badge/flakes-enabled-5277C3?style=flat-square" alt="Nix flakes"></a>
+  <a href="https://github.com/denful/den"><img src="https://img.shields.io/badge/dendritic-den-3B4252?style=flat-square" alt="Dendritic"></a>
+  <a href="https://github.com/nix-community/colmena"><img src="https://img.shields.io/badge/deploy-Colmena-3B4252?style=flat-square" alt="Colmena"></a>
+  <a href="https://github.com/Mic92/sops-nix"><img src="https://img.shields.io/badge/secrets-sops--nix-3B4252?style=flat-square" alt="sops-nix"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-WTFPL-lightgrey?style=flat-square" alt="WTFPL"></a>
 </p>
 
 <p align="center">
