@@ -35,7 +35,7 @@
 
 Three trees stay isolated and meet only in `hive.nix`.
 
-* **`features/`** holds reusable NixOS and Home Manager aspects. Each `.nix` file defines `den.aspects.a.b.c`. Each directory's `default.nix` includes its child aspects. Aspects declare fact schema options and read `host` and `user` from Den context.
+* **`features/`** holds reusable NixOS and Home Manager aspects. Each leaf `.nix` file defines `den.aspects.a.b.c`. Each directory becomes a meta aspect that includes its direct children, so `core.security` includes all security aspects while `core.security.auth` includes only auth. Aspects declare fact schema options and read `host` and `user` from Den context.
 * **`hosts/`** records host facts: hardware, storage layout, deployment, regional settings, and secrets paths.
 * **`users/`** records user facts: identity, password hash reference, and the user secrets path.
 * **`hive.nix`** wires host-user membership, feature groups, Den batteries, and Colmena.
