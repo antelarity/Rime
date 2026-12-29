@@ -8,5 +8,8 @@
     '';
 
     security.polkit.enable = true;
+
+    # account state lives on tmpfs; keep users fully declarative
+    users.mutableUsers = false;
   };
 }

@@ -47,7 +47,15 @@
           // lib.optionalAttrs (primaryHome != null) {
             age.keyFile = "${primaryHome}/.config/sops/age/keys.txt";
           }
+          // lib.optionalAttrs (host.primaryUser != null) {
+            secrets.primary_user_password_hash.neededForUsers = true;
+          }
         );
+
+        users.users = lib.optionalAttrs (host.secretsFile != null && host.primaryUser != null) {
+          ${host.primaryUser}.hashedPasswordFile =
+            config.sops.secrets.primary_user_password_hash.path;
+        };
       };
 
     homeManager =

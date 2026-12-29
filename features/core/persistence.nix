@@ -15,6 +15,7 @@
         "/etc/NetworkManager/system-connections"
         "/var/lib/NetworkManager"
         "/var/lib/flatpak"
+        "/var/lib/nihil/greeter"
         "/var/lib/nixos"
         "/var/lib/private/ollama"
         "/var/lib/systemd"
