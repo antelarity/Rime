@@ -17,6 +17,24 @@
         height = 1024;
       };
       primaryOutput = "HDMI-A-1";
+
+      clipboard = 8;
+
+      programs = [
+        {
+          name = "Terminal";
+          exec = "kitty";
+          keys = "SUPER + Return";
+        }
+        {
+          name = "Files";
+          exec = "thunar";
+          keys = "SUPER + E";
+        }
+      ];
+      binds.screenshot = "SUPER + SHIFT + S";
+
+      nilo.enable = true;
     };
 
     # facter cannot infer these at eval time; keep the generated values

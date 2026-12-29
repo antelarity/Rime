@@ -157,27 +157,6 @@
               default = { };
               description = "Nihil deck settings.";
             };
-          };
-        };
-        default = { };
-        description = "Nihil host settings.";
-      };
-    })
-  ];
-
-  den.schema.user.imports = [
-    ({ lib, ... }: {
-      options.nihil = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            language = lib.mkOption {
-              type = lib.types.enum [
-                "es"
-                "en"
-              ];
-              default = "en";
-              description = "Nihil interface language.";
-            };
 
             clipboard = lib.mkOption {
               type = lib.types.ints.between 0 100;
@@ -239,7 +218,7 @@
           };
         };
         default = { };
-        description = "Nihil user settings.";
+        description = "Nihil host settings.";
       };
     })
   ];
@@ -251,7 +230,6 @@
       { host, lib, ... }:
       let
         userName = host.primaryUser;
-        user = host.users.${userName};
         outputs = host.nihil.outputs;
         outputNames = builtins.attrNames outputs;
         preferred = lib.filter (lib.hasPrefix "eDP") outputNames ++ outputNames;
@@ -281,18 +259,16 @@
           wallpaperMode = host.nihil.wallpaperMode;
           ascii.enable = host.nihil.ascii.enable;
           bootSound = host.nihil.bootSound;
-          language = user.nihil.language;
-          clipboard = user.nihil.clipboard;
-          programs = user.nihil.programs;
-          binds = user.nihil.binds;
+          clipboard = host.nihil.clipboard;
+          programs = host.nihil.programs;
+          binds = host.nihil.binds;
           deck = host.nihil.deck;
           user = {
             name = userName;
-            fullName = if user.fullName != "" then user.fullName else userName;
           };
           nilo = {
-            enable = user.nihil.nilo.enable;
-            contextLength = user.nihil.nilo.contextLength;
+            enable = host.nihil.nilo.enable;
+            contextLength = host.nihil.nilo.contextLength;
             acceleration = acceleration;
             integratedGpu = host.nihil.integratedGpu;
           };
