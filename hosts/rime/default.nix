@@ -3,6 +3,7 @@
   den.hosts.x86_64-linux.rime = {
     gpu = "nvidia";
     bluetooth = false;
+    flatpak = false;
 
     # regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json
     facter = ./facter.json;
