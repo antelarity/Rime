@@ -14,6 +14,8 @@
       # stylix 26.05 targets kmscon and wayprompt, whose options are gone from unstable nixpkgs
       # disable both targets to avoid evaluation failure
       stylix.targets.kmscon.enable = false;
+      # stylix 26.05's regreet target sets the old programs.regreet option renamed in unstable nixpkgs
+      stylix.targets.regreet.enable = false;
       # the stylix 26.05 pin against unstable nixpkgs is intentional
       stylix.enableReleaseChecks = false;
     };
