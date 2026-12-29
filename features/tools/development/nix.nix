@@ -34,7 +34,7 @@
     };
 
   den.aspects.tools.development.nix.nixos =
-    { lib, pkgs, ... }:
+    { lib, ... }:
     {
       imports = [ inputs.determinate.nixosModules.default ];
       determinate.enable = true;

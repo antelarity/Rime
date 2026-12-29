@@ -1,4 +1,4 @@
-{ den, ... }:
+{ ... }:
 {
   den.schema.host.imports = [
     ({ lib, ... }: {
