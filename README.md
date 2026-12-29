@@ -36,8 +36,8 @@
 Three trees stay isolated and meet only in `hive.nix`.
 
 * **`features/`** holds reusable NixOS and Home Manager aspects. Each `.nix` file defines `den.aspects.a.b.c`. Each directory's `default.nix` includes its child aspects. Aspects declare fact schema options and read `host` and `user` from Den context.
-* **`hosts/`** records host facts: hardware, storage layout, deployment, and the host secrets path.
-* **`users/`** records user facts: identity, locale, API URL, and the user secrets path.
+* **`hosts/`** records host facts: hardware, storage layout, deployment, regional settings, and secrets paths.
+* **`users/`** records user facts: identity, password hash reference, and the user secrets path.
 * **`hive.nix`** wires host-user membership, feature groups, Den batteries, and Colmena.
 
 Declare inputs beside the aspect that consumes them with `flake-file.inputs`. After changing an input, run `nix run .#write-flake`. Commit `flake.nix` and `flake.lock`.
@@ -50,7 +50,7 @@ sudo colmena apply-local
 
 ## Secrets
 
-Secrets use sops. Host and user `secretsFile` facts point to their `secrets.yaml`, and `.sops.yaml` defines creation rules. Never decrypt, read plaintext, or hand-edit secrets; manage them only with `sops`.
+Secrets use sops. Host and user `secretsFile` facts point to their `secrets.yaml`, host `secretsAgeKeyFile` points to the age key, and `.sops.yaml` defines creation rules. Users reference their password hash key in the host file with `passwordHashSecret`. Never decrypt, read plaintext, or hand-edit secrets; manage them only with `sops`.
 
 ## Credits
 

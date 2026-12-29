@@ -15,6 +15,12 @@
       options.nihil = lib.mkOption {
         type = lib.types.submodule {
           options = {
+            user = lib.mkOption {
+              type = lib.types.str;
+              default = "nihil";
+              description = "Account that owns the Nihil shell session.";
+            };
+
             outputs = lib.mkOption {
               type = lib.types.attrsOf (
                 lib.types.submodule {
@@ -229,7 +235,6 @@
     nixos =
       { host, lib, ... }:
       let
-        userName = host.primaryUser;
         outputs = host.nihil.outputs;
         outputNames = builtins.attrNames outputs;
         preferred = lib.filter (lib.hasPrefix "eDP") outputNames ++ outputNames;
@@ -263,9 +268,7 @@
           programs = host.nihil.programs;
           binds = host.nihil.binds;
           deck = host.nihil.deck;
-          user = {
-            name = userName;
-          };
+          user.name = host.nihil.user;
           nilo = {
             enable = host.nihil.nilo.enable;
             contextLength = host.nihil.nilo.contextLength;

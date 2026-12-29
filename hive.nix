@@ -17,13 +17,14 @@ in
     tools
     desktop
     apps
-    den.batteries.define-user
     den.batteries.user-aspects
   ];
 
-  # user closure: account wiring, shell policy, and host aspect projection
+  # user closure: roles, account wiring, shell policy, and host aspect projection
   den.aspects.antelarity.includes = [
-    den.batteries.primary-user
+    den.batteries.define-user
+    den.aspects.core.roles.admin
+    den.aspects.core.roles.networkmanager
     (den.batteries.user-shell "zsh")
     den.batteries.host-aspects
   ];

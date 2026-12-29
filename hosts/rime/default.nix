@@ -10,8 +10,15 @@
     keyboardLayout = "us,ru";
     xkbOptions = "grp:alt_shift_toggle";
 
+    defaultLocale = "en_US.UTF-8";
+    locale = "ru_RU.UTF-8";
+    timeZone = "Europe/Moscow";
+    polzaBaseUrl = "https://polza.ai/api/v1";
+
     # connector hdmi-a-1 drives the dell e190s at 1280x1024@60
     nihil = {
+      user = "antelarity";
+
       outputs."HDMI-A-1" = {
         width = 1280;
         height = 1024;
@@ -56,8 +63,8 @@
 
     deployment.allowLocalDeployment = true;
 
-    primaryUser = "antelarity";
     secretsFile = ./secrets.yaml;
+    secretsAgeKeyFile = "/home/antelarity/.config/sops/age/keys.txt";
 
     fileSystems = {
       "/" = {

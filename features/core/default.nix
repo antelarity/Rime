@@ -8,6 +8,7 @@
     network
     performance
     persistence
+    roles
     security
     storage
     user-profile

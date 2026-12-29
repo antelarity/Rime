@@ -7,20 +7,36 @@
 
   den.schema.host.imports = [
     ({ lib, ... }: {
-      options.secretsFile = lib.mkOption {
-        type = lib.types.nullOr lib.types.path;
-        default = null;
-        description = "Encrypted sops file holding this host's secrets.";
+      options = {
+        secretsFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.path;
+          default = null;
+          description = "Encrypted sops file holding this host's secrets.";
+        };
+
+        secretsAgeKeyFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Age key file the host uses to decrypt sops secrets.";
+        };
       };
     })
   ];
 
   den.schema.user.imports = [
     ({ lib, ... }: {
-      options.secretsFile = lib.mkOption {
-        type = lib.types.nullOr lib.types.path;
-        default = null;
-        description = "Encrypted sops file holding this user's secrets.";
+      options = {
+        secretsFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.path;
+          default = null;
+          description = "Encrypted sops file holding this user's secrets.";
+        };
+
+        passwordHashSecret = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Key in the host sops file holding this user's password hash.";
+        };
       };
     })
   ];
@@ -34,28 +50,44 @@
         ...
       }:
       let
-        primaryHome =
-          if host.primaryUser == null then null else config.users.users.${host.primaryUser}.home;
+        usersWithPassword = lib.filterAttrs (_: user: user.passwordHashSecret != null) host.users;
+
+        passwordSecrets = lib.mapAttrs' (
+          name: user:
+          lib.nameValuePair "password_hash_${name}" {
+            key = user.passwordHashSecret;
+            neededForUsers = true;
+          }
+        ) usersWithPassword;
       in
       {
         imports = [ inputs.sops-nix.nixosModules.sops ];
+
+        assertions = [
+          {
+            assertion = host.secretsFile != null || usersWithPassword == { };
+            message = "user password hashes require a host secretsFile";
+          }
+        ];
 
         sops = lib.mkIf (host.secretsFile != null) (
           {
             defaultSopsFile = host.secretsFile;
           }
-          // lib.optionalAttrs (primaryHome != null) {
-            age.keyFile = "${primaryHome}/.config/sops/age/keys.txt";
+          // lib.optionalAttrs (host.secretsAgeKeyFile != null) {
+            age.keyFile = host.secretsAgeKeyFile;
           }
-          // lib.optionalAttrs (host.primaryUser != null) {
-            secrets.primary_user_password_hash.neededForUsers = true;
+          // lib.optionalAttrs (passwordSecrets != { }) {
+            secrets = passwordSecrets;
           }
         );
 
-        users.users = lib.optionalAttrs (host.secretsFile != null && host.primaryUser != null) {
-          ${host.primaryUser}.hashedPasswordFile =
-            config.sops.secrets.primary_user_password_hash.path;
-        };
+        users.users = lib.mapAttrs' (
+          name: _:
+          lib.nameValuePair name {
+            hashedPasswordFile = config.sops.secrets."password_hash_${name}".path;
+          }
+        ) usersWithPassword;
       };
 
     homeManager =
