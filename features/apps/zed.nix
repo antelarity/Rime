@@ -95,53 +95,55 @@
 
             # match kitty: crush stylix surface shades to the scheme background and use its foreground
             # base16 paints syntax and deletion tokens with base08; keep red for errors only
-            experimental.theme_overrides = {
-              "background" = background;
-              "editor.background" = background;
-              "editor.gutter.background" = background;
-              "editor.subheader.background" = background;
-              "surface.background" = background;
-              "elevated_surface.background" = background;
-              "panel.background" = background;
-              "title_bar.background" = background;
-              "status_bar.background" = background;
-              "tab_bar.background" = background;
-              "tab.inactive_background" = background;
-              "toolbar.background" = background;
-              "element.background" = background;
-              "terminal.background" = background;
+            theme_overrides = {
+              "Base16 ${stylix.scheme-name}" = {
+                "background" = background;
+                "editor.background" = background;
+                "editor.gutter.background" = background;
+                "editor.subheader.background" = background;
+                "surface.background" = background;
+                "elevated_surface.background" = background;
+                "panel.background" = background;
+                "title_bar.background" = background;
+                "status_bar.background" = background;
+                "tab_bar.background" = background;
+                "tab.inactive_background" = background;
+                "toolbar.background" = background;
+                "element.background" = background;
+                "terminal.background" = background;
 
-              "text" = text;
-              "editor.foreground" = text;
-              "terminal.foreground" = text;
+                "text" = text;
+                "editor.foreground" = text;
+                "terminal.foreground" = text;
 
-              "version_control.deleted" = muted;
-              "version_control.word_deleted" = faint;
-              "deleted" = muted;
-              "deleted.background" = raised;
-              "deleted.border" = surface;
+                "version_control.deleted" = muted;
+                "version_control.word_deleted" = faint;
+                "deleted" = muted;
+                "deleted.background" = raised;
+                "deleted.border" = surface;
 
-              syntax = {
-                label = {
-                  color = accent;
-                };
-                link_text = {
-                  color = text;
-                };
-                property = {
-                  color = text;
-                };
-                "punctuation.list_marker" = {
-                  color = muted;
-                };
-                "punctuation.markup" = {
-                  color = muted;
-                };
-                tag = {
-                  color = accent;
-                };
-                variable = {
-                  color = text;
+                syntax = {
+                  label = {
+                    color = accent;
+                  };
+                  link_text = {
+                    color = text;
+                  };
+                  property = {
+                    color = text;
+                  };
+                  "punctuation.list_marker" = {
+                    color = muted;
+                  };
+                  "punctuation.markup" = {
+                    color = muted;
+                  };
+                  tag = {
+                    color = accent;
+                  };
+                  variable = {
+                    color = text;
+                  };
                 };
               };
             };
