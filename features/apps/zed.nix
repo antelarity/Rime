@@ -11,7 +11,15 @@
         ...
       }:
       let
-        colors = config.lib.stylix.colors;
+        stylix = config.lib.stylix.colors;
+        colors = stylix.withHashtag;
+        background = colors.base00;
+        raised = colors.base01;
+        surface = colors.base02;
+        faint = colors.base03;
+        muted = colors.base04;
+        text = colors.base05;
+        accent = colors.base06;
       in
       {
         stylix.targets.zed = {
@@ -83,28 +91,59 @@
               metrics = false;
             };
 
-            theme = "Base16 ${colors.scheme-name}";
+            theme = "Base16 ${stylix.scheme-name}";
 
             # match kitty: crush stylix surface shades to the scheme background and use its foreground
+            # base16 paints syntax and deletion tokens with base08; keep red for errors only
             experimental.theme_overrides = {
-              "background" = colors.withHashtag.base00;
-              "editor.background" = colors.withHashtag.base00;
-              "editor.gutter.background" = colors.withHashtag.base00;
-              "editor.subheader.background" = colors.withHashtag.base00;
-              "surface.background" = colors.withHashtag.base00;
-              "elevated_surface.background" = colors.withHashtag.base00;
-              "panel.background" = colors.withHashtag.base00;
-              "title_bar.background" = colors.withHashtag.base00;
-              "status_bar.background" = colors.withHashtag.base00;
-              "tab_bar.background" = colors.withHashtag.base00;
-              "tab.inactive_background" = colors.withHashtag.base00;
-              "toolbar.background" = colors.withHashtag.base00;
-              "element.background" = colors.withHashtag.base00;
-              "terminal.background" = colors.withHashtag.base00;
+              "background" = background;
+              "editor.background" = background;
+              "editor.gutter.background" = background;
+              "editor.subheader.background" = background;
+              "surface.background" = background;
+              "elevated_surface.background" = background;
+              "panel.background" = background;
+              "title_bar.background" = background;
+              "status_bar.background" = background;
+              "tab_bar.background" = background;
+              "tab.inactive_background" = background;
+              "toolbar.background" = background;
+              "element.background" = background;
+              "terminal.background" = background;
 
-              "text" = colors.withHashtag.base05;
-              "editor.foreground" = colors.withHashtag.base05;
-              "terminal.foreground" = colors.withHashtag.base05;
+              "text" = text;
+              "editor.foreground" = text;
+              "terminal.foreground" = text;
+
+              "version_control.deleted" = muted;
+              "version_control.word_deleted" = faint;
+              "deleted" = muted;
+              "deleted.background" = raised;
+              "deleted.border" = surface;
+
+              syntax = {
+                label = {
+                  color = accent;
+                };
+                link_text = {
+                  color = text;
+                };
+                property = {
+                  color = text;
+                };
+                "punctuation.list_marker" = {
+                  color = muted;
+                };
+                "punctuation.markup" = {
+                  color = muted;
+                };
+                tag = {
+                  color = accent;
+                };
+                variable = {
+                  color = text;
+                };
+              };
             };
           };
         };
