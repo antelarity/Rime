@@ -118,8 +118,10 @@
   ];
 
   den.aspects.core.hardware.nixos =
-    { host, lib, ... }:
+    { host, lib, pkgs, ... }:
     {
+      boot.kernelPackages = pkgs.linuxPackages_xanmod;
+
       hardware.cpu.intel.updateMicrocode = host.cpu == "intel";
       hardware.cpu.amd.updateMicrocode = host.cpu == "amd";
       boot.kernelModules = [ "kvm-${host.cpu}" ];
