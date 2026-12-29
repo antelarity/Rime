@@ -76,12 +76,6 @@
           description = "Host-specific Ollama environment variables.";
         };
 
-        flatpak = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Whether Flatpak is enabled. Disabling removes leftover stores.";
-        };
-
         dataMount = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
@@ -143,13 +137,8 @@
       services.xserver.xkb.options = lib.mkIf (host.xkbOptions != "") host.xkbOptions;
       services.ollama.environmentVariables = host.ollamaEnvironmentVariables;
 
-      services.flatpak.enable = host.flatpak;
       systemd.tmpfiles.rules =
-        lib.optionals (host.dataMount != null) [ "d ${host.dataMount} 0755 root root -" ]
-        ++ lib.optionals (!host.flatpak) [
-          "R /var/lib/flatpak"
-          "R /var/cache/flatpak"
-        ];
+        lib.optionals (host.dataMount != null) [ "d ${host.dataMount} 0755 root root -" ];
 
       deployment = {
         targetHost = host.deployment.targetHost;
