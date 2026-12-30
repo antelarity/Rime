@@ -25,7 +25,7 @@
 
         git_branch = {
           style = "bold purple";
-          symbol = "git ";
+          symbol = " ";  # nf-pl-branch
           format = "on [$symbol$branch]($style) ";
         };
 
