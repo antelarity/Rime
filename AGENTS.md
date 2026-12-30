@@ -25,7 +25,7 @@ Rime is a flake-based NixOS configuration using a dendritic layout with `den`, `
 - Prefix noisy shell commands with `rtk` (for example, `rtk git status`) to compress output
 - Offload large output processing to local `qwen "<prompt>"` via stdin (for example, `nix flake show | qwen "summarize outputs"`). Use this instead of reading raw logs, diffs, or command output directly into context; it is free and saves context budget
 - Use `ast-grep` for structural code queries; use `rg` for literal strings, comments, and non-code files
-- **Nix diagnostics:** Run `python3 scripts/nixd-diagnostics.py` with optional paths to print the same nixd diagnostics that Neovim shows
+- **Nix diagnostics:** Run `nixf-diagnose $(git ls-files '*.nix')` from the repo root to print the same nixf warnings that nixd shows
 - **Elevated permissions:** Never use `sudo`; use `pkexec` when elevated permissions are required
 
 ## Behavior, Style & Formatting
