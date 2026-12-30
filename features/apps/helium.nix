@@ -15,7 +15,7 @@
         rgb =
           hex:
           let
-            value = (builtins.fromTOML "v = 0x${hex}").v;
+            value = (fromTOML "v = 0x${hex}").v;
           in
           [
             (value / 65536)
