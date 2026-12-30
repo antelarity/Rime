@@ -40,4 +40,5 @@ Rime is a flake-based NixOS configuration using a dendritic layout with `den`, `
 
 - Verify host-specific changes with `rtk colmena build --on <host> 2>&1 | tail -40`
 - Verify shared changes (`features/`, `hive.nix`, `den.nix`, `flake-module.nix`) across all nodes with `rtk colmena build`
+- Run `nix develop` once to install the git hooks: pre-commit runs `nixfmt` and `nixf-diagnose`, pre-push runs `colmena build`
 - Stage and commit your changes with a concise, imperative commit message after verification succeeds. Never leave new files only staged with `git add -N`

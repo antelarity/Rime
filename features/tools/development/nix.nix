@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
+  imports = [ inputs.git-hooks-nix.flakeModule ];
+
   flake-file.inputs = {
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
@@ -96,4 +98,27 @@
         options = "--delete-older-than 14d";
       };
     };
+
+  perSystem = { config, pkgs, ... }: {
+    pre-commit = {
+      check.enable = false;
+
+      settings.hooks = {
+        nixfmt.enable = true;
+        nixf-diagnose.enable = true;
+
+        colmena-build = {
+          enable = true;
+          name = "colmena build";
+          package = pkgs.colmena;
+          entry = "${lib.getExe pkgs.colmena} build";
+          pass_filenames = false;
+          always_run = true;
+          stages = [ "pre-push" ];
+        };
+      };
+    };
+
+    devShells.default = config.pre-commit.devShell;
+  };
 }
