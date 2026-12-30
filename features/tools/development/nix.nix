@@ -114,7 +114,6 @@
           entry = "${lib.getExe pkgs.colmena} build";
           pass_filenames = false;
           always_run = true;
-          stages = [ "pre-push" ];
         };
       };
     };

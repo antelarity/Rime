@@ -25,7 +25,6 @@ Rime is a flake-based NixOS configuration using a dendritic layout with `den`, `
 - Prefix noisy shell commands with `rtk` (for example, `rtk git status`) to compress output
 - Offload large output processing to local `qwen "<prompt>"` via stdin (for example, `nix flake show | qwen "summarize outputs"`). Use this instead of reading raw logs, diffs, or command output directly into context; it is free and saves context budget
 - Use `ast-grep` for structural code queries; use `rg` for literal strings, comments, and non-code files
-- **Nix diagnostics:** Run `nixf-diagnose $(git ls-files '*.nix')` from the repo root to print the same nixf warnings that nixd shows
 - **Elevated permissions:** Never use `sudo`; use `pkexec` when elevated permissions are required
 
 ## Behavior, Style & Formatting
@@ -38,7 +37,5 @@ Rime is a flake-based NixOS configuration using a dendritic layout with `den`, `
 
 ## Verification & Git Hygiene
 
-- Verify host-specific changes with `rtk colmena build --on <host> 2>&1 | tail -40`
-- Verify shared changes (`features/`, `hive.nix`, `den.nix`, `flake-module.nix`) across all nodes with `rtk colmena build`
-- Run `nix develop` once to install the git hooks: pre-commit runs `nixfmt` and `nixf-diagnose`, pre-push runs `colmena build`
-- Stage and commit your changes with a concise, imperative commit message after verification succeeds. Never leave new files only staged with `git add -N`
+- Stage and commit your changes with a concise, imperative commit message; the pre-commit hook is the only gate and runs `nixfmt`, `nixf-diagnose`, and `colmena build`
+- Never leave new files only staged with `git add -N`
