@@ -104,6 +104,8 @@
                 "surface.background" = background;
                 "elevated_surface.background" = background;
                 "panel.background" = background;
+                "panel.focused_border" = background;
+                "pane.focused_border" = background;
                 "title_bar.background" = background;
                 "status_bar.background" = background;
                 "tab_bar.background" = background;
