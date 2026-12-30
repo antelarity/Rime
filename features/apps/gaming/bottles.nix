@@ -6,5 +6,9 @@
     home.packages = [
       (pkgs.bottles.override { removeWarningPopup = true; })
     ];
+
+    dconf.settings."com/usebottles/bottles" = {
+      show-funding = false;
+    };
   };
 }
