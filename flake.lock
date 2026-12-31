@@ -107,21 +107,6 @@
         "type": "github"
       }
     },
-    "crane": {
-      "locked": {
-        "lastModified": 1797626930,
-        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
     "den": {
       "locked": {
         "lastModified": 1797558405,
@@ -380,28 +365,6 @@
         "type": "github"
       }
     },
-    "iets": {
-      "inputs": {
-        "crane": "crane",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798705254,
-        "narHash": "sha256-FMlnKHJraEHzu9hnuUD0qBBT+xU7g0/bPi/FCT/4Yjk=",
-        "owner": "numtide",
-        "repo": "iets",
-        "rev": "d694b8524636cd7097a81709541d2d13e635d905",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "iets",
-        "rev": "d694b8524636cd7097a81709541d2d13e635d905",
-        "type": "github"
-      }
-    },
     "impermanence": {
       "inputs": {
         "home-manager": [
@@ -592,7 +555,6 @@
         "git-hooks-nix": "git-hooks-nix",
         "helium": "helium",
         "home-manager": "home-manager",
-        "iets": "iets",
         "impermanence": "impermanence",
         "import-tree": "import-tree",
         "nihil": "nihil",
