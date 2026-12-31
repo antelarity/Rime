@@ -1,17 +1,14 @@
 <h1 align="center">Rime</h1>
 
 <p align="center">
-  <a href="https://nixos.org"><img src="https://img.shields.io/static/v1?label=NixOS&message=unstable&color=5277C3&style=flat-square&labelColor=2E3440&logo=nixos&logoColor=white" alt="NixOS unstable"></a>&nbsp;
-  <a href="https://determinate.systems"><img src="https://img.shields.io/static/v1?label=Nix&message=Determinate&color=5E81AC&style=flat-square&labelColor=2E3440" alt="Determinate Nix"></a>&nbsp;
-  <a href="https://github.com/denful/den"><img src="https://img.shields.io/static/v1?label=aspects&message=Den&color=B48EAD&style=flat-square&labelColor=2E3440" alt="Den"></a>&nbsp;
-  <a href="https://github.com/hercules-ci/flake-parts"><img src="https://img.shields.io/static/v1?label=inputs&message=flake-parts&color=81A1C1&style=flat-square&labelColor=2E3440" alt="flake-parts"></a>&nbsp;
+  <a href="https://nixos.org"><img src="https://img.shields.io/static/v1?label=NixOS&message=unstable&color=5277C3&style=flat-square&labelColor=2E3440&logo=nixos&logoColor=white" alt="NixOS unstable"></a>
+  <a href="https://determinate.systems"><img src="https://img.shields.io/static/v1?label=Nix&message=Determinate&color=5E81AC&style=flat-square&labelColor=2E3440" alt="Determinate Nix"></a>
+  <a href="https://github.com/denful/den"><img src="https://img.shields.io/static/v1?label=aspects&message=Den&color=B48EAD&style=flat-square&labelColor=2E3440" alt="Den"></a>
+  <a href="https://github.com/hercules-ci/flake-parts"><img src="https://img.shields.io/static/v1?label=inputs&message=flake-parts&color=81A1C1&style=flat-square&labelColor=2E3440" alt="flake-parts"></a>
   <a href="https://github.com/denful/den"><img src="https://img.shields.io/static/v1?label=arch&message=dendritic&color=88C0D0&style=flat-square&labelColor=2E3440" alt="dendritic"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/nix-community/nixos-facter"><img src="https://img.shields.io/static/v1?label=hardware&message=nixos-facter&color=8CA87C&style=flat-square&labelColor=2E3440" alt="nixos-facter"></a>&nbsp;
-  <a href="https://github.com/Mic92/sops-nix"><img src="https://img.shields.io/static/v1?label=secrets&message=sops-nix&color=BF616A&style=flat-square&labelColor=2E3440" alt="sops-nix"></a>&nbsp;
-  <a href="https://github.com/nix-community/impermanence"><img src="https://img.shields.io/static/v1?label=root&message=impermanence&color=D08770&style=flat-square&labelColor=2E3440" alt="impermanence"></a>&nbsp;
+  <a href="https://github.com/nix-community/nixos-facter"><img src="https://img.shields.io/static/v1?label=hardware&message=nixos-facter&color=8CA87C&style=flat-square&labelColor=2E3440" alt="nixos-facter"></a>
+  <a href="https://github.com/Mic92/sops-nix"><img src="https://img.shields.io/static/v1?label=secrets&message=sops-nix&color=BF616A&style=flat-square&labelColor=2E3440" alt="sops-nix"></a>
+  <a href="https://github.com/nix-community/impermanence"><img src="https://img.shields.io/static/v1?label=root&message=impermanence&color=D08770&style=flat-square&labelColor=2E3440" alt="impermanence"></a>
   <a href="https://github.com/nix-community/colmena"><img src="https://img.shields.io/static/v1?label=deploy&message=Colmena&color=81A1C1&style=flat-square&labelColor=2E3440" alt="Colmena"></a>
 </p>
 
