@@ -14,6 +14,11 @@
       # follow nixpkgs here to avoid flakehub
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    iets = {
+      url = "github:numtide/iets/v0.4.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # flake-file nested inputs only support follows, so inject determinate's source override here
@@ -36,10 +41,29 @@
     };
 
   den.aspects.tools.development.nix.nixos =
-    { lib, ... }:
+    { lib, pkgs, ... }:
+    let
+      # experimental: evaluate with iets while determinate nix stays the daemon and fallback; remove if colmena or eval drifts
+      determinateNix = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.system}.default;
+      nixPackage = inputs.iets.lib.mkClassic pkgs pkgs.iets determinateNix;
+    in
     {
-      imports = [ inputs.determinate.nixosModules.default ];
+      imports = [
+        inputs.determinate.nixosModules.default
+        inputs.iets.nixosModules.default
+      ];
       determinate.enable = true;
+
+      iets = {
+        package = pkgs.iets;
+        classic = {
+          enable = true;
+          nix = determinateNix;
+        };
+      };
+
+      # both modules define nix.package; prefer the iets classic wrapper over determinate's client
+      nix.package = lib.mkForce nixPackage;
 
       nixpkgs.config.allowUnfree = true;
 
