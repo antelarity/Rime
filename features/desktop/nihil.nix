@@ -132,38 +132,6 @@
               description = "Whether Ollama may use an integrated GPU.";
             };
 
-            deck = lib.mkOption {
-              type = lib.types.submodule {
-                options = {
-                  enable = lib.mkOption {
-                    type = lib.types.bool;
-                    default = false;
-                    description = "Whether to enable deck support.";
-                  };
-
-                  port = lib.mkOption {
-                    type = lib.types.port;
-                    default = 64445;
-                    description = "Deck HTTPS port.";
-                  };
-
-                  interfaces = lib.mkOption {
-                    type = lib.types.listOf lib.types.str;
-                    default = [ ];
-                    description = "Deck network interfaces.";
-                  };
-
-                  bluetooth = lib.mkOption {
-                    type = lib.types.bool;
-                    default = false;
-                    description = "Whether to enable deck Bluetooth.";
-                  };
-                };
-              };
-              default = { };
-              description = "Nihil deck settings.";
-            };
-
             clipboard = lib.mkOption {
               type = lib.types.ints.between 0 100;
               default = 8;
@@ -267,7 +235,6 @@
           clipboard = host.nihil.clipboard;
           programs = host.nihil.programs;
           binds = host.nihil.binds;
-          deck = host.nihil.deck;
           user.name = host.nihil.user;
           nilo = {
             enable = host.nihil.nilo.enable;
