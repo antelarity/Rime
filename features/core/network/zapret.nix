@@ -4,15 +4,6 @@
   den.aspects.core.network.zapret.nixos = { ... }: {
     services.zapret = {
       enable = true;
-      whitelist = [
-        "enma.lol"
-        "api.enma.lol"
-        "megaplay.buzz"
-        "tryembed.site"
-        "novuscloud.buzz"
-        "code.jquery.com"
-        "statlytic.net"
-      ];
       params = [
         "--dpi-desync=fake,split2"
         "--dpi-desync-split-pos=2"
