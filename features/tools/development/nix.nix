@@ -16,7 +16,8 @@
     };
 
     iets = {
-      url = "github:numtide/iets/v0.4.1";
+      # #933 adds nix eval --apply which colmena needs; move to a release tag when cut
+      url = "github:numtide/iets/d694b8524636cd7097a81709541d2d13e635d905";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -44,8 +45,9 @@
     { lib, pkgs, ... }:
     let
       # experimental: evaluate with iets while determinate nix stays the daemon and fallback; remove if colmena or eval drifts
+      ietsPackage = inputs.iets.packages.${pkgs.stdenv.system}.default;
       determinateNix = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.system}.default;
-      nixPackage = inputs.iets.lib.mkClassic pkgs pkgs.iets determinateNix;
+      nixPackage = inputs.iets.lib.mkClassic pkgs ietsPackage determinateNix;
     in
     {
       imports = [
@@ -55,7 +57,7 @@
       determinate.enable = true;
 
       iets = {
-        package = pkgs.iets;
+        package = ietsPackage;
         classic = {
           enable = true;
           nix = determinateNix;
@@ -64,6 +66,9 @@
 
       # both modules define nix.package; prefer the iets classic wrapper over determinate's client
       nix.package = lib.mkForce nixPackage;
+
+      # determinate-nixd hardcodes cnsa and provenance; iets falls back on experimental features it lacks
+      environment.etc."xdg/nix/nix.conf".text = "experimental-features = nix-command flakes\n";
 
       nixpkgs.config.allowUnfree = true;
 
@@ -74,7 +79,6 @@
         experimental-features = [
           "nix-command"
           "flakes"
-          "parallel-eval"
         ];
         # avoid copying flakes into the store until they are used
         lazy-trees = true;
@@ -109,6 +113,7 @@
           "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
           "cache.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+          "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           "prismlauncher.cachix.org-1:9/n/FGyABA2jLUVfY+DEp4hKds/rwO+SCOtbOkDzd+c="
         ];
       };
@@ -123,7 +128,7 @@
       };
     };
 
-  perSystem = { config, pkgs, ... }: {
+  perSystem = { config, ... }: {
     pre-commit = {
       check.enable = false;
 
@@ -134,8 +139,8 @@
         colmena-build = {
           enable = true;
           name = "colmena build";
-          package = pkgs.colmena;
-          entry = "${lib.getExe pkgs.colmena} build";
+          package = config.packages.colmena-iets;
+          entry = "${lib.getExe config.packages.colmena-iets} build";
           pass_filenames = false;
           always_run = true;
         };

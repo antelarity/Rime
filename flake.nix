@@ -43,7 +43,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     iets = {
-      url = "github:numtide/iets/v0.4.1";
+      url = "github:numtide/iets/d694b8524636cd7097a81709541d2d13e635d905";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     impermanence = {
