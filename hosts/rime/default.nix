@@ -62,6 +62,7 @@
     };
 
     deployment.allowLocalDeployment = true;
+    dataMount = "/mnt/HDD";
 
     secretsFile = ./secrets.yaml;
     secretsAgeKeyFile = "/home/antelarity/.config/sops/age/keys.txt";
@@ -70,7 +71,10 @@
       "/" = {
         device = "none";
         fsType = "tmpfs";
-        options = [ "mode=755" "size=4G" ];
+        options = [
+          "mode=755"
+          "size=4G"
+        ];
       };
       "/persist" = {
         device = "/dev/disk/by-uuid/f1dd9d1d-2fba-49b8-a91a-4aa68bee6a64";
@@ -97,8 +101,8 @@
           "dmask=0077"
         ];
       };
-      "/mnt/data" = {
-        device = "/dev/disk/by-uuid/066b2e5b-dc66-40a1-b45f-c319335b7d87";
+      "/mnt/HDD" = {
+        device = "/dev/disk/by-label/HDD";
         fsType = "ext4";
         options = [
           "nofail"
