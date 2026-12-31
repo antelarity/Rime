@@ -7,6 +7,11 @@
       whitelist = [
         "enma.lol"
         "api.enma.lol"
+        "megaplay.buzz"
+        "tryembed.site"
+        "novuscloud.buzz"
+        "code.jquery.com"
+        "statlytic.net"
       ];
       params = [
         "--dpi-desync=fake,split2"
