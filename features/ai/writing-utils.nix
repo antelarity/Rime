@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.ai.writing.writing-utils.homeManager =
+  den.aspects.ai.writing-utils.homeManager =
     { pkgs, ... }:
     {
       home.packages = [
