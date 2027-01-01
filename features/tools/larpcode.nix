@@ -179,10 +179,10 @@
             '';
         larpcode = pkgs.stdenvNoCC.mkDerivation rec {
           pname = "larpcode";
-          version = "1.1.1";
+          version = "1.1.2";
           src = pkgs.fetchurl {
             url = "https://github.com/Tazmyan/LarpCode/releases/download/v${version}/larpcode-linux-x64";
-            hash = "sha256-kVecm8iiT2yihJkzDPDqy5Df6Fp6McdEgg0Ofuq52cs=";
+            hash = "sha256-TbTQJKXiPZg5iTY72AeFnzzGUDTARoC4fxZ5AqwS0ds=";
           };
           nativeBuildInputs = [
             pkgs.autoPatchelfHook
