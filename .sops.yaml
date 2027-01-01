@@ -13,9 +13,3 @@ creation_rules:
       - age:
           - *admin
           - *desktop
-
-  - path_regex: (^|/)hosts/desktop/secrets\.yaml$
-    key_groups:
-      - age:
-          - *admin
-          - *desktop

@@ -8,12 +8,6 @@
   den.schema.host.imports = [
     ({ lib, ... }: {
       options = {
-        secretsFile = lib.mkOption {
-          type = lib.types.nullOr lib.types.path;
-          default = null;
-          description = "Encrypted sops file holding this host's secrets.";
-        };
-
         secretsAgeKeyFile = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
@@ -78,10 +72,7 @@
         ];
 
         sops =
-          lib.optionalAttrs (host.secretsFile != null) {
-            defaultSopsFile = host.secretsFile;
-          }
-          // lib.optionalAttrs (host.secretsAgeKeyFile != null) {
+          lib.optionalAttrs (host.secretsAgeKeyFile != null) {
             age.keyFile = host.secretsAgeKeyFile;
           }
           // lib.optionalAttrs (passwordSecrets != { }) {
