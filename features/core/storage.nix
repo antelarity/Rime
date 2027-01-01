@@ -19,9 +19,20 @@
   ];
 
   den.aspects.core.storage.nixos =
-    { host, ... }:
+    {
+      host,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      btrfsMounts = lib.any (fs: fs.fsType == "btrfs") (lib.attrValues host.fileSystems);
+    in
     {
       inherit (host) fileSystems swapDevices;
+
+      environment.systemPackages = lib.optionals btrfsMounts [ pkgs.btrfs-progs ];
+      services.btrfs.autoScrub.enable = btrfsMounts;
 
       # the file manager and gtk portals need removable-media backends
       services.udisks2.enable = true;

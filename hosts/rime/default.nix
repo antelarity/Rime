@@ -51,6 +51,7 @@
       "usbhid"
       "usb_storage"
       "sd_mod"
+      "btrfs"
     ];
     kernelParams = [ "consoleblank=0" ];
 
@@ -77,8 +78,15 @@
         ];
       };
       "/persist" = {
-        device = "/dev/disk/by-uuid/f1dd9d1d-2fba-49b8-a91a-4aa68bee6a64";
-        fsType = "ext4";
+        device = "/dev/disk/by-partuuid/4a54e0fa-3512-4fee-a3b4-9c380225aeac";
+        fsType = "btrfs";
+        options = [
+          "compress=zstd:3"
+          "noatime"
+          "ssd"
+          "discard=async"
+          "space_cache=v2"
+        ];
         neededForBoot = true;
       };
       "/nix" = {
