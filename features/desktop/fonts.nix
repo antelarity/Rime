@@ -84,7 +84,7 @@ in
           name = nerdFontName;
         };
 
-        # match kitty's 7 pt terminal text in qt, gtk, and zed
+        # match the kitty 7 pt terminal text in qt, gtk, and zed
         stylix.fonts.sizes = {
           terminal = 7;
           applications = 7;

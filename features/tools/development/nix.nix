@@ -16,7 +16,7 @@
     };
   };
 
-  # flake-file nested inputs only support follows, so inject determinate's source override here
+  # flake-file nested inputs only support follows, so inject the determinate source override here
   flake-file.preProcess =
     inputs:
     inputs

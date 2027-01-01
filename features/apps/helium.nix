@@ -50,7 +50,7 @@
 
         programs.helium = {
           enable = true;
-          # hide the browser-drawn window controls with helium's bundled flag
+          # hide the browser-drawn window controls with the bundled helium flag
           flags = [
             "--hide-window-buttons"
             "--load-extension=/etc/helium-theme"

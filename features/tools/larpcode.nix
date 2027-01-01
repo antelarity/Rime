@@ -246,7 +246,7 @@
           larpcode
         ];
 
-        # nixpkgs usque predates larpcode's pinned 5.0.0; wireguard uses matching nixpkgs helpers
+        # nixpkgs usque predates the larpcode pinned 5.0.0; wireguard uses matching nixpkgs helpers
         # larpcode still reads opencode config and data directory names upstream
         xdg.dataFile."opencode/larpcode-settings.json".text = builtins.toJSON {
           egress = "direct";

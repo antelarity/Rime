@@ -7,7 +7,7 @@
 {
   imports = [ inputs.den.flakeModule ];
 
-  # acknowledge den's scoped user content; hosts accept user nixos content through den.batteries.user-aspects
+  # acknowledge scoped user content in den; hosts accept user nixos content through den.batteries.user-aspects
   den.migrations.user-host-content.acknowledged = true;
 
   den.default = {

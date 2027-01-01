@@ -31,7 +31,7 @@
               fi
             fi
 
-            # default to the 9b model from nilo's model set
+            # default to the 9b model from the nilo model set
             model="''${MODEL:-qwen3.5:9b}"
             host="''${OLLAMA_HOST:-127.0.0.1}"
             port="''${OLLAMA_PORT:-11434}"
