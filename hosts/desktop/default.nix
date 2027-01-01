@@ -1,10 +1,10 @@
 { ... }:
 {
-  den.hosts.x86_64-linux.rime = {
+  den.hosts.x86_64-linux.desktop = {
     gpu = "nvidia";
     bluetooth = false;
 
-    # regenerate on the host with: sudo nixos-facter -o hosts/rime/facter.json
+    # regenerate on the host with: sudo nixos-facter -o hosts/desktop/facter.json
     facter = ./facter.json;
 
     keyboardLayout = "us,ru";
@@ -55,8 +55,7 @@
     deployment.allowLocalDeployment = true;
     dataMount = "/mnt/HDD";
 
-    secretsFile = ./secrets.yaml;
-    secretsAgeKeyFile = "/home/antelarity/.config/sops/age/keys.txt";
+    secretsAgeKeyFile = "/persist/var/lib/sops-nix/key.txt";
 
     fileSystems = {
       "/" = {

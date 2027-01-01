@@ -1,5 +1,6 @@
 keys:
   - &admin age1el3atfus98h2z6tssf4as86kdsrfr7nxqxr774t6a4pu5u90dyeqtdwz4s
+  - &desktop age1uwyf0nz4u05ce49l0vzjcjrh2emnrwgh88flf0nv6npte52ez54sq6hr7d
 
 creation_rules:
   - path_regex: (^|/)users/[^/]+/secrets\.yaml$
@@ -7,7 +8,14 @@ creation_rules:
       - age:
           - *admin
 
-  - path_regex: (^|/)hosts/[^/]+/secrets\.yaml$
+  - path_regex: (^|/)users/[^/]+/password\.yaml$
     key_groups:
       - age:
           - *admin
+          - *desktop
+
+  - path_regex: (^|/)hosts/desktop/secrets\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *desktop

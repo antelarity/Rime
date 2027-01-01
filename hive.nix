@@ -10,9 +10,9 @@ let
 in
 {
   # host closure: membership, feature groups, and den glue
-  den.hosts.x86_64-linux.rime.users.antelarity = { };
+  den.hosts.x86_64-linux.desktop.users.antelarity = { };
 
-  den.aspects.rime.includes = with den.aspects; [
+  den.aspects.desktop.includes = with den.aspects; [
     ai
     core
     tools

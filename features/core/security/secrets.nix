@@ -32,10 +32,16 @@
           description = "Encrypted sops file holding this user's secrets.";
         };
 
+        passwordFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.path;
+          default = null;
+          description = "Encrypted sops file holding this user's password hash.";
+        };
+
         passwordHashSecret = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          description = "Key in the host sops file holding this user's password hash.";
+          description = "Key in the user password sops file holding this user's password hash.";
         };
       };
     })
@@ -57,6 +63,7 @@
           lib.nameValuePair "password_hash_${name}" {
             key = user.passwordHashSecret;
             neededForUsers = true;
+            sopsFile = user.passwordFile;
           }
         ) usersWithPassword;
       in
@@ -65,13 +72,13 @@
 
         assertions = [
           {
-            assertion = host.secretsFile != null || usersWithPassword == { };
-            message = "user password hashes require a host secretsFile";
+            assertion = lib.all (user: user.passwordFile != null) (lib.attrValues usersWithPassword);
+            message = "user passwordHashSecret requires passwordFile";
           }
         ];
 
-        sops = lib.mkIf (host.secretsFile != null) (
-          {
+        sops =
+          lib.optionalAttrs (host.secretsFile != null) {
             defaultSopsFile = host.secretsFile;
           }
           // lib.optionalAttrs (host.secretsAgeKeyFile != null) {
@@ -79,8 +86,7 @@
           }
           // lib.optionalAttrs (passwordSecrets != { }) {
             secrets = passwordSecrets;
-          }
-        );
+          };
 
         users.users = lib.mapAttrs' (
           name: _:

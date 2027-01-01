@@ -27,7 +27,7 @@
 ├── flake.lock         # pinned input revisions and hashes
 ├── features/          # shared configuration aspects
 ├── hosts/<name>/      # host facts, facter report, and secrets
-└── users/<name>/      # user facts and secrets
+└── users/<name>/      # user facts, secrets, and password files
 ```
 
 ## Architecture
@@ -48,11 +48,12 @@ Hosts use impermanence through `core.persistence`. Root storage is ephemeral and
 
 ## Secrets
 
-Secrets use sops-nix. Host and user facts point to their `secrets.yaml` files, `.sops.yaml` defines creation rules, and host facts point to the age key used for decryption. User password hashes are referenced by key name with `passwordHashSecret`.
+Secrets use sops-nix. User `secrets.yaml` files hold per-user secrets decrypted by the user's age key. User `password.yaml` files hold password hashes decrypted by host age keys. Host `secrets.yaml` files hold machine secrets when needed. `.sops.yaml` defines recipients.
 
 ```zsh
-sops hosts/<host>/secrets.yaml
 sops users/<user>/secrets.yaml
+sops users/<user>/password.yaml
+sops hosts/<host>/secrets.yaml
 ```
 
 ## Usage
