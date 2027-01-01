@@ -4,7 +4,7 @@
     includes = [
       den.aspects.core.security.secrets
       den.aspects.desktop.stylix
-      den.aspects.tools.free-search-mcp
+      den.aspects.ai.mcp.free-search-mcp
     ];
 
     homeManager =

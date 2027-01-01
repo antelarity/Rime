@@ -13,6 +13,7 @@ in
   den.hosts.x86_64-linux.rime.users.antelarity = { };
 
   den.aspects.rime.includes = with den.aspects; [
+    ai
     core
     tools
     desktop

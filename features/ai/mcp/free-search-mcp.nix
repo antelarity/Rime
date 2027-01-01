@@ -1,6 +1,6 @@
 { ... }:
 {
-  den.aspects.tools.free-search-mcp.homeManager =
+  den.aspects.ai.mcp.free-search-mcp.homeManager =
     { pkgs, ... }:
     let
       lib = pkgs.lib;
