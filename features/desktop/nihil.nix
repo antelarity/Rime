@@ -126,12 +126,6 @@
               description = "Whether Nihil plays the boot sound.";
             };
 
-            integratedGpu = lib.mkOption {
-              type = lib.types.bool;
-              default = false;
-              description = "Whether Ollama may use an integrated GPU.";
-            };
-
             clipboard = lib.mkOption {
               type = lib.types.ints.between 0 100;
               default = 8;
@@ -169,26 +163,6 @@
               default = { };
               description = "Nihil key bindings.";
             };
-
-            nilo = lib.mkOption {
-              type = lib.types.submodule {
-                options = {
-                  enable = lib.mkOption {
-                    type = lib.types.bool;
-                    default = false;
-                    description = "Whether Nilo is enabled.";
-                  };
-
-                  contextLength = lib.mkOption {
-                    type = lib.types.ints.between 2048 262144;
-                    default = 32768;
-                    description = "Nilo context window in tokens.";
-                  };
-                };
-              };
-              default = { };
-              description = "Nilo assistant settings.";
-            };
           };
         };
         default = { };
@@ -213,13 +187,6 @@
             lib.head preferred
           else
             "";
-        acceleration =
-          {
-            nvidia = "cuda";
-            amd = "rocm";
-            none = "cpu";
-          }
-          .${host.gpu};
       in
       {
         imports = [ inputs.nihil.nixosModules.default ];
@@ -236,12 +203,6 @@
           programs = host.nihil.programs;
           binds = host.nihil.binds;
           user.name = host.nihil.user;
-          nilo = {
-            enable = host.nihil.nilo.enable;
-            contextLength = host.nihil.nilo.contextLength;
-            acceleration = acceleration;
-            integratedGpu = host.nihil.integratedGpu;
-          };
         };
       };
 

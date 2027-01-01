@@ -40,8 +40,6 @@
         }
       ];
       binds.screenshot = "SUPER + SHIFT + S";
-
-      nilo.enable = true;
     };
 
     # facter cannot infer these at eval time; keep the generated values
@@ -53,13 +51,6 @@
       "sd_mod"
     ];
     kernelParams = [ "consoleblank=0" ];
-
-    # nihil defaults only keep_alive, max_loaded_models and no_cloud
-    # add these vars to fit the 32k context in 8 gb vram
-    ollamaEnvironmentVariables = {
-      OLLAMA_FLASH_ATTENTION = "1";
-      OLLAMA_KV_CACHE_TYPE = "q8_0";
-    };
 
     deployment.allowLocalDeployment = true;
     dataMount = "/mnt/HDD";

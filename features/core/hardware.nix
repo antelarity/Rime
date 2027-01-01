@@ -70,12 +70,6 @@
           description = "Additional kernel command-line parameters.";
         };
 
-        ollamaEnvironmentVariables = lib.mkOption {
-          type = lib.types.attrsOf lib.types.str;
-          default = { };
-          description = "Host-specific Ollama environment variables.";
-        };
-
         dataMount = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
@@ -112,7 +106,12 @@
   ];
 
   den.aspects.core.hardware.nixos =
-    { host, lib, pkgs, ... }:
+    {
+      host,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       boot.kernelPackages = pkgs.linuxPackages_xanmod;
 
@@ -135,10 +134,10 @@
 
       services.xserver.xkb.layout = host.keyboardLayout;
       services.xserver.xkb.options = lib.mkIf (host.xkbOptions != "") host.xkbOptions;
-      services.ollama.environmentVariables = host.ollamaEnvironmentVariables;
 
-      systemd.tmpfiles.rules =
-        lib.optionals (host.dataMount != null) [ "d ${host.dataMount} 0755 root root -" ];
+      systemd.tmpfiles.rules = lib.optionals (host.dataMount != null) [
+        "d ${host.dataMount} 0755 root root -"
+      ];
 
       deployment = {
         targetHost = host.deployment.targetHost;
