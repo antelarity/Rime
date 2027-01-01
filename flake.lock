@@ -416,16 +416,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798806408,
-        "narHash": "sha256-f0PNlBYHBLrxHdAzt4H9/mbsytYO8+ISprjBTuIaGnM=",
+        "lastModified": 1798806593,
+        "narHash": "sha256-sDy9B3Di6WJGa7u2pKQSt8cku/NR9xmCcc6MjYGR+9U=",
         "owner": "antelarity",
-        "repo": "Nihil-Rime",
-        "rev": "6be1b577a2f623d0471ac85087efab9ea7e9c309",
+        "repo": "Nihil-Lite",
+        "rev": "77136c30591e412c2aefeb58c0607749db9a390f",
         "type": "github"
       },
       "original": {
         "owner": "antelarity",
-        "repo": "Nihil-Rime",
+        "repo": "Nihil-Lite",
         "type": "github"
       }
     },

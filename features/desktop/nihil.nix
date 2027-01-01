@@ -3,7 +3,7 @@
   flake-file.inputs = {
     # import nihil module files from the flake input; follow our inputs to avoid duplicate pins
     nihil = {
-      url = "github:antelarity/Nihil-Rime";
+      url = "github:antelarity/Nihil-Lite";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.stylix.follows = "stylix";

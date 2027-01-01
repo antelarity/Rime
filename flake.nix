@@ -51,7 +51,7 @@
     };
     import-tree.url = "github:denful/import-tree";
     nihil = {
-      url = "github:antelarity/Nihil-Rime";
+      url = "github:antelarity/Nihil-Lite";
       inputs = {
         home-manager.follows = "home-manager";
         nixpkgs.follows = "nixpkgs";
