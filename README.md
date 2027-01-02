@@ -55,10 +55,6 @@ sops users/<user>/secrets.yaml
 sops users/<user>/password.yaml
 ```
 
-## Xrat
-
-The Xrat subscription URL lives in `users/<user>/secrets.yaml` as `vpn_subscription_url`. The `xrat-subscription` user service imports it after sops-nix decrypts it. Run `xratui` to open the Xrat TUI.
-
 ## Usage
 
 ```zsh
