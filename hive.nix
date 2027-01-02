@@ -23,11 +23,16 @@ in
   ];
 
   den.aspects.laptop.includes = with den.aspects; [
-    ai
     core
     tools
     desktop
-    apps
+    apps.ayugram
+    apps.helium
+    apps.kitty
+    apps.libreoffice
+    apps.localsend-rs
+    apps.superseedr
+    apps.zed
     den.batteries.user-aspects
   ];
 
