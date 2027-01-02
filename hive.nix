@@ -29,6 +29,7 @@ in
     apps.ayugram
     apps.helium
     apps.kitty
+    apps.krita
     apps.libreoffice
     apps.localsend-rs
     apps.superseedr
