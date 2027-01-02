@@ -115,6 +115,15 @@
       }:
       let
         secretPath = config.sops.secrets."vpn_subscription_url".path;
+        importScript = pkgs.writeShellScript "xrat-import-subscription" ''
+          set -euo pipefail
+          secret_file=${lib.escapeShellArg secretPath}
+          if [[ ! -r "$secret_file" ]]; then
+            echo "xrat-import-subscription: cannot read $secret_file" >&2
+            exit 1
+          fi
+          exec /run/wrappers/bin/xrat import "$(<"$secret_file")"
+        '';
       in
       {
         sops.secrets = lib.mkIf (user.secretsFile != null) {
@@ -125,16 +134,22 @@
           pkgs.xray
           pkgs.sing-box
           (pkgs.writeShellScriptBin "xratui" ''exec /run/wrappers/bin/xrat tui "$@"'')
-          (pkgs.writeShellScriptBin "xrat-sync" ''
-            set -euo pipefail
-            secret_file=${lib.escapeShellArg secretPath}
-            if [[ ! -r "$secret_file" ]]; then
-              echo "xrat-sync: cannot read $secret_file" >&2
-              exit 1
-            fi
-            exec /run/wrappers/bin/xrat import --name BlancVPN "$(<"$secret_file")"
-          '')
         ];
+
+        systemd.user.services.xrat-subscription = lib.mkIf (user.secretsFile != null) {
+          Unit = {
+            Description = "Import the Xrat subscription declared in sops";
+            Requires = [ "sops-nix.service" ];
+            After = [ "sops-nix.service" ];
+          };
+          Service = {
+            Type = "oneshot";
+            ExecStart = "${importScript}";
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+          Install.WantedBy = [ "default.target" ];
+        };
       };
   };
 }
