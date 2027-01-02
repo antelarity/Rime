@@ -11,8 +11,18 @@ in
 {
   # host closure: membership, feature groups, and den glue
   den.hosts.x86_64-linux.desktop.users.antelarity = { };
+  den.hosts.x86_64-linux.laptop.users.antelarity = { };
 
   den.aspects.desktop.includes = with den.aspects; [
+    ai
+    core
+    tools
+    desktop
+    apps
+    den.batteries.user-aspects
+  ];
+
+  den.aspects.laptop.includes = with den.aspects; [
     ai
     core
     tools

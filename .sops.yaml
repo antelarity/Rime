@@ -1,6 +1,7 @@
 keys:
   - &admin age1el3atfus98h2z6tssf4as86kdsrfr7nxqxr774t6a4pu5u90dyeqtdwz4s
   - &desktop age1uwyf0nz4u05ce49l0vzjcjrh2emnrwgh88flf0nv6npte52ez54sq6hr7d
+  - &laptop age15nvk3qd9za3q0uf0gyx4c7w7zkcrvdjx8u4nn3er24pgkwtkgausjy9cyy
 
 creation_rules:
   - path_regex: (^|/)users/[^/]+/secrets\.yaml$
@@ -13,3 +14,4 @@ creation_rules:
       - age:
           - *admin
           - *desktop
+          - *laptop
