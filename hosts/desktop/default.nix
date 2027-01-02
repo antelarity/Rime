@@ -25,6 +25,8 @@
       };
       primaryOutput = "HDMI-A-1";
 
+      ascii.scale = 0.8;
+
       clipboard = 8;
 
       programs = [

@@ -110,10 +110,18 @@
 
             ascii = lib.mkOption {
               type = lib.types.submodule {
-                options.enable = lib.mkOption {
-                  type = lib.types.bool;
-                  default = true;
-                  description = "Whether to enable the asciispace engine and built-in scenes.";
+                options = {
+                  enable = lib.mkOption {
+                    type = lib.types.bool;
+                    default = true;
+                    description = "Whether to enable the asciispace engine and built-in scenes.";
+                  };
+
+                  scale = lib.mkOption {
+                    type = lib.types.number;
+                    default = 1;
+                    description = "Scale multiplier for built-in asciispace scene sizes (1 = default).";
+                  };
                 };
               };
               default = { };
@@ -198,6 +206,7 @@
           wallpaperSource = host.nihil.wallpaperSource;
           wallpaperMode = host.nihil.wallpaperMode;
           ascii.enable = host.nihil.ascii.enable;
+          ascii.scale = host.nihil.ascii.scale;
           bootSound = host.nihil.bootSound;
           clipboard = host.nihil.clipboard;
           programs = host.nihil.programs;
